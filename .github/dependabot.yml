@@ -44,6 +44,10 @@ updates:
       - dependency-name: "github.com/apple/swift-protobuf"
       # GoogleAppMeasurement pins this one too (3.8.0 failed: CI run 43615859328, "out-of-date resolved file").
       - dependency-name: "github.com/googleads/google-ads-on-device-conversion-ios-sdk"
+      # ARCore 1.57.1 (latest, Nov 2026) requires firebase-ios-sdk .upToNextMajor(from: "12.0.0"), so Firebase 13
+      # cannot resolve until an ARCore release allows it (PR #76 closed 28 Nov 2026). Re-check on each ARCore release.
+      - dependency-name: "github.com/firebase/firebase-ios-sdk"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
