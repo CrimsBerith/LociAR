@@ -1306,6 +1306,73 @@ private actor CallbackAuthRepository: AuthRepository {
     func deleteAccount(password _: String?, expectedUserID _: UUID) async throws { throw unsupported }
 }
 
+/// Holds `currentUser()` until the test answers, like a sleeping backend at launch.
+private actor DeferredAuthRepository: AuthRepository {
+    let cached: LociUser?
+    private var pending: CheckedContinuation<LociUser?, Never>?
+    init(cached: LociUser?) { self.cached = cached }
+    var isValidating: Bool { pending != nil }
+    func answer(_ user: LociUser?) { pending?.resume(returning: user); pending = nil }
+    private var unsupported: Error { AuthFlowError.unsupported }
+    func cachedSessionUser() async -> LociUser? { cached }
+    func currentUser() async -> LociUser? { await withCheckedContinuation { pending = $0 } }
+    func sessionChanges() async -> AsyncStream<LociUser?> { AsyncStream { $0.finish() } }
+    func signIn(email: String, password: String) async throws -> LociUser { throw unsupported }
+    func signUp(email: String, password: String, redirectTo: URL) async throws -> AuthSignUpResult { throw unsupported }
+    func requestPasswordReset(email: String, redirectTo: URL) async throws { throw unsupported }
+    func updatePassword(_ password: String) async throws -> LociUser { throw unsupported }
+    func updateProfile(handle: String, avatar: AvatarChoice, bio: String?) async throws -> LociUser { throw unsupported }
+    func resendVerificationEmail(email: String) async throws { throw unsupported }
+    func sendMagicLink(email: String, redirectTo: URL) async throws { throw unsupported }
+    func verifyEmailOTP(email: String, code: String) async throws -> LociUser { throw unsupported }
+    func completeAuthCallback(_ url: URL) async throws -> LociUser? { nil }
+    func signInWithApple(identityToken: String, nonce: String?, fullName: String?) async throws -> LociUser { throw unsupported }
+    func signOut() async {}
+    func accountDeletionMethod() async throws -> AccountDeletionMethod { throw unsupported }
+    func deleteAccount(password _: String?, expectedUserID _: UUID) async throws { throw unsupported }
+}
+
+final class FastLaunchTests: XCTestCase {
+    @MainActor
+    private func launch(_ repository: DeferredAuthRepository, answer: LociUser?) async throws -> (opened: AppSession.Phase, settled: AppSession.Phase) {
+        let session = AppSession(authRepository: repository, backendConfigured: false)
+        let bootstrap = Task { await session.bootstrap() }
+        var validating = false
+        for _ in 0..<500 {
+            if await repository.isValidating { validating = true; break }
+            try await Task.sleep(nanoseconds: 2_000_000)
+        }
+        XCTAssertTrue(validating, "launch re-validates over the network")
+        let opened = session.phase
+        await repository.answer(answer)
+        await bootstrap.value
+        return (opened, session.phase)
+    }
+
+    @MainActor
+    func testReturningMemberOpensBeforeTheNetworkCheck() async throws {
+        let cached = LociUser(id: UUID(), handle: "kans")
+        let hydrated = LociUser(id: cached.id, handle: "kans_live")
+        let phases = try await launch(DeferredAuthRepository(cached: cached), answer: hydrated)
+        XCTAssertEqual(phases.opened, .signedIn(cached))
+        XCTAssertEqual(phases.settled, .signedIn(hydrated))
+    }
+
+    @MainActor
+    func testRevokedSessionStillEndsSignedOut() async throws {
+        let phases = try await launch(DeferredAuthRepository(cached: LociUser(id: UUID(), handle: "kans")), answer: nil)
+        XCTAssertEqual(phases.settled, .signedOut)
+    }
+
+    @MainActor
+    func testFirstLaunchWithoutAnEstablishedSessionWaits() async throws {
+        let user = LociUser(id: UUID(), handle: "kans")
+        let phases = try await launch(DeferredAuthRepository(cached: nil), answer: user)
+        XCTAssertEqual(phases.opened, .loading)
+        XCTAssertEqual(phases.settled, .signedIn(user))
+    }
+}
+
 final class PasswordResetLinkTests: XCTestCase {
     @MainActor
     func testResetLinkCannotPushASignedInAccountIntoRecovery() async throws {

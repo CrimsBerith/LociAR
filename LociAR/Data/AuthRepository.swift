@@ -9,6 +9,9 @@ import UIKit
 
 protocol AuthRepository: Sendable {
     func currentUser() async -> LociUser?
+    /// A returning member from the session persisted on this device, without any network call;
+    /// `currentUser()` still re-validates and hydrates it.
+    func cachedSessionUser() async -> LociUser?
     func sessionChanges() async -> AsyncStream<LociUser?>
     func signIn(email: String, password: String) async throws -> LociUser
     func signInAnonymously() async throws -> LociUser
@@ -27,6 +30,7 @@ protocol AuthRepository: Sendable {
 }
 
 extension AuthRepository {
+    func cachedSessionUser() async -> LociUser? { nil }
     func signInAnonymously() async throws -> LociUser { throw AuthFlowError.unsupported }
     func updateProfile(handle: String, avatar: AvatarChoice) async throws -> LociUser {
         try await updateProfile(handle: handle, avatar: avatar, bio: nil)
@@ -135,6 +139,17 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
         callables = CallableClient(region: functionsRegion)
     }
 
+    /// Firebase uid whose profile `ensureProfile` last established on this device. Only that account
+    /// opens from the persisted session before the launch re-validation answers (its token already
+    /// carries the luid claim).
+    nonisolated static let establishedUIDKey = "auth_established_uid"
+
+    func cachedSessionUser() async -> LociUser? {
+        guard let user = Auth.auth().currentUser, Self.isVerified(user),
+              UserDefaults.standard.string(forKey: Self.establishedUIDKey) == user.uid else { return nil }
+        return userCacheLock.withLock { hydratedUsers[user.uid] } ?? Self.domainUser(user)
+    }
+
     private struct EnsureProfileResponse: Decodable, Sendable {
         let luid: String
         let handle: String
@@ -183,29 +198,22 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
             _ = try await user.getIDTokenResult(forcingRefresh: true)
         }
         try Self.assertSession(user)
-        var avatarRaw = response.avatarURL
-        var presetRaw = response.avatarPreset
-        var bioRaw = response.bio
-        let luid = FirebaseIdentity.key(FirebaseIdentity.luid(forFirebaseUID: user.uid))
-        if let doc = try? await Firestore.firestore().collection("profiles").document(luid).getDocument(), doc.exists {
-            let data = doc.data() ?? [:]
-            if bioRaw == nil { bioRaw = data["bio"] as? String }
-            if avatarRaw == nil { avatarRaw = data["avatar_url"] as? String }
-            if presetRaw == nil { presetRaw = data["avatar_preset"] as? String }
-        }
-        let avatar = await AvatarReference.resolve(avatarURL: avatarRaw, preset: presetRaw)
+        // ensureProfile returns the profile its transaction just read; a second Firestore read of the
+        // same document here only delayed every launch (28 Nov 2026).
+        let avatar = await AvatarReference.resolve(avatarURL: response.avatarURL, preset: response.avatarPreset)
         try Self.assertSession(user)
         if user.displayName != response.handle {
             let change = user.createProfileChangeRequest()
             change.displayName = response.handle
             try? await change.commitChanges()
         }
-        let hydrated = Self.domainUser(user, handle: response.handle, avatarURL: avatar, bio: bioRaw)
+        let hydrated = Self.domainUser(user, handle: response.handle, avatarURL: avatar, bio: response.bio)
         userCacheLock.withLock {
             hydratedUsers[user.uid] = hydrated
             hydratedAt[user.uid] = ProcessInfo.processInfo.systemUptime
             hydratedTerms[user.uid] = TermsConsent.acceptedVersion ?? ""
         }
+        UserDefaults.standard.set(user.uid, forKey: Self.establishedUIDKey)
         return hydrated
     }
 
@@ -410,6 +418,7 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
 
     func signOut() async {
         userCacheLock.withLock { hydratedUsers.removeAll(); hydratedAt.removeAll(); hydratedTerms.removeAll() }
+        UserDefaults.standard.removeObject(forKey: Self.establishedUIDKey)
         try? Auth.auth().signOut()
     }
 

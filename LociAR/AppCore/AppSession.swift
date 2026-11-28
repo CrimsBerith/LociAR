@@ -67,6 +67,14 @@ final class AppSession {
         }
 #endif
         let generation = operationGeneration
+        // Cold launch of a returning member opens from the persisted session at once; the check below
+        // re-validates and hydrates it, and still signs out a revoked account. A sleeping backend held
+        // this screen for ~3 s (owner request, 28 Nov 2026).
+        if case .loading = phase, let cached = await authRepository.cachedSessionUser(),
+           !Task.isCancelled, generation == operationGeneration,
+           case .loading = phase, case .signedIn = Self.memberPhase(cached) {
+            phase = .signedIn(cached)
+        }
         let user = await authRepository.currentUser()
         guard !Task.isCancelled, generation == operationGeneration else { return }
         // A foreground re-validation must not drop the user out of an active password recovery.
