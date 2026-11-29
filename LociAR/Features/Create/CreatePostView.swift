@@ -21,11 +21,14 @@ struct CreatePostView: View {
     @State private var selectedGif: GifReference?
     @State private var showGifPicker = false
     @State private var isPublishing = false
-    /// True while the pin is being saved; set before the task starts so a double tap cannot
-    /// start a second save.
-    @State private var isCommitting = false
-    @State private var commitGeneration = 0
-    @State private var placementTask: Task<Void, Never>?
+    /// Saves the chosen pin in the background while the author writes (PinCommitSession).
+    @State private var commitSession: PinCommitSession?
+    /// This editor started `commitSession` (map flow or a fallback here), so it cancels it on close.
+    @State private var ownsCommit = false
+    /// "Yayınla" was tapped while the pin is still being saved.
+    @State private var waitingForSurface = false
+    /// ARCore has seen the surface well enough to host it (or the save will not need to).
+    @State private var cloudSaveReady = false
     /// One post id per editor session: a double tap or a retry after an error re-sends the same
     /// id, which createPost treats as an idempotent replay instead of a second post.
     @State private var postID = UUID()
@@ -36,31 +39,31 @@ struct CreatePostView: View {
     @State private var offerLocationSettings = false
     @State private var offerFallbackToApproximate = false
     @State private var mappingWaitExpired = false
-    /// Non-nil while the pin is being saved (Cloud Anchor hosting or world map); shown as a banner.
-    @State private var savingStatus: String?
     @FocusState private var isCaptionFocused: Bool
 
-    init(anchor: SurfaceAnchor? = nil) {
+    /// `commit` is the background save the AR screen started for `anchor`, if any.
+    init(anchor: SurfaceAnchor? = nil, commit: PinCommitSession? = nil) {
         _selectedAnchor = State(initialValue: anchor)
+        _commitSession = State(initialValue: commit)
     }
 
     var body: some View {
         NavigationStack {
             Group {
-                if let anchor = selectedAnchor { editor(anchor: anchor) }
-                else { placementStep }
-            }
-            .overlay(alignment: .top) {
-                if let savingStatus {
-                    HStack(spacing: LociTheme.Spacing.m) {
-                        ProgressView().tint(LociTheme.accent)
-                        Text(savingStatus.localizedUI).font(.subheadline.weight(.semibold))
-                    }
-                    .padding(.horizontal, LociTheme.Spacing.l).padding(.vertical, LociTheme.Spacing.s)
-                    .lociGlassSurface(in: Capsule())
-                    .padding(.top, LociTheme.Spacing.s)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("create-saving-status")
+                if let anchor = selectedAnchor {
+                    editor(anchor: anchor)
+                        .background {
+                            // The map flow's camera view leaves with the placement step; keep it
+                            // mounted (unseen) until the pin is saved, as the save reads its frames.
+                            if ownsCommit, commitSession?.isSaving == true {
+                                ARViewContainer(engine: engine)
+                                    .opacity(0.001)
+                                    .allowsHitTesting(false)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                } else {
+                    placementStep
                 }
             }
             .navigationTitle(selectedAnchor == nil ? String(localized: "Yüzey seç") : String(localized: "İçerik oluştur"))
@@ -81,19 +84,16 @@ struct CreatePostView: View {
             }
             if offerFallbackToApproximate {
                 Button("Yaklaşık olarak devam et") {
-                    guard !isCommitting else { return }
                     offerFallbackToApproximate = false
                     engine.offerApproximatePlacement()
                     engine.placeApproximate()
-                    if let anchor = engine.currentAnchor {
-                        selectedAnchor = anchor
-                        engine.stopSession()
-                    }
+                    if let anchor = engine.currentAnchor { useAnchor(anchor) }
                 }
                 Button("Tekrar dene", role: .cancel) {
                     offerFallbackToApproximate = false
                     mappingWaitExpired = false
-                    engine.restartTracking()
+                    // Back to choosing a surface; the message and GIF stay.
+                    choosePlacementAgain()
                 }
             } else {
                 Button("Tamam", role: .cancel) {
@@ -115,11 +115,25 @@ struct CreatePostView: View {
                 mappingWaitExpired = true
             }
         }
-        .onDisappear {
-            placementTask?.cancel()
-            if selectedAnchor == nil {
-                engine.stopSession(ifGenerationMatches: placementSessionGeneration)
+        .task(id: engine.currentAnchor?.id) {
+            cloudSaveReady = false
+            // Only the placement step waits; an editor opened with a pin never asks again.
+            guard selectedAnchor == nil, let anchor = engine.currentAnchor, anchor.pinQuality.isPhysicalSurface,
+                  anchor.persistence == nil else {
+                cloudSaveReady = true
+                return
             }
+            if await PinCommitCoordinator.waitForHostingQuality(
+                engine: engine, arcore: container.arcore,
+                isOnline: container.connectivity.isOnline, isLocalPreview: session.isLocalPreview
+            ) {
+                cloudSaveReady = true
+            }
+        }
+        .onChange(of: commitSession?.phase) { _, phase in surfaceSaveChanged(phase) }
+        .onDisappear {
+            if ownsCommit { commitSession?.cancel() }
+            engine.stopSession(ifGenerationMatches: placementSessionGeneration)
         }
     }
 
@@ -195,20 +209,17 @@ struct CreatePostView: View {
                                 }
                                 .buttonStyle(LociSecondaryButtonStyle())
                                 Button("Yaklaşık devam et") {
-                                    guard !isCommitting else { return }
                                     engine.offerApproximatePlacement()
                                     engine.placeApproximate()
-                                    if let approx = engine.currentAnchor {
-                                        startCommit(approx)
-                                    }
+                                    if let approx = engine.currentAnchor { useAnchor(approx) }
                                 }
                                 .buttonStyle(LociSecondaryButtonStyle())
                                 .disabled(!engine.canOfferApproximatePlacement)
                             }
                         }
-                        Button("Bu yerleşimi kullan") { startCommit(anchor) }
+                        Button("Bu yerleşimi kullan") { useAnchor(anchor) }
                             .buttonStyle(LociPrimaryButtonStyle())
-                            .disabled(!canUsePlacement(anchor) || isCommitting)
+                            .disabled(!canUsePlacement(anchor))
                             .accessibilityIdentifier("create-use-placement")
                     } else {
                         Button("Yüzeye sabitle") { engine.requestPin() }
@@ -216,12 +227,9 @@ struct CreatePostView: View {
                             .buttonStyle(LociPrimaryButtonStyle())
                             .accessibilityIdentifier("create-pin-surface")
                         Button {
-                            guard !isCommitting else { return }
                             engine.offerApproximatePlacement()
                             engine.placeApproximate()
-                            if let anchor = engine.currentAnchor {
-                                startCommit(anchor)
-                            }
+                            if let anchor = engine.currentAnchor { useAnchor(anchor) }
                         } label: {
                             Label("Yaklaşık yerleştir", systemImage: "cube.transparent")
                         }
@@ -229,7 +237,7 @@ struct CreatePostView: View {
                         .padding(.top, LociTheme.Spacing.xs)
                         // Disabled until the session scans with a live camera frame; an earlier tap
                         // would be refused by the engine and the screen would stay on "Yüzey seç".
-                        .disabled(!engine.canOfferApproximatePlacement || isCommitting)
+                        .disabled(!engine.canOfferApproximatePlacement)
                         .accessibilityIdentifier("create-place-approximate")
                     }
                 }
@@ -262,7 +270,7 @@ struct CreatePostView: View {
     }
 
     private var physicalPlacementReady: Bool {
-        trackingUsableForPlacement && engine.mappingQuality.canPersist
+        trackingUsableForPlacement && engine.mappingQuality.canPersist && cloudSaveReady
     }
 
     private var placementGuidance: String {
@@ -276,6 +284,8 @@ struct CreatePostView: View {
     }
 
     private var mappingStatusTitle: String {
+        // The ARKit map is usable but ARCore has not seen enough of the surface for its anchor yet.
+        if engine.mappingQuality.canPersist, !cloudSaveReady { return String(localized: "Çevre haritası genişletiliyor") }
         switch engine.mappingQuality {
         case .notAvailable: return String(localized: "Çevre haritası başlatılıyor")
         case .limited: return String(localized: "Çevre haritası sınırlı")
@@ -291,6 +301,9 @@ struct CreatePostView: View {
         if mappingWaitExpired {
             return String(localized: "Harita hazır olmadı. Daha iyi ışıkta dokulu yüzeyi farklı açılardan tara; sonra Tekrar tara'yı seç veya Kapat ile iptal et.")
         }
+        if engine.mappingQuality.canPersist, !cloudSaveReady {
+            return String(localized: "Devam etmek için telefonu dokulu yüzeyin çevresinde yavaşça gezdir ve ışığı artır.")
+        }
         switch engine.mappingQuality {
         case .notAvailable:
             return String(localized: "Devam etmek için telefonu dokulu yüzeyin çevresinde yavaşça gezdir ve ışığı artır.")
@@ -305,7 +318,7 @@ struct CreatePostView: View {
 
     private func canUsePlacement(_ anchor: SurfaceAnchor) -> Bool {
         guard trackingUsableForPlacement else { return false }
-        return !anchor.pinQuality.isPhysicalSurface || engine.mappingQuality.canPersist
+        return !anchor.pinQuality.isPhysicalSurface || (engine.mappingQuality.canPersist && cloudSaveReady)
     }
 
     private var placementSymbol: String {
@@ -331,18 +344,31 @@ struct CreatePostView: View {
             VStack(spacing: LociTheme.Spacing.l) {
                 LociCard {
                     HStack(spacing: LociTheme.Spacing.m) {
-                        Image(systemName: anchor.pinQuality.isPhysicalSurface ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
-                            .font(.title2)
-                            .foregroundStyle(anchor.pinQuality.isPhysicalSurface ? LociTheme.accent : LociTheme.warning)
+                        if surfaceSaving {
+                            ProgressView()
+                                .tint(LociTheme.accent)
+                                .frame(width: 28)
+                        } else {
+                            Image(systemName: anchor.pinQuality.isPhysicalSurface ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
+                                .font(.title2)
+                                .foregroundStyle(anchor.pinQuality.isPhysicalSurface ? LociTheme.accent : LociTheme.warning)
+                        }
                         VStack(alignment: .leading) {
                             Text(anchor.pinQuality.isPhysicalSurface ? surfaceTitle(anchor.surfaceAlignment) : String(localized: "Yaklaşık yerleştirme"))
                                 .font(.headline)
-                            Text(anchor.pinQuality.isPhysicalSurface ? String(localized: "İçerik bu fiziksel yüzeye sabitlenecek.") : String(localized: "İçerik kameranın 0,8 m önünde görünecek."))
+                            if surfaceSaving {
+                                Text((commitSession?.statusText ?? String(localized: "Yüzey kaydediliyor…")).localizedUI)
                                     .font(.caption).foregroundStyle(LociTheme.secondaryText)
+                                    .accessibilityIdentifier("create-saving-status")
+                            } else {
+                                Text(anchor.pinQuality.isPhysicalSurface ? String(localized: "İçerik bu fiziksel yüzeye sabitlenecek.") : String(localized: "İçerik kameranın 0,8 m önünde görünecek."))
+                                    .font(.caption).foregroundStyle(LociTheme.secondaryText)
+                            }
                         }
                         Spacer()
-                        Button("Değiştir") { selectedAnchor = nil }
+                        Button("Değiştir") { choosePlacementAgain() }
                             .buttonStyle(LociCompactButtonStyle())
+                            .disabled(isPublishing)
                     }
                 }
 
@@ -436,10 +462,9 @@ struct CreatePostView: View {
                 dismissKeyboard()
                 startPublish(anchor: anchor)
             } label: {
-                if isPublishing { ProgressView().tint(LociTheme.onAccent) }
-                else { Label("Yüzeyde yayınla", systemImage: "paperplane.fill") }
+                Label("Yüzeyde yayınla", systemImage: "paperplane.fill")
             }
-            .buttonStyle(LociPrimaryButtonStyle())
+            .buttonStyle(LociPrimaryButtonStyle(isBusy: isPublishing, busyTitle: waitingForSurface ? String(localized: "Yüzey kaydı bitiyor…") : String(localized: "Yayınlanıyor…")))
             .disabled(!canPublish)
             .accessibilityIdentifier("create-publish")
             if !hasMeaningfulContent {
@@ -594,14 +619,40 @@ struct CreatePostView: View {
         return selectedGif != nil ? String(localized: "GIF") : String(localized: "Mekânsal post")
     }
 
-    private func startCommit(_ anchor: SurfaceAnchor) {
-        guard !isCommitting else { return }
-        isCommitting = true
-        commitGeneration += 1
-        let generation = commitGeneration
-        placementTask = Task {
-            await commitPlacement(anchor)
-            if generation == commitGeneration { isCommitting = false }
+    private var surfaceSaving: Bool { commitSession?.isSaving == true }
+
+    /// Opens the editor at once; the pin is saved in the background while the author writes.
+    private func useAnchor(_ anchor: SurfaceAnchor) {
+        if ownsCommit { commitSession?.cancel() }
+        commitSession = PinCommitSession.start(
+            anchor, engine: engine, arcore: container.arcore,
+            isOnline: container.connectivity.isOnline, isLocalPreview: session.isLocalPreview
+        )
+        ownsCommit = true
+        selectedAnchor = anchor
+    }
+
+    /// Back to choosing a surface. A save this editor started stops; the AR screen's own save is
+    /// left to it (choosing again restarts the camera, which ends that save as well).
+    private func choosePlacementAgain() {
+        if ownsCommit { commitSession?.cancel() }
+        commitSession = nil
+        ownsCommit = false
+        selectedAnchor = nil
+    }
+
+    private func surfaceSaveChanged(_ phase: PinCommitSession.Phase?) {
+        switch phase {
+        case .committed?:
+            if let saved = commitSession?.committedAnchor, saved.id == selectedAnchor?.id { selectedAnchor = saved }
+            // The map flow ran its own camera only to save this pin.
+            engine.stopSession(ifGenerationMatches: placementSessionGeneration)
+        case .failed?:
+            dismissAfterAlert = false
+            offerFallbackToApproximate = true
+            message = String(localized: "Fiziksel çevre haritası kaydedilemedi. Dilersen 'Yaklaşık olarak devam et' ile postunu hemen oluşturabilir veya tekrar tarayabilirsin.")
+        case .saving?, .cancelled?, nil:
+            break
         }
     }
 
@@ -610,28 +661,29 @@ struct CreatePostView: View {
         isPublishing = true
         let anonymous = intentAnonymously ?? publishAnonymously
         Task {
-            await publish(anchor: anchor, anonymously: anonymous)
+            guard let saved = await anchorAfterSurfaceSave(fallback: anchor) else {
+                isPublishing = false
+                return
+            }
+            await publish(anchor: saved, anonymously: anonymous)
         }
     }
 
-    private func commitPlacement(_ anchor: SurfaceAnchor) async {
-        let outcome = await PinCommitCoordinator.commit(
-            anchor,
-            engine: engine,
-            arcore: container.arcore,
-            isOnline: container.connectivity.isOnline,
-            isLocalPreview: session.isLocalPreview,
-            status: { savingStatus = $0 }
-        )
-        switch outcome {
+    /// The pin to publish once its background save has finished. nil when the save failed (the
+    /// alert from `surfaceSaveChanged` offers the way on) or was cancelled.
+    private func anchorAfterSurfaceSave(fallback: SurfaceAnchor) async -> SurfaceAnchor? {
+        guard let commitSession else { return fallback }
+        waitingForSurface = commitSession.isSaving
+        defer { waitingForSurface = false }
+        switch await commitSession.result() {
         case .committed:
-            selectedAnchor = engine.currentAnchor ?? anchor
-            engine.stopSession()
-        case .worldMapFailed:
-            offerFallbackToApproximate = true
-            message = String(localized: "Fiziksel çevre haritası kaydedilemedi. Dilersen 'Yaklaşık olarak devam et' ile postunu hemen oluşturabilir veya tekrar tarayabilirsin.")
+            return commitSession.committedAnchor ?? fallback
         case .cancelled:
-            break
+            dismissAfterAlert = false
+            message = String(localized: "Çevre haritası henüz kaydedilemedi. Aynı yüzeyi biraz daha tarayıp tekrar deneyin.")
+            return nil
+        case .saving, .failed:
+            return nil
         }
     }
 }

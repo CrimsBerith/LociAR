@@ -22,11 +22,10 @@ struct ARExperienceView: View {
     @State private var cameraSessionGeneration: UUID?
     @State private var showCreate = false
     @State private var errorMessage: String?
-    @State private var isPreparingContent = false
-    /// Banner text while the pin is saved (Cloud Anchor hosting or world map).
-    @State private var prepareStatus: String?
-    @State private var prepareTask: Task<Void, Never>?
-    @State private var prepareGeneration = 0
+    /// Saves the pin in the background once "İçerik ekle" opens the editor (PinCommitSession).
+    @State private var commitSession: PinCommitSession?
+    /// ARCore has seen the surface well enough to host it (or the save will not need to).
+    @State private var cloudSaveReady = false
     @State private var location = LocationController()
     @State private var nearbyPosts: [LociPost] = []
     @State private var viewingPost: LociPost?
@@ -90,19 +89,38 @@ struct ARExperienceView: View {
                 mappingWaitExpired = true
             }
         }
+        .task(id: engine.currentAnchor?.id) {
+            cloudSaveReady = false
+            guard isCreationMode, let anchor = engine.currentAnchor, anchor.pinQuality.isPhysicalSurface,
+                  anchor.persistence == nil else {
+                cloudSaveReady = true
+                return
+            }
+            if await PinCommitCoordinator.waitForHostingQuality(
+                engine: engine, arcore: container.arcore,
+                isOnline: container.connectivity.isOnline, isLocalPreview: session.isLocalPreview
+            ) {
+                cloudSaveReady = true
+            }
+        }
         .onChange(of: canPrepareContent) { _, isReady in
             if isReady { mappingWaitExpired = false }
+        }
+        .onChange(of: engine.currentAnchor?.id) { _, id in
+            // A save belongs to one pin; a new scan or pin ends it.
+            if let commitSession, commitSession.anchorID != id {
+                commitSession.cancel()
+                self.commitSession = nil
+            }
         }
         .onChange(of: router.selectedTab) { _, tab in
             if mode == .create, tab == .create {
                 tabChangeTask?.cancel()
                 tabChangeTask = Task { await startCreationMode() }
             } else if mode == .create {
-                prepareTask?.cancel()
-                prepareTask = nil
+                commitSession?.cancel()
+                commitSession = nil
                 showCreate = false
-                isPreparingContent = false
-                prepareStatus = nil
                 errorMessage = nil
                 mappingWaitExpired = false
                 isCreationMode = false
@@ -125,7 +143,8 @@ struct ARExperienceView: View {
         .onDisappear {
             tabChangeTask?.cancel()
             pinRequestTask?.cancel()
-            prepareTask?.cancel()
+            commitSession?.cancel()
+            commitSession = nil
             location.stop()
             let siblingARTabActive = (mode == .discover && router.selectedTab == .create)
                 || (mode == .create && router.selectedTab == .ar)
@@ -133,7 +152,7 @@ struct ARExperienceView: View {
                 engine.stopSession(ifGenerationMatches: cameraSessionGeneration)
             }
         }
-        .sheet(isPresented: $showCreate) { CreatePostView(anchor: engine.currentAnchor) }
+        .sheet(isPresented: $showCreate) { CreatePostView(anchor: engine.currentAnchor, commit: commitSession) }
         .alert("AR işlemi tamamlanamadı", isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }
@@ -232,16 +251,9 @@ struct ARExperienceView: View {
                         Button {
                             Task { await startCreationMode() }
                         } label: {
-                            if isStartingCreationMode {
-                                HStack(spacing: LociTheme.Spacing.s) {
-                                    ProgressView().tint(LociTheme.onAccent)
-                                    Text("Kamera hazırlanıyor")
-                                }
-                            } else {
-                                Label("Yeni pin", systemImage: "plus")
-                            }
+                            Label("Yeni pin", systemImage: "plus")
                         }
-                        .buttonStyle(LociPrimaryButtonStyle())
+                        .buttonStyle(LociPrimaryButtonStyle(isBusy: isStartingCreationMode, busyTitle: String(localized: "Kamera hazırlanıyor")))
                         .disabled(isStartingCreationMode)
                         .accessibilityIdentifier("ar-new-pin")
                     }
@@ -338,31 +350,30 @@ struct ARExperienceView: View {
                 Button("Tekrar tara", systemImage: "arrow.clockwise") { engine.restartTracking() }
                     .buttonStyle(LociSecondaryButtonStyle())
                 if !canPrepareContent {
-                    LociInlineNotice(
-                        title: mappingWaitExpired ? String(localized: "Çevre haritası hazır olmadı") : String(localized: "Çevre haritası hazırlanıyor"),
-                        message: mappingWaitExpired
-                            ? String(localized: "Daha iyi ışıkta dokulu yüzeyi farklı açılardan tara. Tekrar tara veya İptal et.")
-                            : String(localized: "Postu aynı yüzeyde yeniden açabilmek için telefonu çevrede yavaşça gezdir."),
-                        symbol: "viewfinder",
-                        color: LociTheme.warning
-                    )
-                }
-                if let prepareStatus {
-                    Text(prepareStatus.localizedUI)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(LociTheme.secondaryText)
-                        .multilineTextAlignment(.center)
-                        .accessibilityIdentifier("ar-saving-status")
+                    VStack(spacing: LociTheme.Spacing.s) {
+                        LociInlineNotice(
+                            title: mappingWaitExpired ? String(localized: "Çevre haritası hazır olmadı") : String(localized: "Çevre haritası hazırlanıyor"),
+                            message: mappingWaitExpired
+                                ? String(localized: "Daha iyi ışıkta dokulu yüzeyi farklı açılardan tara. Tekrar tara veya İptal et.")
+                                : String(localized: "Postu aynı yüzeyde yeniden açabilmek için telefonu çevrede yavaşça gezdir."),
+                            symbol: "viewfinder",
+                            color: LociTheme.warning
+                        )
+                        if !mappingWaitExpired {
+                            ProgressView(value: scanProgress)
+                                .tint(LociTheme.accent)
+                                .accessibilityIdentifier("ar-scan-progress")
+                        }
+                    }
                 }
                 Button {
-                    startPreparingContent()
+                    openEditor()
                 } label: {
-                    if isPreparingContent { ProgressView().tint(LociTheme.onAccent) }
-                    else if canPrepareContent { Label("İçerik ekle", systemImage: "plus.circle.fill") }
+                    if canPrepareContent { Label("İçerik ekle", systemImage: "plus.circle.fill") }
                     else { Label("Çevreyi tara", systemImage: "viewfinder") }
                 }
                     .buttonStyle(LociPrimaryButtonStyle())
-                    .disabled(isPreparingContent || !canPrepareContent)
+                    .disabled(!canPrepareContent)
                     .accessibilityIdentifier("ar-add-content")
                 if mappingWaitExpired {
                     Button("İptal et", role: .cancel) { cancelMappingCapture() }
@@ -384,7 +395,7 @@ struct ARExperienceView: View {
                 Button {
                     engine.offerApproximatePlacement()
                     engine.placeApproximate()
-                    startPreparingContent()
+                    openEditor()
                 } label: {
                     Label("Yaklaşık yerleştir", systemImage: "cube.transparent")
                 }
@@ -616,52 +627,43 @@ struct ARExperienceView: View {
         return roundedMeters < 1_000 ? "\(roundedMeters.formatted()) m" : String(format: "%.1f km", locale: Locale.current, meters / 1_000)
     }
 
-    /// Sets the busy flag before the task starts, so a double tap cannot start two saves.
-    private func startPreparingContent() {
-        guard !isPreparingContent, engine.currentAnchor != nil else { return }
-        isPreparingContent = true
-        prepareTask?.cancel()
-        prepareGeneration += 1
-        let generation = prepareGeneration
-        prepareTask = Task { await prepareContent(generation: generation) }
-    }
-
-    /// Saves the pin like the map's create flow (Geospatial tag, Cloud Anchor, world-map fallback)
-    /// and then opens the editor for it.
-    private func prepareContent(generation: Int) async {
-        defer {
-            // A cancelled older run that finishes late must not clear the state of a newer one.
-            if generation == prepareGeneration {
-                isPreparingContent = false
-                prepareStatus = nil
-            }
+    /// Opens the editor at once. The pin is saved in the background (Geospatial tag, Cloud Anchor,
+    /// world-map fallback) while the author writes; publishing waits for the save.
+    private func openEditor() {
+        guard let anchor = engine.currentAnchor, canPrepareContent else { return }
+        let reusable: Bool = {
+            guard let commitSession, commitSession.anchorID == anchor.id else { return false }
+            if case .failed = commitSession.phase { return false }
+            return commitSession.phase != .cancelled
+        }()
+        if !reusable {
+            commitSession?.cancel()
+            commitSession = PinCommitSession.start(
+                anchor, engine: engine, arcore: container.arcore,
+                isOnline: container.connectivity.isOnline, isLocalPreview: session.isLocalPreview
+            )
         }
-        guard let anchor = engine.currentAnchor else { return }
-        let outcome = await PinCommitCoordinator.commit(
-            anchor,
-            engine: engine,
-            arcore: container.arcore,
-            isOnline: container.connectivity.isOnline,
-            isLocalPreview: session.isLocalPreview,
-            status: { prepareStatus = $0 }
-        )
-        switch outcome {
-        case .committed:
-            guard !Task.isCancelled else { return }
-            showCreate = true
-        case .worldMapFailed(let reason):
-            errorMessage = reason.isEmpty
-                ? String(localized: "Çevre haritası henüz kaydedilemedi. Aynı yüzeyi biraz daha tarayıp tekrar deneyin.")
-                : reason
-        case .cancelled:
-            break
-        }
+        showCreate = true
     }
 
     private var canPrepareContent: Bool {
         guard let anchor = engine.currentAnchor else { return false }
         guard anchor.pinQuality.isPhysicalSurface, anchor.persistence == nil else { return true }
-        return (engine.trackingQuality == .normal || engine.trackingQuality == .limited) && engine.mappingQuality.canPersist
+        if commitSession?.anchorID == anchor.id, commitSession?.phase == .committed { return true }
+        return (engine.trackingQuality == .normal || engine.trackingQuality == .limited)
+            && engine.mappingQuality.canPersist && cloudSaveReady
+    }
+
+    /// Scan progress shown while the pin cannot be saved yet: the ARKit world map first, then
+    /// ARCore's view of the surface for the Cloud Anchor.
+    private var scanProgress: Double {
+        let mapping: Double = switch engine.mappingQuality {
+        case .notAvailable: 0.1
+        case .limited: 0.4
+        case .extending: 0.55
+        case .mapped: 0.7
+        }
+        return min(1, mapping + (cloudSaveReady ? 0.3 : 0))
     }
 
 }

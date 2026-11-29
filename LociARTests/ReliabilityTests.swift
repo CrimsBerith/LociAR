@@ -76,6 +76,57 @@ final class ReliabilityTests: XCTestCase {
         XCTAssertTrue(statuses.isEmpty)
     }
 
+    // MARK: PinCommitSession (background save behind the editor)
+
+    @MainActor
+    func testBackgroundSaveOfAnApproximatePinCommitsAtOnce() async {
+        let anchor = Self.anchor(quality: .freeSpaceApproximate)
+        let save = PinCommitSession.start(
+            anchor, engine: ARPinningEngine(), arcore: ARCoreService(callables: nil), isOnline: true, isLocalPreview: false
+        )
+        XCTAssertEqual(save.anchorID, anchor.id)
+        let phase = await save.result()
+        XCTAssertEqual(phase, .committed)
+        XCTAssertEqual(save.committedAnchor?.id, anchor.id, "the editor publishes the saved pin")
+        XCTAssertNil(save.statusText)
+        save.cancel()
+        XCTAssertEqual(save.phase, .committed, "cancelling after the save keeps its result")
+    }
+
+    @MainActor
+    func testBackgroundSaveOfAPinTheEngineNoLongerHoldsIsCancelled() async {
+        // ARCore is off, so the save goes straight to the world-map fallback, which notices that
+        // the engine's pin is a different one (a new scan) and stops.
+        let save = PinCommitSession.start(
+            Self.anchor(quality: .planeGeometry), engine: ARPinningEngine(), arcore: ARCoreService(callables: nil),
+            isOnline: true, isLocalPreview: false
+        )
+        let phase = await save.result()
+        XCTAssertEqual(phase, .cancelled)
+        XCTAssertNil(save.committedAnchor)
+    }
+
+    @MainActor
+    func testCancelledBackgroundSaveReportsCancelled() async {
+        let save = PinCommitSession.start(
+            Self.anchor(quality: .planeGeometry), engine: ARPinningEngine(), arcore: ARCoreService(callables: nil),
+            isOnline: true, isLocalPreview: false
+        )
+        save.cancel()
+        XCTAssertEqual(save.phase, .cancelled)
+        let phase = await save.result()
+        XCTAssertEqual(phase, .cancelled)
+    }
+
+    @MainActor
+    func testNoCloudScanIsAwaitedWhenARCoreIsOff() async {
+        let engine = ARPinningEngine()
+        let arcore = ARCoreService(callables: nil)
+        XCTAssertTrue(PinCommitCoordinator.hostingQualityReady(engine: engine, arcore: arcore, isOnline: true, isLocalPreview: false))
+        let ready = await PinCommitCoordinator.waitForHostingQuality(engine: engine, arcore: arcore, isOnline: true, isLocalPreview: false)
+        XCTAssertTrue(ready)
+    }
+
     // MARK: Backend transient errors (functions/src/errors.ts reasons)
 
     func testUnavailableWithKnownReasonIsTransient() {

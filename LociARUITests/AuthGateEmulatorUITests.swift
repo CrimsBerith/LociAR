@@ -381,14 +381,14 @@ extension AuthGateUITests {
         app.launch()
         XCTAssertTrue(e2eHasMainNavigation(app, timeout: 15))
         e2eSelectMainTab(app, "Harita")
-        app.buttons["map-location-note"].tap()
+        app.mapNoteAction("map-location-note").tap()
         let field = e2eField(app, "place-note-text")
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         let publish = app.buttons["place-note-publish"]
         scrollUntilHittable(publish, in: app, maxSwipes: 6)
         XCTAssertFalse(publish.isEnabled, "Boş not yayınlanmamalı.")
         e2eDismissSheet(app)
-        app.buttons["map-location-note"].tap()
+        app.mapNoteAction("map-location-note").tap()
         scrollUntilHittable(field, in: app, maxSwipes: 6)
         field.tap()
         field.typeText(String(repeating: "a", count: 221))
@@ -396,7 +396,7 @@ extension AuthGateUITests {
         scrollUntilHittable(publish, in: app, maxSwipes: 6)
         XCTAssertFalse(publish.isEnabled, "220 karakter sınırı uygulanmalı.")
         e2eDismissSheet(app)
-        app.buttons["map-location-note"].tap()
+        app.mapNoteAction("map-location-note").tap()
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         let measured = app.staticTexts.matching(NSPredicate(format:
             "label BEGINSWITH %@ OR label BEGINSWITH %@", "Konum hazır · ±", "Konum hassaslaşıyor · ±")).firstMatch
@@ -449,7 +449,7 @@ extension AuthGateUITests {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15))
         app.tabBars.buttons["Harita"].tap()
-        app.buttons["map-location-note"].tap()
+        app.mapNoteAction("map-location-note").tap()
         let field = e2eField(app, "place-note-text")
         scrollUntilHittable(field, in: app, maxSwipes: 6)
         field.tap(); field.typeText("Fresh fix retry note")
@@ -490,7 +490,7 @@ extension AuthGateUITests {
         app.tabBars.buttons["Harita"].tap()
         for (text, message) in [("See https://example.com", "Postlar yalnızca metin ve GIF içerebilir; fotoğraf, video, çizim ve bağlantı desteklenmiyor."),
                                 ("siktir git", "Metin uygunsuz ifadeler içeriyor. Düzenleyip tekrar dene.")] {
-            app.buttons["map-location-note"].tap()
+            app.mapNoteAction("map-location-note").tap()
             let field = e2eField(app, "place-note-text")
             scrollUntilHittable(field, in: app, maxSwipes: 6)
             field.tap(); field.typeText(text)
@@ -506,7 +506,7 @@ extension AuthGateUITests {
             capture(app, name: text.contains("https") ? "simulator-localized-link-rejection" : "simulator-localized-moderation-rejection")
             app.buttons["Kapat"].tap()
         }
-        app.buttons["map-location-note"].tap()
+        app.mapNoteAction("map-location-note").tap()
         let field = e2eField(app, "place-note-text")
         scrollUntilHittable(field, in: app, maxSwipes: 6)
         field.tap(); field.typeText("Filtered text corrected")
@@ -768,7 +768,7 @@ extension AuthGateUITests {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15))
         app.tabBars.buttons["Harita"].tap()
-        app.buttons["map-location-note"].tap()
+        app.mapNoteAction("map-location-note").tap()
         XCTAssertTrue(app.staticTexts["Konum izni kapalı. Ayarlar’dan LociDrop için konumu açın."].waitForExistence(timeout: 10))
         XCTAssertFalse(app.staticTexts["Yaklaşık konum izni açık. Notu doğru yere bırakmak için Ayarlar’dan Kesin Konum’u aç."].exists)
         let field = e2eField(app, "place-note-text")
@@ -783,7 +783,7 @@ extension AuthGateUITests {
         _ = try await simulatorFixture("grant-location")
         app.launch()
         app.tabBars.buttons["Harita"].tap()
-        app.buttons["map-location-note"].tap()
+        app.mapNoteAction("map-location-note").tap()
         let measured = app.staticTexts.matching(NSPredicate(format:
             "label BEGINSWITH %@ OR label BEGINSWITH %@", "Konum hazır · ±", "Konum hassaslaşıyor · ±")).firstMatch
         XCTAssertTrue(measured.waitForExistence(timeout: 30))
@@ -812,7 +812,7 @@ extension AuthGateUITests {
         app.launch()
         XCTAssertTrue(e2eHasMainNavigation(app, timeout: 15))
         e2eSelectMainTab(app, "Harita")
-        app.buttons["map-location-note"].tap()
+        app.mapNoteAction("map-location-note").tap()
         let field = e2eField(app, "place-note-text")
         scrollUntilHittable(field, in: app, maxSwipes: 6)
         field.tap()

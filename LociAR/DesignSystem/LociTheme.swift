@@ -499,21 +499,37 @@ struct LociInlineNotice: View {
 }
 
 struct LociPrimaryButtonStyle: ButtonStyle {
+    /// Work in progress. The button keeps its accent fill instead of the faded disabled look and
+    /// shows a spinner with `busyTitle` in place of its label. Callers still disable the button,
+    /// so a second tap cannot start the same work twice.
+    var isBusy = false
+    var busyTitle = String(localized: "İşleniyor…")
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
-        let label = configuration.label
+        let active = isEnabled || isBusy
+        let label = Group {
+            if isBusy {
+                HStack(spacing: LociTheme.Spacing.s) {
+                    ProgressView().tint(LociTheme.onAccent)
+                    Text(busyTitle).lineLimit(1).minimumScaleFactor(0.8)
+                }
+                .accessibilityElement(children: .combine)
+            } else {
+                configuration.label
+            }
+        }
             .font(LociTheme.Typography.headline)
             // High-contrast legible text on solid accent; dim tertiaryText when disabled
-            .foregroundStyle(isEnabled ? LociTheme.onAccent : LociTheme.tertiaryText)
+            .foregroundStyle(active ? LociTheme.onAccent : LociTheme.tertiaryText)
             .frame(maxWidth: .infinity, minHeight: LociTheme.Control.primaryButtonHeight)
             .padding(.horizontal, LociTheme.Spacing.l)
         let shape = RoundedRectangle(cornerRadius: LociTheme.Radius.medium, style: .continuous)
         label
             .background {
-                if isEnabled {
+                if active {
                     shape.fill(LociTheme.accentSheen)
                         .opacity(configuration.isPressed ? 0.82 : 1)
                 } else {
@@ -524,7 +540,7 @@ struct LociPrimaryButtonStyle: ButtonStyle {
             .overlay(
                 // Thin highlight along the top edge reads as a machined bevel.
                 shape.stroke(
-                    isEnabled
+                    active
                         ? LinearGradient(colors: [Color.white.opacity(0.35), Color.white.opacity(0.04)], startPoint: .top, endPoint: .bottom)
                         : LinearGradient(colors: [LociTheme.glassBorder.opacity(0.8)], startPoint: .top, endPoint: .bottom),
                     lineWidth: 1

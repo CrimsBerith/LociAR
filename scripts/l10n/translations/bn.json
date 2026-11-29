@@ -273,7 +273,6 @@
  "Kamera pozu alınamadı. Tekrar deneyin.": "ক্যামেরার অবস্থান ও দিক নির্ধারণ করা যায়নি। আবার চেষ্টা করুন।",
  "Kameradan canlı görüntü alınamadı. Tekrar deneyin.": "ক্যামেরা থেকে কোনো লাইভ ছবি পাওয়া যায়নি। আবার চেষ্টা করুন",
  "Kamerayla aç": "ক্যামেরা দিয়ে খুলুন",
- "Kamerayla hassaslaştır": "ক্যামেরা দিয়ে নির্ভুল করুন",
  "Kamerayı eğ": "ক্যামেরাটি নিচে কাত করুন",
  "Kamerayı kaldır": "ক্যামেরা তুলুন",
  "Kampanya alanına girince, orada kalınca veya sık kaldığın yerden çıkınca bildirim gelebilir. Sık kaldığın yer yalnızca telefonunda öğrenilir; bize gönderilmez ve ev olarak etiketlenmez. Markalar konumunu ve kim olduğunu görmez. İstediğin an kapatabilirsin.": "প্রচারের এলাকায় ঢুকলে, সেখানে থাকলে বা নিয়মিত যাওয়া স্থান ছাড়লে বিজ্ঞপ্তি আসতে পারে। নিয়মিত যাওয়া স্থান শুধু ফোনে শেখা হয়; আমাদের পাঠানো হয় না বা বাড়ি হিসেবে চিহ্নিত হয় না। ব্র্যান্ড আপনার অবস্থান বা পরিচয় দেখতে পায় না। যেকোনো সময় বন্ধ করতে পারেন।",
@@ -444,7 +443,6 @@
  "Paylaşırken baktığın yöne %lld° sağa dön.": "%lld° ডানদিকে ঘুরুন যে দিকে পোস্ট করার সময় আপনি মুখোমুখি হয়েছিলেন।",
  "Paylaşırken baktığın yöne %lld° sola dön.": "%lld° বাম দিকে ঘুরুন যে দিকে আপনি পোস্ট করার সময় মুখোমুখি হয়েছিলেন।",
  "Pin, konumundan en fazla 12 m uzağa taşınabilir.": "পিন আপনার অবস্থান থেকে সর্বোচ্চ ১২ মি দূরে থাকতে পারে।",
- "Pini elle ayarla": "হাতে পিন ঠিক করুন",
  "Post bulunamadı ya da zaten kaldırılmış.": "পোস্ট পাওয়া যায়নি বা ইতিমধ্যে মুছে ফেলা হয়েছে.",
  "Post cihaz test modunda saklandı. Canlı backend bağlandığında yayınlanabilir.": "পোস্টটি ডিভাইস টেস্ট মোডে সেভ করা হয়েছে। লাইভ ব্যাকএন্ড সংযুক্ত হলে এটি প্রকাশ করা যেতে পারে।",
  "Post cihazda güvenle saklanamadı. Alanı boşaltıp tekrar deneyin.": "এই ডিভাইসে পোস্টটি নিরাপদে সংরক্ষণ করা যায়নি৷ কিছু সঞ্চয়স্থান খালি করুন এবং আবার চেষ্টা করুন।",
@@ -752,5 +750,16 @@
  "Yıldız": "তারা",
  "Ay": "চাঁদ",
  "Güneş": "সূর্য",
- "Şimşek": "বজ্র"
+ "Şimşek": "বজ্র",
+ "Bulunduğun yere yaz": "যেখানে আছেন, সেখানেই লিখুন",
+ "Kamerayla yüzeye sabitle": "ক্যামেরা দিয়ে কোনো পৃষ্ঠে স্থির করুন",
+ "Not bırak": "নোট রাখুন",
+ "Pini düzelt": "পিন ঠিক করুন",
+ "Giriş yapılıyor…": "সাইন ইন হচ্ছে…",
+ "Hesap oluşturuluyor…": "অ্যাকাউন্ট তৈরি হচ্ছে…",
+ "Gönderiliyor…": "পাঠানো হচ্ছে…",
+ "Yayınlanıyor…": "প্রকাশ করা হচ্ছে…",
+ "Yüzey kaydediliyor…": "পৃষ্ঠ সংরক্ষণ করা হচ্ছে…",
+ "Yüzey kaydı bitiyor…": "পৃষ্ঠ সংরক্ষণ শেষ হচ্ছে…",
+ "İşleniyor…": "প্রক্রিয়া করা হচ্ছে…"
 }

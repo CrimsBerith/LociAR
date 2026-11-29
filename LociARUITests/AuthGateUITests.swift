@@ -64,7 +64,7 @@ extension AuthGateUITests {
         let app = screenTourApp()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10))
         app.tabBars.buttons["Harita"].tap()
-        XCTAssertTrue(app.buttons["map-location-note"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 10))
         capture(app, name: "screen-07-map")
         let nearbyPanelToggle = app.buttons["map-nearby-panel-toggle"]
         XCTAssertTrue(nearbyPanelToggle.waitForExistence(timeout: 5))
@@ -245,8 +245,8 @@ extension AuthGateUITests {
         let app = screenTourApp()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10))
         app.tabBars.buttons["Harita"].tap()
-        XCTAssertTrue(app.buttons["map-location-note"].waitForExistence(timeout: 10))
-        app.buttons["map-location-note"].tap()
+        XCTAssertTrue(app.mapNoteAction("map-location-note").waitForExistence(timeout: 10))
+        app.mapNoteAction("map-location-note").tap()
         XCTAssertTrue(app.navigationBars["Konum notu bırak"].waitForExistence(timeout: 8))
         capture(app, name: "screen-34-location-note-position")
         XCTAssertTrue(app.buttons["place-note-manual-pin"].exists)
@@ -268,8 +268,8 @@ extension AuthGateUITests {
         let closeBtn = app.navigationBars["Konum notu bırak"].buttons["Kapat"].exists ? app.navigationBars["Konum notu bırak"].buttons["Kapat"] : app.buttons["Kapat"]
         closeBtn.tap()
         _ = app.navigationBars["Konum notu bırak"].waitForNonExistence(timeout: 5)
-        XCTAssertTrue(app.buttons["map-create"].waitForExistence(timeout: 8))
-        app.buttons["map-create"].tap()
+        XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 8))
+        app.mapNoteAction("map-create").tap()
         XCTAssertTrue(app.navigationBars["Yüzey seç"].waitForExistence(timeout: 8))
         capture(app, name: "screen-36-create-surface")
     }
@@ -362,8 +362,8 @@ final class AuthGateUITests: XCTestCase {
             if editor { app.launchArguments += ["UITEST_EDITOR_PREVIEW", "UITEST_OPEN_EDITOR_DIRECTLY"] }
             app.launch()
             if !editor {
-                XCTAssertTrue(app.buttons["map-location-note"].waitForExistence(timeout: 10))
-                app.buttons["map-location-note"].tap()
+                XCTAssertTrue(app.mapNoteAction("map-location-note").waitForExistence(timeout: 10))
+                app.mapNoteAction("map-location-note").tap()
             }
             let identity = app.switches["publish-anonymously"]
             scrollUntilHittable(identity, in: app, maxSwipes: 8)
@@ -512,22 +512,20 @@ final class AuthGateUITests: XCTestCase {
         XCTAssertTrue(tabs.buttons["Profil"].exists)
         XCTAssertFalse(tabs.buttons["Aktivite"].exists)
 
-        let mapActions = [
-            app.buttons["map-refresh"],
-            app.buttons["map-location-note"],
-            app.buttons["map-create"]
-        ]
-        for action in mapActions {
-            XCTAssertTrue(action.waitForExistence(timeout: 5))
+        let refresh = app.buttons["map-refresh"]
+        let newNote = app.buttons["map-new-note"]
+        XCTAssertTrue(refresh.waitForExistence(timeout: 5))
+        XCTAssertTrue(newNote.waitForExistence(timeout: 5))
+        XCTAssertFalse(refresh.frame.intersects(newNote.frame), "Harita eylem düğmeleri üst üste binmemeli.")
+        newNote.tap()
+        let choices = [app.buttons["map-location-note"], app.buttons["map-create"]]
+        for choice in choices {
+            XCTAssertTrue(choice.waitForExistence(timeout: 5))
+            XCTAssertGreaterThanOrEqual(choice.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(choice.frame.height, 44)
         }
-        XCTAssertGreaterThanOrEqual(mapActions[1].frame.width, 44)
-        XCTAssertGreaterThanOrEqual(mapActions[1].frame.height, 44)
-        for first in mapActions.indices {
-            for second in mapActions.indices where second > first {
-                XCTAssertFalse(mapActions[first].frame.intersects(mapActions[second].frame),
-                               "Harita eylem düğmeleri üst üste binmemeli.")
-            }
-        }
+        XCTAssertFalse(choices[0].frame.intersects(choices[1].frame), "Not seçenekleri üst üste binmemeli.")
+        newNote.tap()
     }
 
     func testMapTabLoadsNearbyPosts() {
@@ -564,7 +562,7 @@ final class AuthGateUITests: XCTestCase {
                                                       (String(repeating: "😀", count: 71), false, 142),
                                                       (String(repeating: "e\u{301}", count: 71), false, 142),
                                                       ("  " + String(repeating: "a", count: 140) + "  ", true, 140)] {
-            app.buttons["map-location-note"].tap()
+            app.mapNoteAction("map-location-note").tap()
             let field = identifiedControl(app, "place-note-text")
             XCTAssertTrue(field.waitForExistence(timeout: 5))
             resolveLocationOrCameraPromptIfPresent()
@@ -593,7 +591,7 @@ final class AuthGateUITests: XCTestCase {
             app.launch()
             XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10), language)
             app.tabBars.buttons.element(boundBy: 1).tap()
-            app.buttons["map-location-note"].tap()
+            app.mapNoteAction("map-location-note").tap()
             scrollUntilHittable(identifiedControl(app, "place-note-text"), in: app, maxSwipes: 6)
             XCTAssertTrue(identifiedControl(app, "place-note-text").waitForExistence(timeout: 10), language)
             scrollUntilHittable(app.buttons["place-note-publish"], in: app, maxSwipes: 6)
@@ -1025,8 +1023,8 @@ final class AuthGateUITests: XCTestCase {
         app.launchArguments.append("UITEST_AUTHENTICATED")
         app.launch()
         resolveLocationOrCameraPromptIfPresent()
-        XCTAssertTrue(app.buttons["map-create"].waitForExistence(timeout: 5))
-        app.buttons["map-create"].tap()
+        XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 5))
+        app.mapNoteAction("map-create").tap()
         resolveLocationOrCameraPromptIfPresent()
         XCTAssertTrue(app.navigationBars["Yüzey seç"].waitForExistence(timeout: 5))
         capture(app, name: "create-surface")

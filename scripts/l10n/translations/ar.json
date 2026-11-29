@@ -273,7 +273,6 @@
  "Kamera pozu alınamadı. Tekrar deneyin.": "تعذر تحديد موضع الكاميرا واتجاهها. حاول مرة أخرى.",
  "Kameradan canlı görüntü alınamadı. Tekrar deneyin.": "لا يمكن الحصول على صورة حية من الكاميرا. حاول ثانية.",
  "Kamerayla aç": "افتح بالكاميرا",
- "Kamerayla hassaslaştır": "تحسين الموقع بالكاميرا",
  "Kamerayı eğ": "قم بإمالة الكاميرا إلى الأسفل",
  "Kamerayı kaldır": "ارفع الكاميرا",
  "Kampanya alanına girince, orada kalınca veya sık kaldığın yerden çıkınca bildirim gelebilir. Sık kaldığın yer yalnızca telefonunda öğrenilir; bize gönderilmez ve ev olarak etiketlenmez. Markalar konumunu ve kim olduğunu görmez. İstediğin an kapatabilirsin.": "قد تصلك إشعارات عند دخول منطقة حملة أو البقاء فيها أو مغادرة مكان تتردد عليه. تُتعلّم الأماكن المتكررة على هاتفك فقط؛ لا تُرسل إلينا ولا تُصنّف على أنها منزل. لا ترى العلامات التجارية موقعك أو هويتك. يمكنك إيقاف ذلك في أي وقت.",
@@ -444,7 +443,6 @@
  "Paylaşırken baktığın yöne %lld° sağa dön.": "أدر %lld° يمينًا في الاتجاه الذي واجهته عند النشر.",
  "Paylaşırken baktığın yöne %lld° sola dön.": "انعطف %lld° يسارًا باتجاه الاتجاه الذي واجهته عند النشر.",
  "Pin, konumundan en fazla 12 m uzağa taşınabilir.": "يمكن أن يبعد الدبوس 12 م كحد أقصى عن موقعك.",
- "Pini elle ayarla": "اضبط الدبوس يدويًا",
  "Post bulunamadı ya da zaten kaldırılmış.": "لم يتم العثور على المشاركة أو تمت إزالتها بالفعل.",
  "Post cihaz test modunda saklandı. Canlı backend bağlandığında yayınlanabilir.": "تم حفظ المنشور في وضع اختبار الجهاز. يمكن نشره عند توصيل الواجهة الخلفية المباشرة.",
  "Post cihazda güvenle saklanamadı. Alanı boşaltıp tekrar deneyin.": "تعذر حفظ المشاركة بأمان على هذا الجهاز. قم بتحرير بعض مساحة التخزين وحاول مرة أخرى.",
@@ -752,5 +750,16 @@
  "Yıldız": "نجمة",
  "Ay": "قمر",
  "Güneş": "شمس",
- "Şimşek": "برق"
+ "Şimşek": "برق",
+ "Bulunduğun yere yaz": "اكتب في مكانك الحالي",
+ "Kamerayla yüzeye sabitle": "ثبّتها على سطح باستخدام الكاميرا",
+ "Not bırak": "اترك ملاحظة",
+ "Pini düzelt": "اضبط الدبوس",
+ "Giriş yapılıyor…": "جارٍ تسجيل الدخول…",
+ "Hesap oluşturuluyor…": "جارٍ إنشاء الحساب…",
+ "Gönderiliyor…": "جارٍ الإرسال…",
+ "Yayınlanıyor…": "جارٍ النشر…",
+ "Yüzey kaydediliyor…": "جارٍ حفظ السطح…",
+ "Yüzey kaydı bitiyor…": "جارٍ إنهاء حفظ السطح…",
+ "İşleniyor…": "جارٍ المعالجة…"
 }

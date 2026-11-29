@@ -139,10 +139,9 @@ struct PostSupportView: View {
                             }
                         }
                         Button { Task { await pay() } } label: {
-                            if busy { ProgressView().tint(LociTheme.onAccent).frame(maxWidth: .infinity) }
-                            else { Text("Desteği gönder").frame(maxWidth: .infinity) }
+                            Text("Desteği gönder").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(LociPrimaryButtonStyle()).disabled(busy || selection == nil)
+                        .buttonStyle(LociPrimaryButtonStyle(isBusy: busy, busyTitle: String(localized: "Gönderiliyor…"))).disabled(busy || selection == nil)
                         .accessibilityIdentifier("support-pay")
                     }
                     if let message { Text(message).font(.callout).foregroundStyle(LociTheme.warning).accessibilityIdentifier("support-status") }

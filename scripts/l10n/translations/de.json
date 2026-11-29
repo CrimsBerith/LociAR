@@ -273,7 +273,6 @@
  "Kamera pozu alınamadı. Tekrar deneyin.": "Position und Ausrichtung der Kamera konnten nicht ermittelt werden. Versuchen Sie es erneut.",
  "Kameradan canlı görüntü alınamadı. Tekrar deneyin.": "Es konnte kein Livebild von der Kamera erhalten werden. Versuchen Sie es erneut.",
  "Kamerayla aç": "Mit Kamera öffnen",
- "Kamerayla hassaslaştır": "Mit Kamera verfeinern",
  "Kamerayı eğ": "Neigen Sie die Kamera nach unten",
  "Kamerayı kaldır": "Heben Sie die Kamera an",
  "Kampanya alanına girince, orada kalınca veya sık kaldığın yerden çıkınca bildirim gelebilir. Sık kaldığın yer yalnızca telefonunda öğrenilir; bize gönderilmez ve ev olarak etiketlenmez. Markalar konumunu ve kim olduğunu görmez. İstediğin an kapatabilirsin.": "Mitteilungen können erscheinen, wenn du ein Aktionsgebiet betrittst, dort bleibst oder einen häufig besuchten Ort verlässt. Häufige Orte werden nur auf deinem Telefon erlernt; sie werden uns nicht gesendet oder als Zuhause markiert. Marken sehen weder deinen Standort noch deine Identität. Du kannst dies jederzeit ausschalten.",
@@ -444,7 +443,6 @@
  "Paylaşırken baktığın yöne %lld° sağa dön.": "Drehen Sie %lld° nach rechts in die Richtung, in die Sie beim Posten blickten.",
  "Paylaşırken baktığın yöne %lld° sola dön.": "Drehen Sie %lld° nach links in die Richtung, in die Sie beim Posten blickten.",
  "Pin, konumundan en fazla 12 m uzağa taşınabilir.": "Die Nadel darf höchstens 12 m von deinem Standort entfernt sein.",
- "Pini elle ayarla": "Nadel von Hand setzen",
  "Post bulunamadı ya da zaten kaldırılmış.": "Beitrag nicht gefunden oder bereits entfernt.",
  "Post cihaz test modunda saklandı. Canlı backend bağlandığında yayınlanabilir.": "Der Beitrag wurde im Gerätetestmodus gespeichert. Er kann veröffentlicht werden, sobald die Verbindung zum Server besteht.",
  "Post cihazda güvenle saklanamadı. Alanı boşaltıp tekrar deneyin.": "Der Beitrag konnte auf diesem Gerät nicht sicher gespeichert werden. Geben Sie Speicherplatz frei und versuchen Sie es erneut.",
@@ -752,5 +750,16 @@
  "Yıldız": "Stern",
  "Ay": "Mond",
  "Güneş": "Sonne",
- "Şimşek": "Blitz"
+ "Şimşek": "Blitz",
+ "Bulunduğun yere yaz": "Am aktuellen Ort schreiben",
+ "Kamerayla yüzeye sabitle": "Mit der Kamera an einer Oberfläche fixieren",
+ "Not bırak": "Notiz hinterlassen",
+ "Pini düzelt": "Nadel anpassen",
+ "Giriş yapılıyor…": "Anmeldung läuft…",
+ "Hesap oluşturuluyor…": "Konto wird erstellt…",
+ "Gönderiliyor…": "Wird gesendet…",
+ "Yayınlanıyor…": "Wird veröffentlicht…",
+ "Yüzey kaydediliyor…": "Oberfläche wird gespeichert…",
+ "Yüzey kaydı bitiyor…": "Oberfläche wird fertig gespeichert…",
+ "İşleniyor…": "Wird bearbeitet…"
 }

@@ -17,8 +17,8 @@ Entering the app requires Sign in with Apple or a verified-email account. New no
 HOW TO REVIEW
 Sign in with the demo account in the sign-in fields (or Sign in with Apple) and tick the terms checkbox. Sample AR posts and location notes are at Apple Park Visitor Center, Cupertino (37.3327, -122.0053) and in Istanbul.
 1. Map: zoom out for the heat map, zoom in for counts; tap a group to see its notes ordered by likes.
-2. Map > "Leave a location note": the position settles within seconds (outdoors, "Refine with camera" gives 1-5 m); write text and tap "Post here".
-3. Share tab (physical ARKit iPhone): acknowledge the Google AR notice, aim at a surface, tap "Anchor to surface", add text, then "Publish on the surface".
+2. Map > "Leave a note" > "Location note": the position settles within seconds; indoors the app asks you to drag the pin to your spot. Write text and tap "Note here".
+3. Share tab (physical ARKit iPhone): acknowledge the Google AR notice, aim at a surface, tap "Anchor to surface", move the phone slowly around it until "Add content" turns on, tap it, add text, then "Publish on the surface".
 4. Profile > Settings: "Notifications" and the separate "Campaigns and offers" switch, each with its explanation.
 Arriving at a note with the app closed cannot be reproduced remotely; see the attached screen recording (App Review Information > Attachment).
 
@@ -88,7 +88,7 @@ Region monitoring, visit monitoring and significant-change updates do not requir
 ## 6. Screen recording for reviewers (2–3 minutes)
 
 1. Fresh install → sign in with the demo account → open the Map: When In Use prompt appears in context.
-2. Leave a location note in a café; show "Location ready ±6 m" (or "Refine with camera" outdoors) and the published note.
+2. Map > "Leave a note" > "Location note" in a café; show "Location ready ±6 m" (indoors: "Adjust pin" to drag the pin to your spot) and the published note.
 3. Profile → Settings → turn on Notifications → system prompt → choose "Change to Always Allow" when iOS offers it (or show iOS Settings → LociDrop → Location → Always).
 4. Show the separate "Campaigns and offers" switch and its text; leave it on for the demo.
 5. Close the app (swipe to home, do not force-quit). Walk out and back into the café with a second account's liked note: show the lock-screen notification and the blue background-location indicator.

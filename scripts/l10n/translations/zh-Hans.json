@@ -273,7 +273,6 @@
  "Kamera pozu alınamadı. Tekrar deneyin.": "无法确定相机的位置和朝向。请重试。",
  "Kameradan canlı görüntü alınamadı. Tekrar deneyin.": "无法从相机获得实时图像。再试一次。",
  "Kamerayla aç": "用相机打开",
- "Kamerayla hassaslaştır": "用相机校准位置",
  "Kamerayı eğ": "将相机向下倾斜",
  "Kamerayı kaldır": "举起相机",
  "Kampanya alanına girince, orada kalınca veya sık kaldığın yerden çıkınca bildirim gelebilir. Sık kaldığın yer yalnızca telefonunda öğrenilir; bize gönderilmez ve ev olarak etiketlenmez. Markalar konumunu ve kim olduğunu görmez. İstediğin an kapatabilirsin.": "进入或停留在活动区域，或离开常去地点时，可能收到通知。常去地点仅在手机上学习，不会发送给我们，也不会标记为家庭住址。品牌无法看到你的位置或身份。你可以随时关闭。",
@@ -444,7 +443,6 @@
  "Paylaşırken baktığın yöne %lld° sağa dön.": "向右旋转 %lld°，对准发布帖子时的朝向。",
  "Paylaşırken baktığın yöne %lld° sola dön.": "向左旋转 %lld°，对准发布帖子时的朝向。",
  "Pin, konumundan en fazla 12 m uzağa taşınabilir.": "图钉距你的位置最多 12 米。",
- "Pini elle ayarla": "手动调整图钉",
  "Post bulunamadı ya da zaten kaldırılmış.": "帖子未找到或已被删除。",
  "Post cihaz test modunda saklandı. Canlı backend bağlandığında yayınlanabilir.": "该帖子是在设备测试模式下保存的。连接实时后端后即可发布。",
  "Post cihazda güvenle saklanamadı. Alanı boşaltıp tekrar deneyin.": "无法在此设备上安全地保存帖子。释放一些存储空间并重试。",
@@ -752,5 +750,16 @@
  "Yıldız": "星星",
  "Ay": "月亮",
  "Güneş": "太阳",
- "Şimşek": "闪电"
+ "Şimşek": "闪电",
+ "Bulunduğun yere yaz": "在你所在的位置写下",
+ "Kamerayla yüzeye sabitle": "用相机固定到表面",
+ "Not bırak": "留下笔记",
+ "Pini düzelt": "调整图钉",
+ "Giriş yapılıyor…": "正在登录…",
+ "Hesap oluşturuluyor…": "正在创建帐户…",
+ "Gönderiliyor…": "正在发送…",
+ "Yayınlanıyor…": "正在发布…",
+ "Yüzey kaydediliyor…": "正在保存表面…",
+ "Yüzey kaydı bitiyor…": "正在完成表面保存…",
+ "İşleniyor…": "正在处理…"
 }

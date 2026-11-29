@@ -26,6 +26,8 @@ struct MapFeatureView: View {
     /// the running load then runs once more so the new post is not missed.
     @State private var reloadRequested = false
     @State private var showPlaceNote = false
+    /// The "Not bırak" choices (location note / AR note) are open above the button.
+    @State private var showNoteChoices = false
     @State private var visibleRegion: MKCoordinateRegion?
     @State private var layer: NoteMapLayer = .notes
     @State private var densityCells: [NoteDensityCell] = []
@@ -194,8 +196,9 @@ struct MapFeatureView: View {
             CameraLocationRefineView { fix in Task { await unlockHere(cameraFix: fix) } }
         }
         .safeAreaInset(edge: .top) {
-            VStack(spacing: LociTheme.Spacing.s) {
-                if !layer.isHeat {
+            // Zoomed out (heat layer) has no filters; its legend sits on the map, so no empty bar.
+            if !layer.isHeat {
+                VStack(spacing: LociTheme.Spacing.s) {
                     Picker("Filtre", selection: $filter) {
                         ForEach(MapFilter.allCases) { item in
                             Text(item.rawValue).tag(item)
@@ -206,22 +209,22 @@ struct MapFeatureView: View {
                         mapNoteLegendItem("3D AR Notu", color: MapNoteKindStyle.ar, symbol: "viewfinder.circle.fill")
                         mapNoteLegendItem("Konum Notu", color: MapNoteKindStyle.location, symbol: "mappin.circle.fill")
                         Spacer(minLength: 0)
-                        mapLocationNoteButton
                     }
                     .font(.caption2.weight(.medium))
-                } else {
-                    HStack {
-                        Spacer()
-                        mapLocationNoteButton
-                    }
                 }
+                .padding(.horizontal, LociTheme.Spacing.l)
+                .padding(.vertical, LociTheme.Spacing.s)
+                .lociGlassSurface(cornerRadius: LociTheme.Radius.small)
+                .padding(.horizontal, LociTheme.Spacing.l)
             }
-            .padding(.horizontal, LociTheme.Spacing.l)
-            .padding(.vertical, LociTheme.Spacing.s)
-            .lociGlassSurface(cornerRadius: LociTheme.Radius.small)
-            .padding(.horizontal, LociTheme.Spacing.l)
         }
-        .safeAreaInset(edge: .bottom, spacing: LociTheme.Spacing.s) { mapPanel.padding(.horizontal, LociTheme.Spacing.m) }
+        .safeAreaInset(edge: .bottom, spacing: LociTheme.Spacing.s) {
+            VStack(alignment: .trailing, spacing: LociTheme.Spacing.s) {
+                newNoteControl
+                mapPanel
+            }
+            .padding(.horizontal, LociTheme.Spacing.m)
+        }
         .navigationTitle("Harita")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: location.authorizationStatus) { _, status in
@@ -240,12 +243,6 @@ struct MapFeatureView: View {
                 .accessibilityLabel(Text("Yenile"))
                 .accessibilityIdentifier("map-refresh")
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showCreate = true } label: { Label("AR notu", systemImage: "viewfinder").labelStyle(.iconOnly) }
-                    .frame(minWidth: LociTheme.Control.minimumTapTarget, minHeight: LociTheme.Control.minimumTapTarget)
-                    .accessibilityLabel(Text("AR notu"))
-                    .accessibilityIdentifier("map-create")
-            }
         }
         .tint(LociTheme.accent)
         .navigationDestination(for: LociPost.self) { PostPreviewView(post: $0) }
@@ -257,7 +254,7 @@ struct MapFeatureView: View {
                 Task { await startAndLoad() }
             }
         }
-        .onDisappear { isVisible = false; location.stop(); container.mapRequests.suspend() }
+        .onDisappear { isVisible = false; showNoteChoices = false; location.stop(); container.mapRequests.suspend() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
             container.mapRequests.trimMemory()
         }
@@ -685,16 +682,66 @@ struct MapFeatureView: View {
             .accessibilityElement(children: .combine)
     }
 
-    private var mapLocationNoteButton: some View {
-        Button { showPlaceNote = true } label: {
-            Image(systemName: "square.and.pencil")
-                .frame(minWidth: LociTheme.Control.minimumTapTarget, minHeight: LociTheme.Control.minimumTapTarget)
-                .contentShape(Rectangle())
+    /// One labelled entry for both note kinds: "Not bırak" opens the two choices above it.
+    private var newNoteControl: some View {
+        VStack(alignment: .trailing, spacing: LociTheme.Spacing.s) {
+            if showNoteChoices {
+                VStack(spacing: 0) {
+                    noteChoice(Text("Konum notu"), detail: Text("Bulunduğun yere yaz"), symbol: "mappin.and.ellipse",
+                               identifier: "map-location-note") { showPlaceNote = true }
+                    Divider().padding(.leading, LociTheme.Spacing.m)
+                    noteChoice(Text("AR notu"), detail: Text("Kamerayla yüzeye sabitle"), symbol: "viewfinder",
+                               identifier: "map-create") { showCreate = true }
+                }
+                .frame(maxWidth: 300)
+                .lociGlassSurface(cornerRadius: LociTheme.Radius.medium)
+                .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+            Button {
+                withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { showNoteChoices.toggle() }
+            } label: {
+                Label {
+                    Text(showNoteChoices ? String(localized: "Kapat") : String(localized: "Not bırak"))
+                } icon: {
+                    Image(systemName: showNoteChoices ? "xmark" : "plus")
+                }
+                .font(LociTheme.Typography.headline)
+                .foregroundStyle(LociTheme.onAccent)
+                .padding(.horizontal, LociTheme.Spacing.l)
+                .frame(minHeight: LociTheme.Control.minimumTapTarget)
+                .background(LociTheme.accentSheen, in: Capsule())
+                .overlay(Capsule().stroke(Color.white.opacity(0.28), lineWidth: 1))
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("map-new-note")
+        }
+    }
+
+    private func noteChoice(_ title: Text, detail: Text, symbol: String, identifier: String,
+                            action: @escaping () -> Void) -> some View {
+        Button {
+            showNoteChoices = false
+            action()
+        } label: {
+            HStack(spacing: LociTheme.Spacing.m) {
+                Image(systemName: symbol)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(LociTheme.accent)
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    title.font(.subheadline.weight(.semibold)).foregroundStyle(LociTheme.textPrimary)
+                    detail.font(.caption).foregroundStyle(LociTheme.secondaryText)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, LociTheme.Spacing.m)
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(LociTheme.accent)
-        .accessibilityLabel(Text("Konum notu"))
-        .accessibilityIdentifier("map-location-note")
+        .accessibilityIdentifier(identifier)
     }
 
     private func zoom(into coordinate: CLLocationCoordinate2D) {

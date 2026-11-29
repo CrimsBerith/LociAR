@@ -9,9 +9,10 @@ A location note is a short text written at the author's own position. App entry 
 GPS measurement starts when the composer opens, so the fix usually settles while the author types (`LocationFixEstimator`, `LocationNotePolicy.swift`):
 
 - Fixes from before the screen opened, older than 3 s, simulated by software, or with invalid accuracy are discarded.
-- The position is the inverse-variance weighted spherical mean of fixes at most 3 s old and close in accuracy to the best one. Relative weights avoid overflow and crossing ±180° does not move the estimate to Greenwich. Stale samples are pruned during the publish wait and before manual publication; repeated timestamps do not count as new fixes. The reported uncertainty is the larger of the best single accuracy and the largest sample distance from the mean, so conflicting fixes do not claim a precise midpoint. A camera fix also expires after 3 s and falls back to a new GPS measurement.
-- **Ready**: best accuracy ≤ 10 m, the last three fixes within 5 m of the estimate, at least 2 s after opening. Outdoors this is typically 3–8 s. Time-to-ready is logged (OSLog category `location-note`) for field calibration.
-- **Post here**: published at once when ready; otherwise the app waits at most 10 s. GPS rarely improves after ~10 s, and indoors it does not converge.
+- The position is the inverse-variance weighted spherical mean of fixes at most 3 s old and close in accuracy to the best one. Relative weights avoid overflow and crossing ±180° does not move the estimate to Greenwich. Stale samples are pruned during the publish wait and before manual publication; repeated timestamps do not count as new fixes. The reported uncertainty is the larger of the best single accuracy and the largest sample distance from the mean, so conflicting fixes do not claim a precise midpoint.
+- **Settled**: the last three fixes within 5 m of the estimate, at least 2 s after opening. **Ready**: settled with best accuracy ≤ 15 m, so the note publishes as GPS without a manual pin. Outdoors this is typically 3–8 s. Time-to-ready is logged (OSLog category `location-note`) for field calibration.
+- **Post here**: published at once when ready. Otherwise the app waits until the fix is settled (indoors it stays coarse and does not converge), at most 5 s, then applies the table below.
+- **Indoors**: after 4 s of measuring, a usable but coarse fix (15–50 m) opens the manual pin once, before the author taps Post here. "Adjust pin" opens it at any time; "Back to my location" returns to GPS.
 
 | Best accuracy after waiting | Result | `source` | Default radius |
 |---|---|---|---|
@@ -20,7 +21,7 @@ GPS measurement starts when the composer opens, so the fix usually settles while
 | 15–50 m | The author places the pin by hand (map centre), within 12 m of the measurement | `manual` | 30 m |
 | > 50 m | Refused: move outside or retry | — | — |
 
-**Refine with camera** (physical iPhones with ARCore): opens the shared AR camera with the Google AR notice; ARCore Geospatial (VPS) localizes against Street View imagery, typically 1–5 m outdoors. A camera fix ≤ 5 m is used automatically, ≤ 15 m on tap, and the note is sent with `source: 'geospatial'` (≤ 5 m gets a 15 m radius, otherwise as GPS). Indoors VPS usually does not localize; GPS and the manual pin remain.
+**Refine with camera** was removed from the note composer (owner request, 30 Nov 2026): VPS needed buildings in view, took long to start and did not work indoors, where notes are most often written. The server still accepts `source: 'geospatial'` (≤ 5 m gets a 15 m radius); the map's "Kamerayla aç" for reading notes is unchanged.
 
 Approximate-location permission triggers a temporary full-accuracy request. `createPlaceNote` re-checks the source, accuracy and pin distance, then applies the normal post admission (verified member and selected author visibility, text filter, protected zones, rate/density limits) and publishes the note at once. The post stores `note_kind: 'location'`, `location_note {source, accuracy_m, pin_drag_m}`, `notify_radius_m` and `push_state: 'none'`.
 

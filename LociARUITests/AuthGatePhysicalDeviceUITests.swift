@@ -184,7 +184,7 @@ extension AuthGateUITests {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "Gerçek hesap oturumu gerekli.")
         app.tabBars.buttons["Harita"].tap()
-        app.buttons["map-location-note"].tap()
+        app.mapNoteAction("map-location-note").tap()
         let field = app.descendants(matching: .any)["place-note-text"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 8))
         field.tap()
@@ -231,8 +231,8 @@ extension AuthGateUITests {
         app.launchArguments.append("UITEST_AUTHENTICATED")
         addPrivacyAlertMonitor()
         app.launch()
-        XCTAssertTrue(app.buttons["map-location-note"].waitForExistence(timeout: 10))
-        app.buttons["map-location-note"].tap()
+        XCTAssertTrue(app.mapNoteAction("map-location-note").waitForExistence(timeout: 10))
+        app.mapNoteAction("map-location-note").tap()
         app.tap() // Let XCTest handle a pending Core Location permission alert.
         XCTAssertTrue(app.navigationBars["Konum notu bırak"].waitForExistence(timeout: 10))
         let measured = app.staticTexts.matching(NSPredicate(
@@ -258,8 +258,8 @@ extension AuthGateUITests {
         app.activate()
         XCTAssertTrue(app.navigationBars["Konum notu bırak"].waitForExistence(timeout: 10))
         app.buttons["Kapat"].tap()
-        XCTAssertTrue(app.buttons["map-location-note"].waitForExistence(timeout: 10))
-        app.buttons["map-location-note"].tap()
+        XCTAssertTrue(app.mapNoteAction("map-location-note").waitForExistence(timeout: 10))
+        app.mapNoteAction("map-location-note").tap()
         XCTAssertTrue(measured.waitForExistence(timeout: 60), "Arka plandan sonra yeni ölçüm oturumu konum alamadı.")
         let resumed = XCTAttachment(string: measured.label)
         resumed.name = "physical-gps-resumed-accuracy"
@@ -499,7 +499,7 @@ extension AuthGateUITests {
         capture(app, name: "physical-ar-new-pin")
 
         app.tabBars.buttons["Harita"].tap()
-        XCTAssertTrue(app.buttons["map-create"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 5))
         app.tabBars.buttons["AR"].tap()
         XCTAssertTrue(app.staticTexts["Kamera açık"].waitForExistence(timeout: 16))
         XCTAssertTrue(nearbyFixture.waitForExistence(timeout: 8))
@@ -583,8 +583,8 @@ extension AuthGateUITests {
             return false
         }
         app.launch()
-        XCTAssertTrue(app.buttons["map-create"].waitForExistence(timeout: 8))
-        app.buttons["map-create"].tap()
+        XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 8))
+        app.mapNoteAction("map-create").tap()
         app.tap()
         XCTAssertTrue(app.navigationBars["Yüzey seç"].waitForExistence(timeout: 8))
         XCTAssertTrue(
@@ -621,8 +621,8 @@ extension AuthGateUITests {
         }
 
         app.launch()
-        XCTAssertTrue(app.buttons["map-create"].waitForExistence(timeout: 8))
-        app.buttons["map-create"].tap()
+        XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 8))
+        app.mapNoteAction("map-create").tap()
         app.tap()
         XCTAssertTrue(app.navigationBars["Yüzey seç"].waitForExistence(timeout: 8))
         guard waitForPhysicalSurfaceCandidate(app, timeout: 45) else {
@@ -676,7 +676,7 @@ extension AuthGateUITests {
         XCTAssertTrue(resultAlert.waitForExistence(timeout: 35))
         XCTAssertTrue(resultAlert.staticTexts["Post cihaz test modunda saklandı. Canlı backend bağlandığında yayınlanabilir."].exists)
         resultAlert.buttons["Tamam"].tap()
-        XCTAssertTrue(app.buttons["map-create"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 8))
 
         app.tabBars.buttons["AR"].tap()
         let localPin = app.staticTexts[caption]
@@ -711,7 +711,7 @@ extension AuthGateUITests {
         app.launchArguments += ["UITEST_AUTHENTICATED", "UITEST_DISABLE_EXTERNAL_APP_LAUNCH"]
         addPrivacyAlertMonitor()
         app.launch()
-        XCTAssertTrue(app.buttons["map-create"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 10))
 
         for caption in textCases {
             if publishPhysicalPost(app, caption: caption) {
@@ -726,7 +726,7 @@ extension AuthGateUITests {
         app.terminate()
         app.launchArguments += ["UITEST_ATTACH_SAMPLE_IMAGE"]
         app.launch()
-        XCTAssertTrue(app.buttons["map-create"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 10))
         let photoCaption = "Fotoğraf post \(token)"
         if publishPhysicalPost(app, caption: photoCaption) {
             published.append(photoCaption)
@@ -739,7 +739,7 @@ extension AuthGateUITests {
             if index > 0, index % 3 == 0 {
                 app.terminate()
                 app.launch()
-                XCTAssertTrue(app.buttons["map-create"].waitForExistence(timeout: 10))
+                XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 10))
             }
             if !openPublishedPostFromMapAndCapture(app, caption: caption, shotName: caption) {
                 failures.append("Haritadan açılamadı: \(caption) · list=\(mapRowDump(app))")
@@ -915,17 +915,17 @@ extension AuthGateUITests {
         app.tabBars.buttons["Harita"].tap()
 
         // 1. Open create flow and test dismiss (Kapat)
-        XCTAssertTrue(app.buttons["map-create"].waitForExistence(timeout: 8))
-        app.buttons["map-create"].tap()
+        XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 8))
+        app.mapNoteAction("map-create").tap()
         XCTAssertTrue(app.navigationBars["Yüzey seç"].waitForExistence(timeout: 8))
         capture(app, name: "device-pin-surface-scanner")
 
         // Dismiss sheet
         app.buttons["Kapat"].tap()
-        XCTAssertTrue(app.buttons["map-create"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 6))
 
         // 2. Re-open and pin approximate
-        app.buttons["map-create"].tap()
+        app.mapNoteAction("map-create").tap()
         XCTAssertTrue(app.navigationBars["Yüzey seç"].waitForExistence(timeout: 8))
 
         let approxButton = app.buttons["create-place-approximate"]
@@ -958,7 +958,7 @@ extension AuthGateUITests {
         alert.buttons["Tamam"].tap()
 
         // Returned to Map cleanly
-        XCTAssertTrue(app.buttons["map-create"].waitForExistence(timeout: 8), "Yayın sonrasında haritaya dönülemedi.")
+        XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 8), "Yayın sonrasında haritaya dönülemedi.")
         capture(app, name: "device-pin-publish-completed")
     }
 
@@ -1179,7 +1179,7 @@ extension AuthGateUITests {
             }
 
             // Konum Notu Bırak Modal
-            let locNoteBtn = app.buttons["map-location-note"]
+            let locNoteBtn = app.mapNoteAction("map-location-note")
             if locNoteBtn.waitForExistence(timeout: 4) {
                 locNoteBtn.tap()
                 RunLoop.current.run(until: Date().addingTimeInterval(0.8))
@@ -1202,7 +1202,7 @@ extension AuthGateUITests {
             }
 
             // Haritadan AR Yüzey Seçimi Modal (map-create)
-            let mapCreateBtn = app.buttons["map-create"]
+            let mapCreateBtn = app.mapNoteAction("map-create")
             if mapCreateBtn.waitForExistence(timeout: 4) {
                 mapCreateBtn.tap()
                 RunLoop.current.run(until: Date().addingTimeInterval(0.8))

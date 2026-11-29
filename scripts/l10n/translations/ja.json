@@ -273,7 +273,6 @@
  "Kamera pozu alınamadı. Tekrar deneyin.": "カメラの位置と向きを取得できませんでした。もう一度お試しください。",
  "Kameradan canlı görüntü alınamadı. Tekrar deneyin.": "カメラからライブ画像を取得できませんでした。もう一度やり直してください。",
  "Kamerayla aç": "カメラで開く",
- "Kamerayla hassaslaştır": "カメラで精度を上げる",
  "Kamerayı eğ": "カメラを下に傾けます",
  "Kamerayı kaldır": "カメラを上げる",
  "Kampanya alanına girince, orada kalınca veya sık kaldığın yerden çıkınca bildirim gelebilir. Sık kaldığın yer yalnızca telefonunda öğrenilir; bize gönderilmez ve ev olarak etiketlenmez. Markalar konumunu ve kim olduğunu görmez. İstediğin an kapatabilirsin.": "キャンペーンエリアに入ったとき、滞在したとき、またはよく行く場所を離れたときに通知されることがあります。よく行く場所は端末内だけで学習され、当社に送信されたり自宅と分類されたりしません。ブランドは位置情報や個人の身元を見られません。いつでもオフにできます。",
@@ -444,7 +443,6 @@
  "Paylaşırken baktığın yöne %lld° sağa dön.": "投稿時に向いていた方向へ、右に %lld° 回してください。",
  "Paylaşırken baktığın yöne %lld° sola dön.": "投稿時に向いていた方向へ、左に %lld° 回してください。",
  "Pin, konumundan en fazla 12 m uzağa taşınabilir.": "ピンは現在地から最大12 mまでしか動かせません。",
- "Pini elle ayarla": "ピンを手動で調整",
  "Post bulunamadı ya da zaten kaldırılmış.": "投稿が見つからないか、すでに削除されています。",
  "Post cihaz test modunda saklandı. Canlı backend bağlandığında yayınlanabilir.": "投稿はデバイス テスト モードで保存されました。ライブ バックエンドが接続されている場合に公開できます。",
  "Post cihazda güvenle saklanamadı. Alanı boşaltıp tekrar deneyin.": "このデバイスに投稿を安全に保存できませんでした。ストレージを解放して、もう一度試してください。",
@@ -752,5 +750,16 @@
  "Yıldız": "星",
  "Ay": "月",
  "Güneş": "太陽",
- "Şimşek": "稲妻"
+ "Şimşek": "稲妻",
+ "Bulunduğun yere yaz": "今いる場所に書く",
+ "Kamerayla yüzeye sabitle": "カメラで表面に固定",
+ "Not bırak": "ノートを残す",
+ "Pini düzelt": "ピンを調整",
+ "Giriş yapılıyor…": "サインイン中…",
+ "Hesap oluşturuluyor…": "アカウントを作成中…",
+ "Gönderiliyor…": "送信中…",
+ "Yayınlanıyor…": "公開中…",
+ "Yüzey kaydediliyor…": "表面を保存しています…",
+ "Yüzey kaydı bitiyor…": "表面の保存を完了しています…",
+ "İşleniyor…": "処理中…"
 }

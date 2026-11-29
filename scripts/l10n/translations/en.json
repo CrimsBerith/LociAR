@@ -273,7 +273,6 @@
  "Kamera pozu alınamadı. Tekrar deneyin.": "Could not determine the camera position and orientation. Try again.",
  "Kameradan canlı görüntü alınamadı. Tekrar deneyin.": "No live image could be obtained from the camera. Try again.",
  "Kamerayla aç": "Open with camera",
- "Kamerayla hassaslaştır": "Refine with camera",
  "Kamerayı eğ": "Tilt the camera down",
  "Kamerayı kaldır": "Raise the camera",
  "Kampanya alanına girince, orada kalınca veya sık kaldığın yerden çıkınca bildirim gelebilir. Sık kaldığın yer yalnızca telefonunda öğrenilir; bize gönderilmez ve ev olarak etiketlenmez. Markalar konumunu ve kim olduğunu görmez. İstediğin an kapatabilirsin.": "Notifications may arrive when you enter or stay in a campaign area, or leave a frequent location. Frequent locations are learned only on your phone; they are not sent to us or labeled as home. Brands cannot see your location or identity. You can turn this off anytime.",
@@ -444,7 +443,6 @@
  "Paylaşırken baktığın yöne %lld° sağa dön.": "Turn %lld° right toward the direction you faced when posting.",
  "Paylaşırken baktığın yöne %lld° sola dön.": "Turn %lld° left toward the direction you faced when posting.",
  "Pin, konumundan en fazla 12 m uzağa taşınabilir.": "The pin can be at most 12 m from your location.",
- "Pini elle ayarla": "Adjust pin by hand",
  "Post bulunamadı ya da zaten kaldırılmış.": "Post not found or has already been removed.",
  "Post cihaz test modunda saklandı. Canlı backend bağlandığında yayınlanabilir.": "The post was saved in device test mode. It can be published when the live backend is connected.",
  "Post cihazda güvenle saklanamadı. Alanı boşaltıp tekrar deneyin.": "Could not safely save the post on this device. Free some storage and try again.",
@@ -752,5 +750,16 @@
  "Yıldız": "Star",
  "Ay": "Moon",
  "Güneş": "Sun",
- "Şimşek": "Lightning"
+ "Şimşek": "Lightning",
+ "Bulunduğun yere yaz": "Write where you are",
+ "Kamerayla yüzeye sabitle": "Pin to a surface with the camera",
+ "Not bırak": "Leave a note",
+ "Pini düzelt": "Adjust pin",
+ "Giriş yapılıyor…": "Signing in…",
+ "Hesap oluşturuluyor…": "Creating account…",
+ "Gönderiliyor…": "Sending…",
+ "Yayınlanıyor…": "Publishing…",
+ "Yüzey kaydediliyor…": "Saving the surface…",
+ "Yüzey kaydı bitiyor…": "Finishing the surface save…",
+ "İşleniyor…": "Working…"
 }

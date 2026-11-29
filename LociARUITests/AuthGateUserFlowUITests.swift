@@ -8,8 +8,8 @@ extension AuthGateUITests {
         app.launchArguments = ["UITEST_AUTHENTICATED", "UITEST_EDITOR_PREVIEW", "UITEST_SAMPLE_CONTENT"]
         app.launch()
 
-        XCTAssertTrue(app.buttons["map-create"].waitForExistence(timeout: 8))
-        app.buttons["map-create"].tap()
+        XCTAssertTrue(app.buttons["map-new-note"].waitForExistence(timeout: 8))
+        app.mapNoteAction("map-create").tap()
 
         XCTAssertTrue(app.navigationBars["İçerik oluştur"].waitForExistence(timeout: 8))
         let captionField = app.textFields["create-caption"]

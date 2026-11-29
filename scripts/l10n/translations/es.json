@@ -273,7 +273,6 @@
  "Kamera pozu alınamadı. Tekrar deneyin.": "No se pudieron determinar la posición y la orientación de la cámara. Vuelve a intentarlo.",
  "Kameradan canlı görüntü alınamadı. Tekrar deneyin.": "No se pudo obtener ninguna imagen en vivo de la cámara. Intentar otra vez.",
  "Kamerayla aç": "Abrir con la cámara",
- "Kamerayla hassaslaştır": "Afinar con la cámara",
  "Kamerayı eğ": "Inclina la cámara hacia abajo",
  "Kamerayı kaldır": "Levanta la cámara",
  "Kampanya alanına girince, orada kalınca veya sık kaldığın yerden çıkınca bildirim gelebilir. Sık kaldığın yer yalnızca telefonunda öğrenilir; bize gönderilmez ve ev olarak etiketlenmez. Markalar konumunu ve kim olduğunu görmez. İstediğin an kapatabilirsin.": "Pueden llegar notificaciones al entrar o permanecer en una zona de campaña, o al salir de un lugar frecuente. Los lugares frecuentes se aprenden solo en tu teléfono; no se nos envían ni se identifican como tu casa. Las marcas no ven tu ubicación ni tu identidad. Puedes desactivarlo cuando quieras.",
@@ -444,7 +443,6 @@
  "Paylaşırken baktığın yöne %lld° sağa dön.": "Gire %lld° a la derecha en la dirección en la que miraba al publicar.",
  "Paylaşırken baktığın yöne %lld° sola dön.": "Gire %lld° a la izquierda hacia la dirección en la que miraba al publicar.",
  "Pin, konumundan en fazla 12 m uzağa taşınabilir.": "El pin puede estar como máximo a 12 m de tu ubicación.",
- "Pini elle ayarla": "Ajustar el pin a mano",
  "Post bulunamadı ya da zaten kaldırılmış.": "Publicación no encontrada o ya ha sido eliminada.",
  "Post cihaz test modunda saklandı. Canlı backend bağlandığında yayınlanabilir.": "La publicación se guardó en modo de prueba del dispositivo. Se puede publicar cuando el backend en vivo esté conectado.",
  "Post cihazda güvenle saklanamadı. Alanı boşaltıp tekrar deneyin.": "No se pudo guardar la publicación de forma segura en este dispositivo. Libere algo de almacenamiento e inténtelo de nuevo.",
@@ -752,5 +750,16 @@
  "Yıldız": "Estrella",
  "Ay": "Luna",
  "Güneş": "Sol",
- "Şimşek": "Rayo"
+ "Şimşek": "Rayo",
+ "Bulunduğun yere yaz": "Escribe donde estás",
+ "Kamerayla yüzeye sabitle": "Fija a una superficie con la cámara",
+ "Not bırak": "Dejar una nota",
+ "Pini düzelt": "Ajustar el pin",
+ "Giriş yapılıyor…": "Iniciando sesión…",
+ "Hesap oluşturuluyor…": "Creando la cuenta…",
+ "Gönderiliyor…": "Enviando…",
+ "Yayınlanıyor…": "Publicando…",
+ "Yüzey kaydediliyor…": "Guardando la superficie…",
+ "Yüzey kaydı bitiyor…": "Terminando de guardar la superficie…",
+ "İşleniyor…": "Procesando…"
 }

@@ -149,11 +149,12 @@ final class LocationNoteMeasurement: NSObject, @preconcurrency CLLocationManager
         manager.startUpdatingLocation()
     }
 
-    /// Waits until the estimate is ready or `maxWait` passes, then classifies the best estimate.
+    /// Waits until the estimate is ready, has settled (indoors it stays coarse), or `maxWait`
+    /// passes, then classifies the best estimate.
     func settle(maxWait: TimeInterval = LocationNotePolicy.maxPublishWait) async -> LocationFixEstimator.Outcome {
         let deadline = Date().addingTimeInterval(maxWait)
         refreshEstimate()
-        while !ready, Date() < deadline, !Task.isCancelled, !denied {
+        while !ready, !estimator.isSettled(now: Date()), Date() < deadline, !Task.isCancelled, !denied {
             do { try await Task.sleep(for: .milliseconds(250)) } catch { return .noFix }
             refreshEstimate()
         }
@@ -199,9 +200,6 @@ struct PlaceNoteComposer: View {
     @Environment(AppSession.self) private var session
     @Environment(AppContainer.self) private var container
     @State private var measurement = LocationNoteMeasurement()
-    /// ARCore Geospatial fix from "Refine with camera"; wins over GPS while set.
-    @State private var cameraFix: LocationSample?
-    @State private var showCameraRefine = false
     @State private var camera: MapCameraPosition = .automatic
     /// Map centre while the author places the pin by hand; nil while following GPS.
     @State private var manualPin: CLLocationCoordinate2D?
@@ -218,7 +216,13 @@ struct PlaceNoteComposer: View {
     @State private var submittedPin: CLLocationCoordinate2D?
     private let pendingIntents = PlaceNotePendingIntentStore()
     @State private var busy = false
+    /// True from the "Burada paylaş" tap until the note is sent or refused (not while a pending
+    /// note is reconciled on open).
+    @State private var publishing = false
     @State private var waiting = false
+    /// Indoors the fix stays coarse; after a short measurement the pin opens for adjustment once.
+    @State private var pinAdjustCheckDue = false
+    @State private var pinAdjustOffered = false
     @State private var message: String?
     @State private var submitted = false
     @FocusState private var isTextFocused: Bool
@@ -238,12 +242,12 @@ struct PlaceNoteComposer: View {
                     map
                     status
                     if manualPin == nil {
-                        if container.arcore.isEnabled, CameraLocationRefineView.isSupported {
-                            Button("Kamerayla hassaslaştır", systemImage: "camera.viewfinder") { showCameraRefine = true }
-                                .accessibilityIdentifier("place-note-camera-refine")
-                        }
+                        Button("Pini düzelt", systemImage: "hand.draw") { enterManual(at: measurement.estimate) }
+                            .disabled(measurement.estimate == nil)
+                            .accessibilityIdentifier("place-note-manual-pin")
                     } else {
                         Button("Konumuma dön", systemImage: "location.fill") { manualPin = nil; follow(measurement.estimate) }
+                            .accessibilityIdentifier("place-note-follow-gps")
                     }
                 }
                 .lociGlassRowBackground()
@@ -287,7 +291,7 @@ struct PlaceNoteComposer: View {
                         .disabled(busy)
                         .accessibilityIdentifier("place-note-new-intent")
                 }
-                if busy && !waiting { ProgressView() }
+                if busy && !publishing { ProgressView() }
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollContentBackground(.hidden)
@@ -320,10 +324,9 @@ struct PlaceNoteComposer: View {
                         }
                     }
                     Button { Task { await publish() } } label: {
-                        if waiting { Label("Konum netleşiyor…", systemImage: "location.circle") }
-                        else { Label("Burada paylaş", systemImage: "mappin.and.ellipse") }
+                        Label("Burada paylaş", systemImage: "mappin.and.ellipse")
                     }
-                    .buttonStyle(LociPrimaryButtonStyle())
+                    .buttonStyle(LociPrimaryButtonStyle(isBusy: publishing, busyTitle: waiting ? String(localized: "Konum netleşiyor…") : String(localized: "Yayınlanıyor…")))
                     .disabled(busy || submitted || trimmed.isEmpty || textLength > PostContentPolicy.maxCaptionUTF16Length || measurement.denied)
                     .accessibilityIdentifier("place-note-publish")
                 }
@@ -340,16 +343,18 @@ struct PlaceNoteComposer: View {
             }
         }
         .interactiveDismissDisabled(busy || !text.isEmpty)
-        .fullScreenCover(isPresented: $showCameraRefine) {
-            CameraLocationRefineView { fix in
-                cameraFix = fix
-                follow(LocationEstimate(latitude: fix.latitude, longitude: fix.longitude, accuracy: fix.accuracy, timestamp: fix.timestamp))
-            }
-        }
         .task { measurement.start(seed: seed) }
+        .task {
+            do { try await Task.sleep(for: .seconds(LocationNotePolicy.pinAdjustDelay)) } catch { return }
+            pinAdjustCheckDue = true
+            offerPinAdjustIfNeeded()
+        }
         .task(id: currentOwner) { await restorePendingIntent() }
         .onDisappear { measurement.stop() }
-        .onChange(of: measurement.estimate) { _, estimate in if manualPin == nil, cameraFix == nil { follow(estimate) } }
+        .onChange(of: measurement.estimate) { _, estimate in
+            if manualPin == nil { follow(estimate) }
+            offerPinAdjustIfNeeded()
+        }
     }
 
     private var currentOwner: UUID? {
@@ -419,12 +424,7 @@ struct PlaceNoteComposer: View {
 
     private var map: some View {
         Map(position: $camera) {
-            if let fix = cameraFix, manualPin == nil {
-                MapCircle(center: fix.location.coordinate, radius: fix.accuracy)
-                    .foregroundStyle(LociTheme.accent.opacity(0.15))
-                    .stroke(LociTheme.accent.opacity(0.6), lineWidth: LociTheme.Stroke.hairline)
-                Marker("Not konumu", systemImage: "camera.viewfinder", coordinate: fix.location.coordinate).tint(LociTheme.accent)
-            } else if let estimate = measurement.estimate {
+            if let estimate = measurement.estimate {
                 MapCircle(center: estimate.coordinate, radius: estimate.accuracy)
                     .foregroundStyle(LociTheme.accent.opacity(0.15))
                     .stroke(LociTheme.accent.opacity(0.6), lineWidth: LociTheme.Stroke.hairline)
@@ -446,24 +446,6 @@ struct PlaceNoteComposer: View {
                     .accessibilityHidden(true)
             }
         }
-        .overlay(alignment: .topTrailing) {
-            if manualPin == nil {
-                Button {
-                    enterManual(at: measurement.estimate)
-                } label: {
-                    Image(systemName: "mappin.and.ellipse")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(LociTheme.accent)
-                        .frame(width: LociTheme.Control.minimumTapTarget, height: LociTheme.Control.minimumTapTarget)
-                        .background(LociTheme.background.opacity(0.94), in: Circle())
-                        .overlay(Circle().stroke(LociTheme.glassBorder))
-                }
-                .padding(LociTheme.Spacing.m)
-                .disabled(measurement.estimate == nil)
-                .accessibilityLabel(Text("Pini elle ayarla"))
-                .accessibilityIdentifier("place-note-manual-pin")
-            }
-        }
         .frame(height: 260)
         .allowsHitTesting(!busy && !submitted)
         .listRowInsets(EdgeInsets())
@@ -481,16 +463,16 @@ struct PlaceNoteComposer: View {
             let meters = Int(distance.rounded())
             Text("Haritayı kaydırarak pini tam bulunduğun yere getir. Pin konumundan \(meters) m uzakta.")
                 .font(.caption).foregroundStyle(distance > LocationNotePolicy.maxPinDrag ? LociTheme.danger : LociTheme.secondaryText)
-        } else if let fix = cameraFix {
-            let meters = Int(fix.accuracy.rounded())
-            Label(String(localized: "Kamera konumu · ±\(meters) m"), systemImage: "checkmark.circle.fill")
-                .font(.caption).foregroundStyle(LociTheme.accent)
         } else if let estimate = measurement.estimate {
             let meters = Int(estimate.accuracy.rounded())
             Label(measurement.ready ? String(localized: "Konum hazır · ±\(meters) m")
                                     : String(localized: "Konum hassaslaşıyor · ±\(meters) m"),
                   systemImage: measurement.ready ? "checkmark.circle.fill" : "location.circle")
                 .font(.caption).foregroundStyle(measurement.ready ? LociTheme.accent : LociTheme.secondaryText)
+            if pinAdjustCheckDue, estimate.accuracy > LocationNotePolicy.maxCreateAccuracy {
+                Text(Self.tooUncertain(estimate.accuracy))
+                    .font(.caption).foregroundStyle(LociTheme.warning)
+            }
         }
         if measurement.reducedAccuracy && !measurement.denied {
             Text("Yaklaşık konum izni açık. Notu doğru yere bırakmak için Ayarlar’dan Kesin Konum’u aç.")
@@ -503,9 +485,20 @@ struct PlaceNoteComposer: View {
         camera = .camera(MapCamera(centerCoordinate: estimate.coordinate, distance: max(300, estimate.accuracy * 8)))
     }
 
+    /// Indoors GPS and Wi-Fi rarely get better than 15 m. Once the measurement has had a few
+    /// seconds, a coarse but usable position opens the pin for adjustment (once per screen), so
+    /// the author places it before tapping publish instead of after a refused attempt.
+    private func offerPinAdjustIfNeeded() {
+        guard pinAdjustCheckDue, !pinAdjustOffered, manualPin == nil, !busy, !submitted,
+              let estimate = measurement.estimate,
+              estimate.accuracy > LocationNotePolicy.gpsAcceptAccuracy,
+              estimate.accuracy <= LocationNotePolicy.maxCreateAccuracy else { return }
+        pinAdjustOffered = true
+        enterManual(at: estimate)
+    }
+
     private func enterManual(at estimate: LocationEstimate?) {
         guard let estimate else { return }
-        cameraFix = nil
         manualPin = estimate.coordinate
         camera = .camera(MapCamera(centerCoordinate: estimate.coordinate, distance: 250))
     }
@@ -517,9 +510,9 @@ struct PlaceNoteComposer: View {
         guard mutationOwner == user.id, !submitted else { return }
         isTextFocused = false
         let publishIntent = mutation
-        busy = true; message = nil
+        busy = true; publishing = true; message = nil
         defer {
-            if mutationOwner == user.id, mutation == publishIntent { busy = false; waiting = false }
+            if mutationOwner == user.id, mutation == publishIntent { busy = false; publishing = false; waiting = false }
         }
         if hasPendingIntent {
             let edited = trimmed != pendingCaption
@@ -550,13 +543,6 @@ struct PlaceNoteComposer: View {
             await submit(pin: pin, source: .manual, measured: measured, user: user.id)
             return
         }
-        // The author confirmed this spot in the camera; it stays valid while they finish typing.
-        if let fix = cameraFix, LocationNotePolicy.cameraFixUsable(fix, at: Date()) {
-            let measured = LocationEstimate(latitude: fix.latitude, longitude: fix.longitude, accuracy: fix.accuracy, timestamp: fix.timestamp)
-            await submit(pin: measured.coordinate, source: .geospatial, measured: measured, user: user.id, maxAge: LocationNotePolicy.maxCameraFixAge)
-            return
-        }
-        cameraFix = nil
         waiting = true
         let outcome = await measurement.settle()
         waiting = false

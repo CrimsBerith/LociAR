@@ -180,16 +180,25 @@ final class LocationNoteTests: XCTestCase {
         }
     }
 
-    func testCameraConfirmedPositionStaysPublishableForAMinute() {
-        let now = Date()
-        func fix(age: TimeInterval) -> LocationSample {
-            LocationSample(latitude: 41, longitude: 29, accuracy: 3, timestamp: now.addingTimeInterval(-age))
+    func testStableFifteenMetreFixIsReadyWithoutWaitingForTen() {
+        var estimator = LocationFixEstimator(startedAt: start)
+        for (t, north) in [(1.0, 0.0), (2.0, 1.0), (3.0, 0.5)] {
+            estimator.add(sample(north: north, accuracy: 13, at: t), now: start.addingTimeInterval(t))
         }
-        XCTAssertTrue(LocationNotePolicy.cameraFixUsable(fix(age: 4), at: now), "older than a GPS sample is fine")
-        XCTAssertTrue(LocationNotePolicy.cameraFixUsable(fix(age: 59), at: now))
-        XCTAssertFalse(LocationNotePolicy.cameraFixUsable(fix(age: 61), at: now))
-        var simulated = fix(age: 1); simulated.simulated = true
-        XCTAssertFalse(LocationNotePolicy.cameraFixUsable(simulated, at: now))
+        XCTAssertTrue(estimator.isReady(now: start.addingTimeInterval(3)), "13 m publishes as GPS at once")
+        guard case .gps = estimator.outcome else { return XCTFail("expected a GPS outcome") }
+    }
+
+    func testCoarseIndoorFixSettlesWithoutBecomingReady() {
+        var estimator = LocationFixEstimator(startedAt: start)
+        for (t, north) in [(1.0, 0.0), (2.0, 2.0), (3.0, 1.0)] {
+            estimator.add(sample(north: north, accuracy: 28, at: t), now: start.addingTimeInterval(t))
+        }
+        let now = start.addingTimeInterval(3)
+        XCTAssertTrue(estimator.isSettled(now: now), "agreeing fixes end the publish wait")
+        XCTAssertFalse(estimator.isReady(now: now), "28 m is too coarse to publish without a pin")
+        guard case .needsManualPin = estimator.outcome else { return XCTFail("indoors asks for the manual pin") }
+        XCTAssertFalse(estimator.isSettled(now: start.addingTimeInterval(1.5)), "two-second warm-up")
     }
 
     func testStoppedStreamLosesReadinessAndCannotPublishAnOldFix() {

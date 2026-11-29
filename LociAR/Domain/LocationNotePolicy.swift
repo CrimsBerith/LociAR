@@ -15,22 +15,21 @@ enum ArrivalLocationMode: Equatable {
 enum LocationNotePolicy {
     /// Fixed-centre spot membership; mirrors SPOT_JOIN_RADIUS_M on the server.
     static let spotJoinRadius: CLLocationDistance = 6
-    /// A GPS estimate this good and stable can be published without waiting.
-    static let readyAccuracy: CLLocationAccuracy = 10
-    /// Best GPS accuracy accepted without asking the author to place the pin.
+    /// Best GPS accuracy accepted without asking the author to place the pin. A stable estimate
+    /// this good is "ready" and publishes without waiting.
     static let gpsAcceptAccuracy: CLLocationAccuracy = 15
     /// Above this the note is refused; the author should move outside or wait.
     static let maxCreateAccuracy: CLLocationAccuracy = 50
     static let maxPinDrag: CLLocationDistance = 12
-    /// Longest wait after the publish tap. GPS rarely improves after ~10 s; indoors it never converges.
-    static let maxPublishWait: TimeInterval = 10
+    /// Longest wait after the publish tap. Measuring starts when the composer opens, so the fix has
+    /// usually settled by then; indoors it does not converge and waiting longer does not help.
+    static let maxPublishWait: TimeInterval = 5
+    /// After this much measuring, a usable but coarse fix (15–50 m) opens the manual pin once.
+    static let pinAdjustDelay: TimeInterval = 4
     /// Samples spread used to call an estimate stable.
     static let stableSpread: CLLocationDistance = 5
     static let minimumWarmup: TimeInterval = 2
     static let maxSampleAge: TimeInterval = 3
-    /// A position the author confirmed with the camera may be published this long after it was measured.
-    /// The server checks creation accuracy and source, not the age of the measurement.
-    static let maxCameraFixAge: TimeInterval = 60
 
     static let maxEntryAccuracy: CLLocationAccuracy = 35
     static let entryToleranceCap: CLLocationDistance = 20
@@ -46,11 +45,6 @@ enum LocationNotePolicy {
     static func acceptsCreate(accuracy: CLLocationAccuracy, manualPin: Bool) -> Bool {
         guard accuracy.isFinite, accuracy >= 0 else { return false }
         return manualPin ? accuracy <= maxCreateAccuracy : accuracy < ProximityPolicy.maxHorizontalAccuracy
-    }
-
-    /// A camera-confirmed position stays publishable while the author finishes typing.
-    static func cameraFixUsable(_ fix: LocationSample, at now: Date) -> Bool {
-        fix.isUsable(at: now, maxAge: maxCameraFixAge)
     }
 
     /// The visitor's uncertainty circle may touch the note circle, within a bounded tolerance.
@@ -204,12 +198,19 @@ struct LocationFixEstimator: Sendable {
                                 timestamp: good.map(\.timestamp).max()!)
     }
 
-    /// Accurate to 10 m, the last three fixes within 5 m of the estimate, after a 2 s warm-up.
-    func isReady(now: Date) -> Bool {
+    /// The last three fixes agree within 5 m of the estimate after a 2 s warm-up, so more waiting
+    /// will not move it much. Says nothing about accuracy: indoors a settled fix can stay coarse.
+    func isSettled(now: Date) -> Bool {
         guard now.timeIntervalSince(startedAt) >= LocationNotePolicy.minimumWarmup,
-              let estimate, estimate.accuracy <= LocationNotePolicy.readyAccuracy, samples.count >= 3,
+              let estimate, samples.count >= 3,
               samples.suffix(3).allSatisfy({ $0.isUsable(at: now) }) else { return false }
         return samples.suffix(3).allSatisfy { $0.location.distance(from: estimate.location) <= LocationNotePolicy.stableSpread }
+    }
+
+    /// Settled and accurate to 15 m: publishes as GPS without waiting or a manual pin.
+    func isReady(now: Date) -> Bool {
+        guard isSettled(now: now), let estimate else { return false }
+        return estimate.accuracy <= LocationNotePolicy.gpsAcceptAccuracy
     }
 
     var outcome: Outcome {

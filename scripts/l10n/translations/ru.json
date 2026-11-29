@@ -273,7 +273,6 @@
  "Kamera pozu alınamadı. Tekrar deneyin.": "Не удалось определить положение и ориентацию камеры. Попробуйте ещё раз.",
  "Kameradan canlı görüntü alınamadı. Tekrar deneyin.": "С камеры не удалось получить живое изображение. Попробуйте еще раз.",
  "Kamerayla aç": "Открыть камерой",
- "Kamerayla hassaslaştır": "Уточнить камерой",
  "Kamerayı eğ": "Наклоните камеру вниз",
  "Kamerayı kaldır": "Поднимите камеру",
  "Kampanya alanına girince, orada kalınca veya sık kaldığın yerden çıkınca bildirim gelebilir. Sık kaldığın yer yalnızca telefonunda öğrenilir; bize gönderilmez ve ev olarak etiketlenmez. Markalar konumunu ve kim olduğunu görmez. İstediğin an kapatabilirsin.": "Уведомления могут приходить при входе или пребывании в зоне кампании, либо при выходе из часто посещаемого места. Частые места определяются только на телефоне; они не передаются нам и не помечаются как дом. Бренды не видят вашу геопозицию и личность. Можно отключить в любой момент.",
@@ -444,7 +443,6 @@
  "Paylaşırken baktığın yöne %lld° sağa dön.": "Поверните %lld° вправо в том направлении, в котором вы смотрели при публикации.",
  "Paylaşırken baktığın yöne %lld° sola dön.": "Поверните %lld° влево в направлении, в котором вы смотрели при публикации.",
  "Pin, konumundan en fazla 12 m uzağa taşınabilir.": "Метка может быть не дальше 12 м от вашего местоположения.",
- "Pini elle ayarla": "Поставить метку вручную",
  "Post bulunamadı ya da zaten kaldırılmış.": "Публикация не найдена или уже удалена.",
  "Post cihaz test modunda saklandı. Canlı backend bağlandığında yayınlanabilir.": "Пост сохранен в режиме тестирования устройства. Его можно опубликовать при подключении живого бэкэнда.",
  "Post cihazda güvenle saklanamadı. Alanı boşaltıp tekrar deneyin.": "Не удалось безопасно сохранить публикацию на этом устройстве. Освободите место и повторите попытку.",
@@ -752,5 +750,16 @@
  "Yıldız": "Звезда",
  "Ay": "Луна",
  "Güneş": "Солнце",
- "Şimşek": "Молния"
+ "Şimşek": "Молния",
+ "Bulunduğun yere yaz": "Напишите там, где вы сейчас",
+ "Kamerayla yüzeye sabitle": "Закрепите на поверхности с помощью камеры",
+ "Not bırak": "Оставить заметку",
+ "Pini düzelt": "Поправить метку",
+ "Giriş yapılıyor…": "Вход…",
+ "Hesap oluşturuluyor…": "Создаём учётную запись…",
+ "Gönderiliyor…": "Отправка…",
+ "Yayınlanıyor…": "Публикация…",
+ "Yüzey kaydediliyor…": "Сохраняем поверхность…",
+ "Yüzey kaydı bitiyor…": "Завершаем сохранение поверхности…",
+ "İşleniyor…": "Обработка…"
 }

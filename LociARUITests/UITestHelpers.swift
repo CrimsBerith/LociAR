@@ -75,11 +75,11 @@ extension AuthGateUITests {
         caption: String
     ) -> Bool {
         recoverToMap(app)
-        guard app.buttons["map-create"].waitForExistence(timeout: 8) else {
+        guard app.buttons["map-new-note"].waitForExistence(timeout: 8) else {
             XCTFail("Harita oluşturma düğmesi yok: \(caption)")
             return false
         }
-        app.buttons["map-create"].tap()
+        app.mapNoteAction("map-create").tap()
         app.tap()
         guard app.navigationBars["Yüzey seç"].waitForExistence(timeout: 8) else {
             capture(app, name: "no-placement-\(caption)")
@@ -118,7 +118,7 @@ extension AuthGateUITests {
             return false
         }
         alert.buttons["Tamam"].tap()
-        guard app.buttons["map-create"].waitForExistence(timeout: 10) else {
+        guard app.buttons["map-new-note"].waitForExistence(timeout: 10) else {
             XCTFail("Haritaya dönülemedi: \(caption)")
             return false
         }
@@ -189,7 +189,7 @@ extension AuthGateUITests {
             return true
         }
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        _ = app.buttons["map-create"].waitForExistence(timeout: 8)
+        _ = app.buttons["map-new-note"].waitForExistence(timeout: 8)
         return true
     }
 
@@ -462,5 +462,17 @@ extension XCTestCase {
             RunLoop.current.run(until: Date().addingTimeInterval(0.2))
         } while Date() < deadline
         return false
+    }
+}
+
+extension XCUIApplication {
+    /// The map's note entries ("map-location-note", "map-create") sit behind the labelled
+    /// "Not bırak" button (map-new-note). Returns the entry, opening the choices first when needed.
+    func mapNoteAction(_ identifier: String, timeout: TimeInterval = 10) -> XCUIElement {
+        let entry = buttons[identifier]
+        if entry.exists { return entry }
+        let opener = buttons["map-new-note"]
+        if opener.waitForExistence(timeout: timeout) { opener.tap() }
+        return entry
     }
 }

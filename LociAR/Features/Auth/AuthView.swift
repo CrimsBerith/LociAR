@@ -194,13 +194,9 @@ struct AuthView: View {
                 Button {
                     Task { await submit() }
                 } label: {
-                    if isWorking {
-                        ProgressView().tint(LociTheme.onAccent)
-                    } else {
-                        Text(mode == .signIn ? String(localized: "Giriş yap") : String(localized: "Hesap oluştur"))
-                    }
+                    Text(mode == .signIn ? String(localized: "Giriş yap") : String(localized: "Hesap oluştur"))
                 }
-                .buttonStyle(LociPrimaryButtonStyle())
+                .buttonStyle(LociPrimaryButtonStyle(isBusy: isWorking, busyTitle: mode == .signIn ? String(localized: "Giriş yapılıyor…") : String(localized: "Hesap oluşturuluyor…")))
                 .disabled(!canSubmit || isWorking)
                 .accessibilityIdentifier("auth-email-submit")
 
@@ -574,10 +570,9 @@ private struct ForgotPasswordView: View {
                     Button {
                         Task { await send() }
                     } label: {
-                        if isWorking { ProgressView().tint(LociTheme.onAccent) }
-                        else { Text("Bağlantı gönder") }
+                        Text("Bağlantı gönder")
                     }
-                    .buttonStyle(LociPrimaryButtonStyle())
+                    .buttonStyle(LociPrimaryButtonStyle(isBusy: isWorking, busyTitle: String(localized: "Gönderiliyor…")))
                     .disabled(isWorking || !email.contains("@"))
                     .accessibilityIdentifier("auth-reset-submit")
                 } else {

@@ -273,7 +273,6 @@
  "Kamera pozu alınamadı. Tekrar deneyin.": "कैमरे की स्थिति और दिशा निर्धारित नहीं की जा सकी। फिर से प्रयास करें।",
  "Kameradan canlı görüntü alınamadı. Tekrar deneyin.": "कैमरे से कोई सजीव छवि प्राप्त नहीं की जा सकी. पुनः प्रयास करें।",
  "Kamerayla aç": "कैमरे से खोलें",
- "Kamerayla hassaslaştır": "कैमरे से सटीक करें",
  "Kamerayı eğ": "कैमरा नीचे झुकाएँ",
  "Kamerayı kaldır": "कैमरा उठाओ",
  "Kampanya alanına girince, orada kalınca veya sık kaldığın yerden çıkınca bildirim gelebilir. Sık kaldığın yer yalnızca telefonunda öğrenilir; bize gönderilmez ve ev olarak etiketlenmez. Markalar konumunu ve kim olduğunu görmez. İstediğin an kapatabilirsin.": "अभियान क्षेत्र में प्रवेश करने, वहाँ रुकने या अक्सर जाने वाली जगह से निकलने पर सूचना आ सकती है। अक्सर जाने वाली जगहें केवल फ़ोन पर सीखी जाती हैं; हमें नहीं भेजी जातीं और घर के रूप में चिह्नित नहीं होतीं। ब्रांड आपकी लोकेशन या पहचान नहीं देखते। आप इसे कभी भी बंद कर सकते हैं।",
@@ -444,7 +443,6 @@
  "Paylaşırken baktığın yöne %lld° sağa dön.": "%lld° को उस दिशा की ओर दाईं ओर मोड़ें जिसका सामना आपने पोस्ट करते समय किया था।",
  "Paylaşırken baktığın yöne %lld° sola dön.": "%lld° को उस दिशा की ओर बाईं ओर मोड़ें जिसका सामना आपने पोस्ट करते समय किया था।",
  "Pin, konumundan en fazla 12 m uzağa taşınabilir.": "पिन आपकी लोकेशन से अधिकतम 12 मी दूर हो सकता है।",
- "Pini elle ayarla": "पिन हाथ से सेट करें",
  "Post bulunamadı ya da zaten kaldırılmış.": "पोस्ट नहीं मिली या पहले ही हटा दी गई है.",
  "Post cihaz test modunda saklandı. Canlı backend bağlandığında yayınlanabilir.": "पोस्ट को डिवाइस परीक्षण मोड में सहेजा गया था. लाइव बैकएंड कनेक्ट होने पर इसे प्रकाशित किया जा सकता है।",
  "Post cihazda güvenle saklanamadı. Alanı boşaltıp tekrar deneyin.": "इस डिवाइस पर पोस्ट को सुरक्षित रूप से सहेजा नहीं जा सका. कुछ संग्रहण खाली करें और पुनः प्रयास करें।",
@@ -752,5 +750,16 @@
  "Yıldız": "तारा",
  "Ay": "चाँद",
  "Güneş": "सूरज",
- "Şimşek": "बिजली"
+ "Şimşek": "बिजली",
+ "Bulunduğun yere yaz": "जहाँ आप हैं, वहीं लिखें",
+ "Kamerayla yüzeye sabitle": "कैमरे से किसी सतह पर स्थिर करें",
+ "Not bırak": "नोट छोड़ें",
+ "Pini düzelt": "पिन ठीक करें",
+ "Giriş yapılıyor…": "साइन इन हो रहा है…",
+ "Hesap oluşturuluyor…": "खाता बनाया जा रहा है…",
+ "Gönderiliyor…": "भेजा जा रहा है…",
+ "Yayınlanıyor…": "प्रकाशित हो रहा है…",
+ "Yüzey kaydediliyor…": "सतह सहेजी जा रही है…",
+ "Yüzey kaydı bitiyor…": "सतह सहेजना पूरा हो रहा है…",
+ "İşleniyor…": "प्रोसेस हो रहा है…"
 }

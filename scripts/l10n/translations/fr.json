@@ -273,7 +273,6 @@
  "Kamera pozu alınamadı. Tekrar deneyin.": "Impossible de déterminer la position et l’orientation de la caméra. Réessayez.",
  "Kameradan canlı görüntü alınamadı. Tekrar deneyin.": "Aucune image en direct n'a pu être obtenue de la caméra. Essayer à nouveau.",
  "Kamerayla aç": "Ouvrir avec la caméra",
- "Kamerayla hassaslaştır": "Affiner avec la caméra",
  "Kamerayı eğ": "Inclinez la caméra vers le bas",
  "Kamerayı kaldır": "Levez la caméra",
  "Kampanya alanına girince, orada kalınca veya sık kaldığın yerden çıkınca bildirim gelebilir. Sık kaldığın yer yalnızca telefonunda öğrenilir; bize gönderilmez ve ev olarak etiketlenmez. Markalar konumunu ve kim olduğunu görmez. İstediğin an kapatabilirsin.": "Des notifications peuvent arriver à l’entrée ou lors d’un séjour dans une zone de campagne, ou au départ d’un lieu fréquent. Les lieux fréquents sont appris uniquement sur votre téléphone ; ils ne nous sont pas envoyés ni désignés comme domicile. Les marques ne voient ni votre position ni votre identité. Vous pouvez désactiver cette option à tout moment.",
@@ -444,7 +443,6 @@
  "Paylaşırken baktığın yöne %lld° sağa dön.": "Tournez de %lld° vers la droite pour retrouver l’orientation de la publication.",
  "Paylaşırken baktığın yöne %lld° sola dön.": "Tournez de %lld° vers la gauche pour retrouver l’orientation de la publication.",
  "Pin, konumundan en fazla 12 m uzağa taşınabilir.": "L’épingle peut être au plus à 12 m de ta position.",
- "Pini elle ayarla": "Ajuster l’épingle à la main",
  "Post bulunamadı ya da zaten kaldırılmış.": "Publication introuvable ou déjà supprimée.",
  "Post cihaz test modunda saklandı. Canlı backend bağlandığında yayınlanabilir.": "La publication a été enregistrée en mode test de l’appareil. Elle pourra être publiée lorsque le serveur sera connecté.",
  "Post cihazda güvenle saklanamadı. Alanı boşaltıp tekrar deneyin.": "Impossible d'enregistrer la publication en toute sécurité sur cet appareil. Libérez de l'espace de stockage et réessayez.",
@@ -752,5 +750,16 @@
  "Yıldız": "Étoile",
  "Ay": "Lune",
  "Güneş": "Soleil",
- "Şimşek": "Éclair"
+ "Şimşek": "Éclair",
+ "Bulunduğun yere yaz": "Écrire à l’endroit où vous êtes",
+ "Kamerayla yüzeye sabitle": "Ancrer à une surface avec la caméra",
+ "Not bırak": "Laisser une note",
+ "Pini düzelt": "Ajuster l’épingle",
+ "Giriş yapılıyor…": "Connexion…",
+ "Hesap oluşturuluyor…": "Création du compte…",
+ "Gönderiliyor…": "Envoi…",
+ "Yayınlanıyor…": "Publication…",
+ "Yüzey kaydediliyor…": "Enregistrement de la surface…",
+ "Yüzey kaydı bitiyor…": "Fin de l’enregistrement de la surface…",
+ "İşleniyor…": "Traitement…"
 }
