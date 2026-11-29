@@ -9,7 +9,7 @@ This is the **only** notes text for the submission (it replaces the older text i
 Before submitting: attach the section 6 screen recording under App Review Information → Attachment (the notes already point to it; owner decision 27 Nov 2026). The demo account (`apple-review@locidrop.com`) and its password go only into the **Sign-In Information** fields, never into these notes. Run `node functions/scripts/seed-review-content.mjs apple-review@locidrop.com` once against production so the sample posts and location notes exist.
 
 ```
-LociDrop lets people leave short notes, in AR on real surfaces or at the exact spot where they stand, so the next visitor gets useful local tips ("Wi-Fi password is at the counter"). Notes are text and/or one KLIPY GIF (PG-13 at most): no photos, videos or links. LociAR has no chat or private messaging.
+LociDrop lets people leave short notes, in AR on real surfaces or at the exact spot where they stand, so the next visitor gets useful local tips ("Wi-Fi password is at the counter"). Notes are text and/or one KLIPY GIF (PG-13 at most): no photos, videos or links. LociDrop has no chat or private messaging.
 
 ACCOUNTABILITY
 Entering the app requires Sign in with Apple or a verified-email account. New notes are anonymous by default; the member can explicitly show their username before publishing. Moderators retain account ownership for safety and deletion. Anonymous notes do not expose their author's profile to other users.
@@ -81,6 +81,7 @@ Region monitoring, visit monitoring and significant-change updates do not requir
 | Product Interaction | Yes | No | App Functionality, Analytics |
 | Device ID | Yes | No | App Functionality |
 | Crash Data, Other Diagnostic Data | No | No | App Functionality |
+| Performance Data (MetricKit summaries via Crashlytics) | No | No | App Functionality |
 | Environment Scanning (AR environment maps and camera-derived visual features) | Yes | No | App Functionality; environment maps and anchor records are associated with the account/post on the server even when public attribution is anonymous |
 | Other Data Types (Firebase Messaging SDK metadata) | No | No | Analytics; declared by the bundled Firebase Messaging privacy manifest, independently of the app's AR environment data |
 

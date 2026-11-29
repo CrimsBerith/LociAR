@@ -80,6 +80,7 @@ değişirse bu tablo da değişir, `LociARTests/StoreReadinessTests.swift` manif
 | **Device ID** | Evet | Hayır | App Functionality — push bildirim belirteci (FCM/APNs) |
 | **Crash Data** | Hayır | Hayır | App Functionality — Firebase Crashlytics (kapatılabilir) |
 | **Other Diagnostic Data** | Hayır | Hayır | App Functionality — Crashlytics teşhis bilgisi |
+| **Performance Data** | Hayır | Hayır | App Functionality — MetricKit performans özetleri (Crashlytics üzerinden) |
 | **Environment Scanning** — AR çevre haritaları ve kamera kaynaklı görsel özellikler | Evet | Hayır | App Functionality — yeniden konumlandırma, Cloud Anchors / Geospatial. Çevre haritası ve anchor kaydı sunucuda hesap/post ile ilişkilidir; herkese açık anonim atıf bu bağlantıyı kaldırmaz. ARCore görsel özellikleri Google ile paylaşılır |
 | **Other Data Types** — Firebase Messaging SDK meta verileri | Hayır | Hayır | Analytics — arşivdeki Firebase Messaging SDK manifesti tarafından beyan edilir; AR çevre taramasından ayrı bir veri türüdür. Firebase Analytics SDK'sının kullanıldığı veya izleme yapıldığı anlamına gelmez |
 
