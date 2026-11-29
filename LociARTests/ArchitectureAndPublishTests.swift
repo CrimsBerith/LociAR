@@ -159,11 +159,20 @@ final class ArchitectureAndPublishTests: XCTestCase {
             contentsOf: root.appendingPathComponent("LociAR/Application/PinCommitCoordinator.swift"),
             encoding: .utf8
         )
-        XCTAssertTrue(source.contains(".disabled(isPreparingContent || !canPrepareContent)"))
-        // The Share tab saves the pin through the shared coordinator and surfaces a failed save.
-        XCTAssertTrue(source.contains("PinCommitCoordinator.commit("))
-        XCTAssertTrue(source.contains("case .worldMapFailed(let reason):"))
+        let editor = try String(
+            contentsOf: root.appendingPathComponent("LociAR/Features/Create/CreatePostView.swift"),
+            encoding: .utf8
+        )
+        XCTAssertTrue(source.contains(".disabled(!canPrepareContent)"))
+        // The Share tab saves the pin in the background through the shared coordinator; the editor
+        // waits for that save before publishing and surfaces a failed one.
+        XCTAssertTrue(source.contains("PinCommitSession.start("))
+        XCTAssertTrue(coordinator.contains("await PinCommitCoordinator.commit("))
+        XCTAssertTrue(coordinator.contains("case .worldMapFailed(let reason):"))
         XCTAssertTrue(coordinator.contains(".worldMapFailed((error as? LocalizedError)?.errorDescription"))
+        XCTAssertTrue(editor.contains("switch await commitSession.result()"))
+        XCTAssertTrue(editor.contains("case .failed?:"))
+        XCTAssertTrue(editor.contains("offerFallbackToApproximate = true"))
         XCTAssertFalse(source.contains("Keep the live physical pin"))
     }
 
@@ -178,7 +187,7 @@ final class ArchitectureAndPublishTests: XCTestCase {
             encoding: .utf8
         )
 
-        XCTAssertTrue(createSource.contains(".disabled(!canUsePlacement(anchor) || isCommitting)"))
+        XCTAssertTrue(createSource.contains(".disabled(!canUsePlacement(anchor))"))
         XCTAssertTrue(createSource.contains("engine.mappingQuality.canPersist"))
         XCTAssertFalse(createSource.contains("Yine de sabitleyebilirsin"))
         XCTAssertTrue(createSource.contains("Button(\"Tekrar tara\""))
