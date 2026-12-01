@@ -26,6 +26,8 @@ struct ARExperienceView: View {
     @State private var commitSession: PinCommitSession?
     /// ARCore has seen the surface well enough to host it (or the save will not need to).
     @State private var cloudSaveReady = false
+    /// Share of the short ARCore scan already used, for the progress bar.
+    @State private var cloudScanFraction = 0.0
     @State private var location = LocationController()
     @State private var nearbyPosts: [LociPost] = []
     @State private var viewingPost: LociPost?
@@ -91,6 +93,7 @@ struct ARExperienceView: View {
         }
         .task(id: engine.currentAnchor?.id) {
             cloudSaveReady = false
+            cloudScanFraction = 0
             guard isCreationMode, let anchor = engine.currentAnchor, anchor.pinQuality.isPhysicalSurface,
                   anchor.persistence == nil else {
                 cloudSaveReady = true
@@ -98,7 +101,8 @@ struct ARExperienceView: View {
             }
             if await PinCommitCoordinator.waitForHostingQuality(
                 engine: engine, arcore: container.arcore,
-                isOnline: container.connectivity.isOnline, isLocalPreview: session.isLocalPreview
+                isOnline: container.connectivity.isOnline, isLocalPreview: session.isLocalPreview,
+                progress: { cloudScanFraction = $0 }
             ) {
                 cloudSaveReady = true
             }
@@ -663,7 +667,7 @@ struct ARExperienceView: View {
         case .extending: 0.55
         case .mapped: 0.7
         }
-        return min(1, mapping + (cloudSaveReady ? 0.3 : 0))
+        return min(1, mapping + 0.3 * (cloudSaveReady ? 1 : cloudScanFraction))
     }
 
 }

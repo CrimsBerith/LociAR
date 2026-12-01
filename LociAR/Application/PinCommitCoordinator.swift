@@ -21,8 +21,11 @@ enum PinCommitCoordinator {
         case cancelled
     }
 
-    /// How long to wait for ARCore to see the surface well enough to host.
-    static let hostingQualityWait: Duration = .seconds(20)
+    /// How long the background save waits for ARCore to see the surface well enough to host. The
+    /// editor covers the camera by then, so a longer wait rarely helps; the world map covers it.
+    static let hostingQualityWait: Duration = .seconds(3)
+    /// How long the camera screen keeps scanning after the pin before "İçerik ekle" opens anyway.
+    static let scanGateWait: Duration = .seconds(5)
 
     private static let logger = Logger(subsystem: "com.khankartal.lociar", category: "pin-commit")
 
@@ -198,16 +201,24 @@ extension PinCommitCoordinator {
     }
 
     /// Keeps the scan on the camera until `hostingQualityReady` holds, so the save after
-    /// "İçerik ekle" runs while the author writes. Gives up after `hostingQualityWait` (the save
-    /// then falls back to the world map as before). Returns false only when cancelled.
-    static func waitForHostingQuality(engine: ARPinningEngine, arcore: ARCoreService, isOnline: Bool, isLocalPreview: Bool) async -> Bool {
-        let deadline = ContinuousClock.now + hostingQualityWait
+    /// "İçerik ekle" runs while the author writes. Gives up after `scanGateWait` (the save then
+    /// falls back to the world map). `progress` gets the share of that time used, 0...1.
+    /// Returns false only when cancelled.
+    static func waitForHostingQuality(
+        engine: ARPinningEngine, arcore: ARCoreService, isOnline: Bool, isLocalPreview: Bool,
+        progress: (Double) -> Void = { _ in }
+    ) async -> Bool {
+        let start = ContinuousClock.now
+        let deadline = start + scanGateWait
         while !Task.isCancelled {
+            let now = ContinuousClock.now
             if hostingQualityReady(engine: engine, arcore: arcore, isOnline: isOnline, isLocalPreview: isLocalPreview)
-                || ContinuousClock.now >= deadline {
+                || now >= deadline {
+                progress(1)
                 return true
             }
-            do { try await Task.sleep(for: .milliseconds(400)) } catch { return false }
+            progress(min(1, (now - start) / scanGateWait))
+            do { try await Task.sleep(for: .milliseconds(250)) } catch { return false }
         }
         return false
     }

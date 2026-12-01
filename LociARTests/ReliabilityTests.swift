@@ -119,6 +119,13 @@ final class ReliabilityTests: XCTestCase {
     }
 
     @MainActor
+    func testScanWaitsStayShort() {
+        // Owner feedback on build 10: 20 s of scanning before "İçerik ekle" was too long.
+        XCTAssertLessThanOrEqual(PinCommitCoordinator.scanGateWait, .seconds(5))
+        XCTAssertLessThanOrEqual(PinCommitCoordinator.hostingQualityWait, .seconds(3))
+    }
+
+    @MainActor
     func testNoCloudScanIsAwaitedWhenARCoreIsOff() async {
         let engine = ARPinningEngine()
         let arcore = ARCoreService(callables: nil)
