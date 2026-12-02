@@ -132,5 +132,5 @@ Open `LociAR.xcodeproj` at the repo root. After `project.yml` edits: `xcodegen g
   Re-enable only at the owner's explicit request, with a live provider and updated terms, privacy, App Privacy
   (Purchases) and App Review notes. Go-live checklist: `docs/release/APP_STORE_GO_LIVE_2026-10-26.md`.
 - **Crash reporting:** Firebase Crashlytics enabled.
-- **Store availability:** Global (all territories).
+- **Store availability:** all territories except China mainland (owner decision, 2 Dec 2026: App Store Connect blocks submission without a China security assessment and AIGC filing, and the app depends on Google services blocked there).
 - **Media model:** Text and/or one KLIPY GIF (no photos, videos, drawings, links, or other GIF hosts). Social media links and drawings removed 9 Oct 2026.
