@@ -16,7 +16,7 @@ env:
     availability:
       - RUNTIME
   - variable: ADMIN_EMAIL_FROM
-    value: LociDrop <onboarding@resend.dev>
+    value: LociDrop <no-reply@locidrop.com>
     availability:
       - RUNTIME
   - variable: ADMIN_ORIGIN

@@ -15,7 +15,7 @@
 
 ## Canlı kurulum
 
-1. Resend hesabını yönetici e-postasıyla aç. Hesap koşulları ve yeni API anahtarı oluşturma adımlarını hesap sahibi tamamlar. İlk testte `LociAR <onboarding@resend.dev>` yalnız Resend hesap sahibine gönderebilir. Diğer yöneticiler için kendi gönderici alan adını Resend'de doğrula ve `ADMIN_EMAIL_FROM` değerini güncelle.
+1. Resend hesabını yönetici e-postasıyla aç. Hesap koşulları ve yeni API anahtarı oluşturma adımlarını hesap sahibi tamamlar. İlk testte `LociAR <onboarding@resend.dev>` yalnız Resend hesap sahibine gönderebilir. Diğer yöneticiler için kendi gönderici alan adını Resend'de doğrula ve `ADMIN_EMAIL_FROM` değerini güncelle. Canlı gönderici 3 Ara 2026'dan beri `LociDrop <no-reply@locidrop.com>`: `locidrop.com` Resend'de (bölge ap-northeast-1) doğrulandı; Hostinger DNS'inde `resend._domainkey` TXT, `send` ve `rsend` CNAME kayıtları var. Resend'in alma (MX) kaydı eklenmedi; `support@locidrop.com` Hostinger Mail'de kalır.
 2. Resend'de yalnız gönderim yetkili bir API anahtarı oluştur. Anahtarı sohbet mesajına veya kaynak dosyasına koyma. Mac terminalinde `python3 scripts/configure-admin-email.py` çalıştırıp gizli isteme yapıştır. Betik anahtarı stdin üzerinden `lociar-2f38c` Secret Manager'a kaydeder ve `lociar-admin` backend erişimini ayarlar; dağıtım yapmaz.
 3. `admin/apphosting.yaml` içindeki `ADMIN_EMAIL_API_KEY` runtime Secret Manager referansıdır. Anahtar oluşturulmadan bu yapılandırmayla canlı dağıtım yapma.
 4. Üç `expires_at` TTL politikası için Firestore indekslerini ve hesap silme temizliği için güncel Functions adayını yayımla. Ardından App Hosting adayını yayımla. Yerel test sonucu bu dağıtımların yapılmış olduğunu kanıtlamaz.
