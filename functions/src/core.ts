@@ -33,6 +33,13 @@ export const CALLABLE_MAX_INSTANCES = 4;
 export const MAP_READ_MAX_INSTANCES = 10;
 
 /**
+ * createPost and createPlaceNote are the waits an author feels. Under 'gcf_gen1' CPU follows memory:
+ * 1GiB gives 0.583 vCPU (256MiB gave createPlaceNote 0.167), so module loading and the admission run
+ * about 2-3x faster. Billed only while a request runs (minInstances 0); 4 instances use 2.3 of the 20 vCPU.
+ */
+export const PUBLISH_MEMORY = '1GiB' as const;
+
+/**
  * Social Firestore triggers (likes, comments, saves, follows, post/profile writes, activity push).
  * Every handler is idempotent and re-reads current state inside a transaction, so parallel
  * instances cannot double-count or apply stale order. One instance queued a launch burst
@@ -195,6 +202,21 @@ async function systemFlags(now: number): Promise<SystemFlags> {
 
 export async function killSwitchOn(now = Date.now()): Promise<boolean> {
   return (await systemFlags(now)).killSwitch;
+}
+
+/**
+ * The app pings the publish callables with `{ warmup: true }` when a composer opens, so the
+ * minutes spent writing absorb the cold start instead of the publish tap (minInstances stays 0).
+ * Auth and App Check still apply. The ping opens the Firestore channel with the cached flags
+ * read (at most one read per instance per TTL) and changes nothing.
+ */
+export function isWarmup(request: CallableRequest<unknown>): boolean {
+  return (request.data as { warmup?: unknown } | null)?.warmup === true;
+}
+
+export async function warmInstance(): Promise<{ warm: true }> {
+  await systemFlags(Date.now()).catch(() => undefined);
+  return { warm: true };
 }
 
 /** Test hook: forget the cached flags so the next call reads Firestore again. */

@@ -1,7 +1,7 @@
 import { db, FieldValue, Timestamp } from './core';
 import { distanceMeters, geohashCoverPrefixes } from './geo';
-import { MAX_POSTS_NEARBY } from './anchors';
-import { forEachSequential, readPages } from './async';
+import { MAX_POSTS_NEARBY } from './anchorAdmission';
+import { readPages } from './async';
 
 export const POST_DENSITY_RADIUS_METERS = 25;
 const EARTH_RADIUS_METERS = 6_371_008.8;
@@ -47,11 +47,16 @@ export function updateDensityLock(tx: FirebaseFirestore.Transaction, ref: Fireba
   }, { merge: true });
 }
 
-/** Exact distance filtering, complete pages, and early termination only once rejection is certain. */
+/**
+ * Exact distance filtering, complete pages, and early termination only once rejection is certain.
+ * Cover prefixes are disjoint geohash ranges, so they are counted in parallel (one round trip instead
+ * of one per prefix). An admitted post reads every prefix either way; only a rejection may read a
+ * little more than the sequential scan did.
+ */
 export async function activeDensity(lat: number, lng: number, tx: FirebaseFirestore.Transaction, max = MAX_POSTS_NEARBY): Promise<number> {
   const prefixes = geohashCoverPrefixes(lat, lng, POST_DENSITY_RADIUS_METERS);
   let count = 0;
-  await forEachSequential(prefixes.length ? prefixes : [null], async prefix => {
+  await Promise.all((prefixes.length ? prefixes : [null]).map(async prefix => {
     if (count >= max) return;
     let query = db.collection('posts').where('status', 'in', ['active', 'pending_review']).orderBy('geohash');
     if (prefix !== null) query = query.startAt(prefix).endAt(`${prefix}~`);
@@ -66,6 +71,6 @@ export async function activeDensity(lat: number, lng: number, tx: FirebaseFirest
       }
       if (count >= max) break;
     }
-  });
-  return count;
+  }));
+  return Math.min(count, max);
 }

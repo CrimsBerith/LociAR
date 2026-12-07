@@ -43,3 +43,13 @@ test('an unknown FUNCTION_TARGET falls back to loading everything', () => {
   const { exports } = load('notAFunction');
   assert.equal(exports.length, Object.keys(declared).length);
 });
+
+test('the publish callables cold-start without the campaign, map-read and ARCore management modules', () => {
+  for (const target of ['createPost', 'createPlaceNote']) {
+    const { exports, loaded } = load(target);
+    assert.deepEqual(exports, [target]);
+    for (const unneeded of ['campaigns.js', 'anonymousAccess.js', 'anchorQueue.js', 'arcoreManagement.js', 'placeNotes.js', 'denseSpots.js', 'mapNoteGroups.js']) {
+      assert.ok(!loaded.includes(unneeded), `${target} loaded ${unneeded}`);
+    }
+  }
+});

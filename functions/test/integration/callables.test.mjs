@@ -229,3 +229,13 @@ test('deleteAccount: Apple accounts need revocation, non-Apple accounts delete a
   const user = await newUser('fresh_delete');
   assert.deepEqual(await user.call('deleteAccount', {}), { ok: true });
 });
+
+test('a composer warm-up ping is answered without reading the body or creating anything', async () => {
+  const user = await newUser();
+  for (const name of ['createPost', 'createPlaceNote', 'beginWorldMapUpload', 'registerCloudAnchor']) {
+    assert.deepEqual(await user.call(name, { warmup: true }), { warm: true }, name);
+  }
+  assert.equal((await adminDb.collection('posts').where('creator_id', '==', user.luid).get()).size, 0);
+  assert.equal((await adminDb.collection('cloud_anchors').where('owner_luid', '==', user.luid).get()).size, 0);
+  assert.equal((await adminDb.collection('storage_reclamations').where('creator_id', '==', user.luid).get()).size, 0);
+});

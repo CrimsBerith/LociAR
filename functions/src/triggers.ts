@@ -2,7 +2,7 @@ import { forEachSequential } from './async';
 import { onDocumentCreated, onDocumentDeleted, onDocumentUpdated, onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { createHash, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { analyticsEventDoc, db, FieldValue, Timestamp, TRIGGER_MAX_INSTANCES } from './core';
+import { analyticsEventDoc, bucket, db, FieldValue, Timestamp, TRIGGER_MAX_INSTANCES } from './core';
 import { applyCountersOnce, isPublicActive } from './counters';
 import { isAccountDeleting, postAvatarURL } from './profileGuard';
 import { anyBlocked, containsBlockedTerm } from './moderation';
@@ -171,6 +171,21 @@ export const onFollowDeleted = onDocumentDeleted({ document: 'follows/{id}', ret
   ]);
 });
 
+/**
+ * Storage rules let a draft owner upload map files under the post folder until it is committed, but only
+ * one is published. Remove the others once the post exists so a draft cannot leave unbounded geometry behind.
+ * Runs here rather than in createPost so the publish response does not wait for a Storage list.
+ * Best effort: the post is already live, and a later post deletion clears the whole folder anyway.
+ */
+async function pruneUnusedWorldMaps(luid: string, postId: string, keep: string | null): Promise<void> {
+  try {
+    const [files] = await bucket().getFiles({ prefix: `post-world-maps/${luid}/${postId}/`, autoPaginate: false, maxResults: 50 });
+    await Promise.all(files.filter(file => file.name !== keep).map(file => file.delete({ ignoreNotFound: true })));
+  } catch (error) {
+    console.warn('world_map_prune_failed', { code: (error as { code?: unknown })?.code ?? 'unknown' });
+  }
+}
+
 export const onPostWritten = onDocumentWritten({ document: 'posts/{postId}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
   const before = event.data?.before.data();
   const after = event.data?.after.data();
@@ -186,6 +201,10 @@ export const onPostWritten = onDocumentWritten({ document: 'posts/{postId}', ret
   if (previousCreator !== nextCreator) {
     const creators = [...new Set([previousCreator, nextCreator].filter((creator): creator is string => creator !== null))];
     if (creators.length > 0) await applyCountersOnce(event.id, creators.map((creator) => ({ path: `profiles/${creator}`, fields: ['public_post_count'] })));
+  }
+  // Location notes never carry a world map.
+  if (!before && after && typeof after.creator_id === 'string' && after.note_kind !== 'location') {
+    await pruneUnusedWorldMaps(after.creator_id, event.params.postId, typeof after.world_map_path === 'string' ? after.world_map_path : null);
   }
   if (after) {
     await db.runTransaction(async tx => {
