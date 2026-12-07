@@ -221,6 +221,9 @@ struct CallableClient: Sendable {
     /// Callables time out after 30 s unless the caller needs longer (createPost uses 60 s).
     nonisolated static let defaultTimeout: TimeInterval = 30
 
+    /// How long after a publish the map summary is refetched: onPostDensityWritten has indexed the post by then.
+    nonisolated static let mapIndexDelay: Duration = .seconds(3)
+
     nonisolated func call<Response: Decodable>(
         _ name: String, payload: some Encodable, timeout: TimeInterval = CallableClient.defaultTimeout
     ) async throws -> Response {
@@ -263,7 +266,18 @@ struct CallableClient: Sendable {
                     return try JSONSerialization.data(withJSONObject: result.data)
                 }
             )
-            if ["createPost", "createPlaceNote", "deleteOwnPost", "blockPostAuthor", "submitReport"].contains(name) {
+            if guardedObject["warmup"] != nil {
+                // A composer warm-up ping changed nothing.
+            } else if ["createPost", "createPlaceNote"].contains(name) {
+                // The map index (map_cells) and the density cells are written by a trigger just after
+                // createPost returns. Refetching at once cached a summary without the new post for a
+                // minute; wait for the index instead. Activity is unaffected by one's own new post.
+                Task { @MainActor in
+                    try? await Task.sleep(for: CallableClient.mapIndexDelay)
+                    MapRequestCoordinator.shared.invalidate()
+                    ContentUpdates.shared.contentChanged()
+                }
+            } else if ["deleteOwnPost", "blockPostAuthor", "submitReport"].contains(name) {
                 await MapRequestCoordinator.shared.invalidate()
                 await ContentUpdates.shared.changed()
             }
@@ -282,6 +296,44 @@ struct CallableClient: Sendable {
 }
 
 private struct EmptyPayload: Encodable, Sendable {}
+
+/// Pings the publish callables with `{ warmup: true }` when a composer opens, so their cold start
+/// (seconds on fractional CPU, minInstances 0) overlaps the writing instead of the publish tap.
+/// The server answers without reading the body or writing anything (`warmInstance`,
+/// functions/src/core.ts). Failures are ignored: the real call reports its own error.
+actor PublishWarmup {
+    enum Callable: String, CaseIterable, Sendable {
+        case createPost, createPlaceNote, beginWorldMapUpload, registerCloudAnchor
+    }
+
+    static let shared = PublishWarmup()
+    /// Cloud Run keeps an idle instance for several minutes; pinging more often buys nothing.
+    static let interval: TimeInterval = 5 * 60
+
+    private var callables: CallableClient?
+    private var lastPing: [Callable: Date] = [:]
+
+    func configure(callables: CallableClient) { self.callables = callables }
+
+    nonisolated static func warm(_ names: Callable...) {
+        Task.detached(priority: .utility) { await shared.ping(names) }
+    }
+
+    private func ping(_ names: [Callable]) async {
+        guard let callables else { return }
+        let now = Date()
+        let due = names.filter { name in lastPing[name].map { now.timeIntervalSince($0) >= Self.interval } ?? true }
+        for name in due { lastPing[name] = now }
+        await withTaskGroup(of: Void.self) { group in
+            for name in due {
+                group.addTask {
+                    struct Warm: Decodable, Sendable { let warm: Bool? }
+                    let _: Warm? = try? await callables.call(name.rawValue, payload: ["warmup": true], timeout: 20)
+                }
+            }
+        }
+    }
+}
 
 extension CallableClient {
     nonisolated func call<Response: Decodable>(_ name: String) async throws -> Response {

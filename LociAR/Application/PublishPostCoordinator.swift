@@ -17,7 +17,16 @@ enum PublishOutcome: Equatable, Sendable {
 
 @MainActor
 protocol PublishPostUseCase: Sendable {
-    func submit(_ post: LociPost, attemptRemote: Bool, modelContext: ModelContext) async throws -> PublishOutcome
+    /// `onPersisted` runs once the intent is safely on disk, before the network call: the editor
+    /// may close there, since the queue now owns the post whatever the call returns.
+    func submit(_ post: LociPost, attemptRemote: Bool, modelContext: ModelContext,
+                onPersisted: () -> Void) async throws -> PublishOutcome
+}
+
+extension PublishPostUseCase {
+    func submit(_ post: LociPost, attemptRemote: Bool, modelContext: ModelContext) async throws -> PublishOutcome {
+        try await submit(post, attemptRemote: attemptRemote, modelContext: modelContext, onPersisted: {})
+    }
 }
 
 @MainActor
@@ -27,7 +36,8 @@ final class PublishPostCoordinator: PublishPostUseCase {
 
     init(postRepository: any PostRepository) { self.postRepository = postRepository }
 
-    func submit(_ post: LociPost, attemptRemote: Bool, modelContext: ModelContext) async throws -> PublishOutcome {
+    func submit(_ post: LociPost, attemptRemote: Bool, modelContext: ModelContext,
+                onPersisted: () -> Void) async throws -> PublishOutcome {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         let payload = try encoder.encode(post)
@@ -73,6 +83,7 @@ final class PublishPostCoordinator: PublishPostUseCase {
             logger.info("Publish queued post=\(postID.uuidString, privacy: .public) reason=offline")
             return .queued(.offline)
         }
+        onPersisted()
         do {
             let receipt = try await postRepository.publish(post, mayAlreadyExist: mayAlreadyExist)
             await MediaAssetStore.removeLocalAssets(in: post)

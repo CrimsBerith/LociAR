@@ -5,7 +5,7 @@ import { parse } from 'tldts';
  * Matching is on normalised whole words so ordinary text is not caught by substrings.
  * Human review of reports remains the primary moderation path.
  */
-const BLOCKED_TERMS = [
+export const BLOCKED_TERMS = [
   // Turkish
   'amk', 'aq', 'orospu', 'orospuçocuğu', 'piç', 'yarrak', 'yarak', 'sikerim', 'siktir', 'sikik', 'amcık', 'göt', 'götveren',
   'ibne', 'kahpe', 'pezevenk', 'gavat',
@@ -79,7 +79,7 @@ export function anyBlocked(texts: Array<string | null | undefined>): boolean {
  * Two-letter TLDs that are also common words (Turkish de/ve/ne/ki/mu/da/az, English in/it/to/is/me…). After a
  * missing space ("tamam.de geldim") they are ordinary text; they count as a link only with a path or more labels.
  */
-const AMBIGUOUS_TLDS = new Set([
+export const AMBIGUOUS_TLDS = new Set([
   'de', 've', 'ne', 'ki', 'mu', 'da', 'az', 'in', 'it', 'to', 'us', 'es', 'no', 'at', 'be', 'is', 'so', 'do', 'my',
   'by', 'am', 'as', 'la', 'el', 'le', 'se', 'me',
 ]);
@@ -89,7 +89,7 @@ const AMBIGUOUS_TLDS = new Set([
  * (.today, .love, .kim, .moda, .how, .istanbul…): after a missing space ("Geldim.Kim gelecek?") it is ordinary
  * text, so it counts as a link only with a scheme, `www.`, a path or more labels ("a.b.today").
  */
-const LINK_TLDS = new Set([
+export const LINK_TLDS = new Set([
   'com', 'net', 'org', 'info', 'biz', 'edu', 'gov', 'mil', 'int', 'name', 'pro', 'mobi',
   'io', 'co', 'app', 'dev', 'ai', 'xyz', 'ly', 'gg', 'tv', 'online', 'site', 'tech', 'рф',
 ]);

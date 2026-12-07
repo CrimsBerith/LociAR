@@ -592,6 +592,8 @@ struct ARExperienceView: View {
         defer { isStartingCreationMode = false }
         isCreationMode = true
         viewingPost = nil
+        // The pin save and the publish tap wait on these; their cold start runs while the author scans.
+        if !session.isLocalPreview { PublishWarmup.warm(.registerCloudAnchor, .createPost, .beginWorldMapUpload) }
         // Geo-tagging the new pin (ARCore Geospatial) needs precise location.
         location.requestPreciseAccuracyIfNeeded()
         _ = await engine.prepareNewPinSession { generation in

@@ -118,5 +118,46 @@ struct MainTabView: View {
                 // Dismissing the alert requires no additional action.
             }
         } message: { Text((deepLinkMessage ?? "").localizedUI) }
+        .overlay(alignment: .top) { publishBanner }
+        .alert("LociDrop", isPresented: Binding(
+            get: { router.publishNotice.map { !$0.isSuccess } ?? false },
+            set: { if !$0 { router.publishNotice = nil } }
+        )) {
+            Button("Tamam", role: .cancel) {
+                // Dismissing the alert requires no additional action.
+            }
+        } message: { Text((router.publishNotice?.message ?? "").localizedUI) }
+        .task(id: router.publishNotice?.id) {
+            guard let notice = router.publishNotice, notice.isSuccess else { return }
+            // Asked in context, after the author's first successful publish (once; the system remembers).
+            await NotificationService.shared.requestAuthorizationInContext()
+            do { try await Task.sleep(for: .seconds(3)) } catch { return }
+            if router.publishNotice?.id == notice.id { router.publishNotice = nil }
+        }
+    }
+
+    /// "Yayınlanıyor…" while a closed editor's post is still on its way, then a short confirmation.
+    @ViewBuilder private var publishBanner: some View {
+        let success = router.publishNotice?.isSuccess == true ? router.publishNotice : nil
+        if router.backgroundPublishes > 0 || success != nil {
+            HStack(spacing: LociTheme.Spacing.s) {
+                if let success {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(LociTheme.accent)
+                    Text(success.message.localizedUI)
+                } else {
+                    ProgressView().controlSize(.small)
+                    Text("Yayınlanıyor…")
+                }
+            }
+            .font(.footnote.weight(.semibold))
+            .padding(.horizontal, LociTheme.Spacing.l)
+            .padding(.vertical, LociTheme.Spacing.s)
+            .background(.regularMaterial, in: Capsule())
+            .padding(.top, LociTheme.Spacing.s)
+            .transition(.move(edge: .top).combined(with: .opacity))
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("publish-banner")
+            .allowsHitTesting(false)
+        }
     }
 }

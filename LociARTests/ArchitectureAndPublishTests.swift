@@ -307,6 +307,23 @@ final class ArchitectureAndPublishTests: XCTestCase {
         XCTAssertNotNil(queued.lastErrorMessage)
     }
 
+    func testEditorMayCloseOnlyAfterTheIntentIsOnDisk() async throws {
+        let context = try makeContext()
+        let coordinator = PublishPostCoordinator(postRepository: PublishRepositoryStub(shouldFail: true))
+        var persistedBeforeNetwork: (drafts: Int, queue: Int)?
+        _ = try await coordinator.submit(UITestFixtures.post, attemptRemote: true, modelContext: context, onPersisted: {
+            persistedBeforeNetwork = ((try? context.fetch(FetchDescriptor<DraftRecord>()).count) ?? 0,
+                                      (try? context.fetch(FetchDescriptor<SyncQueueRecord>()).count) ?? 0)
+        })
+        XCTAssertEqual(persistedBeforeNetwork?.drafts, 1)
+        XCTAssertEqual(persistedBeforeNetwork?.queue, 1)
+
+        var calledOffline = false
+        let offline = try await coordinator.submit(UITestFixtures.post, attemptRemote: false, modelContext: context, onPersisted: { calledOffline = true })
+        XCTAssertEqual(offline, .queued(.offline))
+        XCTAssertFalse(calledOffline, "an offline save returns at once; the editor shows its own message")
+    }
+
     func testRejectedPublishStopsAutomaticRetryAndKeepsDraft() async throws {
         let context = try makeContext()
         let coordinator = PublishPostCoordinator(postRepository: PublishRepositoryStub(

@@ -761,5 +761,8 @@
  "Yayınlanıyor…": "Publication…",
  "Yüzey kaydediliyor…": "Enregistrement de la surface…",
  "Yüzey kaydı bitiyor…": "Fin de l’enregistrement de la surface…",
- "İşleniyor…": "Traitement…"
+ "İşleniyor…": "Traitement…",
+ "Post yayınlandı.": "Publication en ligne.",
+ "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "La publication a échoué. Tu peux réessayer depuis Profil > Mes publications.",
+ "Post yayınlanamadı: %@": "La publication a échoué : %@"
 }

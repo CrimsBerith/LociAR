@@ -761,5 +761,8 @@
  "Yayınlanıyor…": "प्रकाशित हो रहा है…",
  "Yüzey kaydediliyor…": "सतह सहेजी जा रही है…",
  "Yüzey kaydı bitiyor…": "सतह सहेजना पूरा हो रहा है…",
- "İşleniyor…": "प्रोसेस हो रहा है…"
+ "İşleniyor…": "प्रोसेस हो रहा है…",
+ "Post yayınlandı.": "पोस्ट प्रकाशित हो गई।",
+ "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "पोस्ट प्रकाशित नहीं हो सकी। प्रोफ़ाइल > मेरी पोस्ट से फिर कोशिश करें।",
+ "Post yayınlanamadı: %@": "पोस्ट प्रकाशित नहीं हो सकी: %@"
 }

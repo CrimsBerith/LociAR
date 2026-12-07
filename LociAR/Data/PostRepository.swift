@@ -119,7 +119,7 @@ final class FirestorePostRepository: PostRepository, @unchecked Sendable {
         }
         let worldMapReadyPost: LociPost
         do {
-            worldMapReadyPost = try await WorldMapStore().uploadLocalPersistenceIfNeeded(in: post)
+            worldMapReadyPost = try await WorldMapStore().uploadLocalPersistenceIfNeeded(in: post, mayAlreadyExist: mayAlreadyExist)
         } catch let error as WorldMapCodec.CodecError {
             // Retrying cannot make the map smaller: fail permanently with an actionable message.
             throw PostPublishError.rejected(error.localizedDescription)

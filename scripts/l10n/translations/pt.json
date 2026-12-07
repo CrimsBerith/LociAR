@@ -761,5 +761,8 @@
  "Yayınlanıyor…": "Publicando…",
  "Yüzey kaydediliyor…": "Salvando a superfície…",
  "Yüzey kaydı bitiyor…": "Terminando de salvar a superfície…",
- "İşleniyor…": "Processando…"
+ "İşleniyor…": "Processando…",
+ "Post yayınlandı.": "Publicação feita.",
+ "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "Não foi possível publicar. Você pode tentar de novo em Perfil > Minhas publicações.",
+ "Post yayınlanamadı: %@": "Não foi possível publicar: %@"
 }

@@ -105,7 +105,7 @@ def to_key(raw):
             i += 1
     return ''.join(out)
 
-SKIP_FILES = {'ARCoreCoverageDebugView.swift', 'UITestFixtures.swift'}  # DEBUG / fixture content
+SKIP_FILES = {'ARCoreCoverageDebugView.swift', 'UITestFixtures.swift', 'PostTextPolicy.swift'}  # DEBUG / fixture content / filter data
 ENGLISH_WORDS = {
     'At', 'Content', 'Creation', 'Dropped', 'Invalid', 'Legacy', 'accuracy', 'after', 'allowed', 'cancelled', 'caption', 'content', 'date', 'disabled', 'edit', 'enabled', 'error', 'failed', 'frame', 'hosting', 'image', 'invalid', 'layer', 'least', 'limit', 'link', 'missing', 'not', 'out', 'permission', 'reached', 'required', 'session', 'start', 'state', 'the', 'timed', 'to', 'undecodable', 'was', 'with'
 }

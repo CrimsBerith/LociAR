@@ -124,6 +124,8 @@ final class ContentUpdates {
     private(set) var revision = UUID()
     private(set) var activityRevision = UUID()
     func changed() { revision = UUID(); activityRevision = UUID() }
+    /// Posts changed but no activity did (one's own new post).
+    func contentChanged() { revision = UUID() }
     func activityChanged() { activityRevision = UUID() }
 }
 

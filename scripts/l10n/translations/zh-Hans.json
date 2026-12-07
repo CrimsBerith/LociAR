@@ -761,5 +761,8 @@
  "Yayınlanıyor…": "正在发布…",
  "Yüzey kaydediliyor…": "正在保存表面…",
  "Yüzey kaydı bitiyor…": "正在完成表面保存…",
- "İşleniyor…": "正在处理…"
+ "İşleniyor…": "正在处理…",
+ "Post yayınlandı.": "帖子已发布。",
+ "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "帖子未能发布。你可以在“个人资料 > 我的帖子”中重试。",
+ "Post yayınlanamadı: %@": "帖子未能发布：%@"
 }

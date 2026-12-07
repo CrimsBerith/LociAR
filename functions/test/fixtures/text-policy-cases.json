@@ -1,0 +1,467 @@
+[
+ {
+  "text": "Harika bir yer, tekrar geleceğim!",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Göteborg çok güzel",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Classic assessment",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "siktir git",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "SİKTİR",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "SIKTIR",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "f u c k this",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "you b1tch",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "BITCH",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "操你妈",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "तुम चूतिया हो",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "gilipollas",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "connard",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "شَرْمُوطَة",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "তুমি বোকাচোদা",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "caralho",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "пиздец",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "ARSCHLOCH",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "お前は死ね！",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "f‍uck",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "ＦＵＣＫ",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "you are a retard",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "f u c k",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "Bu ürün kalitesiz, alma.",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Ils arrivent en retard.",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "I am late.",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "这家店很好",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Amk ya",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "a$$hole değil",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Kahve 25.50 TL",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "ｈｔｔｐｓ：／／example．com",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "h​ttps://example.com",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "https://example.com",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "This product is low quality.",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "ornek.com",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "Ornek.COM",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "ornek.com.tr",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "bit.ly/abc",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "site.de/x",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "a.b.de",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "shop.example.de",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "x.museum/path",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "ornek.xn--p1ai",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "ornek.online",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "ornek.cloud/x",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "www.ornek.cloud",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "a.b.today",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "sub.ornek.shop",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "abc.co",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "bit.ly",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "ornek.com:8080",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "ornek.com?ref=1",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "ornek[.]com",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "ornek (dot) com",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "ornek (nokta) com",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "192.168.1.1",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "a@b.co",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "kişisel.com",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "yandex.рф",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "www.ornek",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "ornek ( . ) com",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "ornek[dot]com",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "ornek  [ DOT ]  com",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "a (nokta) b (nokta) de",
+  "blocked": false,
+  "link": true
+ },
+ {
+  "text": "Harika (nokta) değil",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "tamam.sonra görüşürüz",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Tamam.Sonra",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "geldim.bekliyorum",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Harika.Tekrar gelirim",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Saat 3.30'da",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "v2.5 çıktı",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "3.14",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "1.2.3",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "gel.de bana bak",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "evet.ve hayır",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Bilmiyorum.ne yapalım",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "şurada.az kaldı",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "tamam.de?",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "geldin.mi?",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "No.it was fine",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Mr.Smith",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "a.m.",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "e.g. this",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "ok...see you",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Geldim.Kim gelecek?",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Akşam.Moda tarafına geçtik",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Harika gün.today değil mi",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "ok.how are you",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Great day.Love it",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Bu sokak.istanbul gibi",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Süper.film gibiydi",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Çok güzel.Bar kapalıydı",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Nice view.Fun place",
+  "blocked": false,
+  "link": false
+ }
+]

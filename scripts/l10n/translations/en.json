@@ -761,5 +761,8 @@
  "Yayınlanıyor…": "Publishing…",
  "Yüzey kaydediliyor…": "Saving the surface…",
  "Yüzey kaydı bitiyor…": "Finishing the surface save…",
- "İşleniyor…": "Working…"
+ "İşleniyor…": "Working…",
+ "Post yayınlandı.": "Post published.",
+ "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "The post could not be published. You can try again from Profile > My posts.",
+ "Post yayınlanamadı: %@": "The post could not be published: %@"
 }

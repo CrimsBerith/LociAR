@@ -761,5 +761,8 @@
  "Yayınlanıyor…": "公開中…",
  "Yüzey kaydediliyor…": "表面を保存しています…",
  "Yüzey kaydı bitiyor…": "表面の保存を完了しています…",
- "İşleniyor…": "処理中…"
+ "İşleniyor…": "処理中…",
+ "Post yayınlandı.": "投稿を公開しました。",
+ "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "投稿を公開できませんでした。プロフィール > 自分の投稿 から再試行できます。",
+ "Post yayınlanamadı: %@": "投稿を公開できませんでした: %@"
 }

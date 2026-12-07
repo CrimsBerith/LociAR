@@ -761,5 +761,8 @@
  "Yayınlanıyor…": "Wird veröffentlicht…",
  "Yüzey kaydediliyor…": "Oberfläche wird gespeichert…",
  "Yüzey kaydı bitiyor…": "Oberfläche wird fertig gespeichert…",
- "İşleniyor…": "Wird bearbeitet…"
+ "İşleniyor…": "Wird bearbeitet…",
+ "Post yayınlandı.": "Beitrag veröffentlicht.",
+ "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "Der Beitrag konnte nicht veröffentlicht werden. Du kannst es unter Profil > Meine Beiträge erneut versuchen.",
+ "Post yayınlanamadı: %@": "Der Beitrag konnte nicht veröffentlicht werden: %@"
 }

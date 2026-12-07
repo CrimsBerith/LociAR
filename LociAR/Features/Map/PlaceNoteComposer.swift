@@ -344,6 +344,7 @@ struct PlaceNoteComposer: View {
         }
         .interactiveDismissDisabled(busy || !text.isEmpty)
         .task { measurement.start(seed: seed) }
+        .task { if currentOwner != nil { PublishWarmup.warm(.createPlaceNote) } }
         .task {
             do { try await Task.sleep(for: .seconds(LocationNotePolicy.pinAdjustDelay)) } catch { return }
             pinAdjustCheckDue = true
@@ -509,6 +510,8 @@ struct PlaceNoteComposer: View {
         if mutationOwner != user.id { await restorePendingIntent() }
         guard mutationOwner == user.id, !submitted else { return }
         isTextFocused = false
+        // Same text filter and link ban as createPlaceNote, checked on the device first (no round trip).
+        if let refusal = PostTextPolicy.refusal(for: trimmed) { message = refusal; return }
         let publishIntent = mutation
         busy = true; publishing = true; message = nil
         defer {
@@ -595,6 +598,12 @@ struct PlaceNoteComposer: View {
         } catch {
             guard ownsIntent(id, user: user) else { return }
             let publishError = error
+            // A server refusal (text filter, link, zone, limit) is final: the note was not created, so
+            // there is no receipt to look up. Only an uncertain failure (timeout, network) reconciles.
+            if case PostPublishError.rejected = error {
+                message = publishError.localizedDescription
+                return
+            }
             do { if try await reconcile(id, user: user) { return } }
             catch { /* Keep the original failure and the opaque pending id for a later retry. */ }
             if ownsIntent(id, user: user) { message = publishError.localizedDescription }

@@ -761,5 +761,8 @@
  "Yayınlanıyor…": "প্রকাশ করা হচ্ছে…",
  "Yüzey kaydediliyor…": "পৃষ্ঠ সংরক্ষণ করা হচ্ছে…",
  "Yüzey kaydı bitiyor…": "পৃষ্ঠ সংরক্ষণ শেষ হচ্ছে…",
- "İşleniyor…": "প্রক্রিয়া করা হচ্ছে…"
+ "İşleniyor…": "প্রক্রিয়া করা হচ্ছে…",
+ "Post yayınlandı.": "পোস্ট প্রকাশিত হয়েছে।",
+ "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "পোস্ট প্রকাশ করা যায়নি। প্রোফাইল > আমার পোস্ট থেকে আবার চেষ্টা করো।",
+ "Post yayınlanamadı: %@": "পোস্ট প্রকাশ করা যায়নি: %@"
 }

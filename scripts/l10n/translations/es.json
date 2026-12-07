@@ -761,5 +761,8 @@
  "Yayınlanıyor…": "Publicando…",
  "Yüzey kaydediliyor…": "Guardando la superficie…",
  "Yüzey kaydı bitiyor…": "Terminando de guardar la superficie…",
- "İşleniyor…": "Procesando…"
+ "İşleniyor…": "Procesando…",
+ "Post yayınlandı.": "Publicación compartida.",
+ "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "No se pudo publicar. Puedes intentarlo de nuevo desde Perfil > Mis publicaciones.",
+ "Post yayınlanamadı: %@": "No se pudo publicar: %@"
 }

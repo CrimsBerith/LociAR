@@ -761,5 +761,8 @@
  "Yayınlanıyor…": "Публикация…",
  "Yüzey kaydediliyor…": "Сохраняем поверхность…",
  "Yüzey kaydı bitiyor…": "Завершаем сохранение поверхности…",
- "İşleniyor…": "Обработка…"
+ "İşleniyor…": "Обработка…",
+ "Post yayınlandı.": "Пост опубликован.",
+ "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "Не удалось опубликовать пост. Попробуйте снова в разделе Профиль > Мои посты.",
+ "Post yayınlanamadı: %@": "Не удалось опубликовать пост: %@"
 }

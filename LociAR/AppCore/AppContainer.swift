@@ -83,6 +83,8 @@ final class AppContainer {
             DenseSpotClient.shared.configure(callables: CallableClient(region: firebase.functionsRegion))
             NotificationService.shared.configure(callables: CallableClient(region: firebase.functionsRegion), social: social)
             PostSupportClient.shared.configure(callables: CallableClient(region: firebase.functionsRegion))
+            let warmup = CallableClient(region: firebase.functionsRegion)
+            Task { await PublishWarmup.shared.configure(callables: warmup) }
         }
         // After every stored property is set (Swift requires it before using self).
         arSession.frameSink = { [weak arcore] frame in arcore?.consume(frame) }

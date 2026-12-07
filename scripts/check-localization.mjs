@@ -138,7 +138,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const catalogs = ['Localizable', 'InfoPlist'].map(name => JSON.parse(readFileSync(path.join(root, `LociAR/Resources/${name}.xcstrings`), 'utf8')));
   const failures = catalogs.flatMap(catalog => validateCatalog(catalog, release));
   for (const file of sourceFiles(path.join(root, 'LociAR'))) {
-    if (['UITestFixtures.swift', 'ARCoreCoverageDebugView.swift'].includes(path.basename(file))) continue;
+    if (['UITestFixtures.swift', 'ARCoreCoverageDebugView.swift', 'PostTextPolicy.swift'].includes(path.basename(file))) continue;
     failures.push(...missingSourceKeys(readFileSync(file, 'utf8'), catalogs[0]).map(failure => `${path.relative(root, file)}:${failure}`));
   }
   const reviewCount = catalogs.reduce((count, catalog) => count + catalogReviewCount(catalog), 0);

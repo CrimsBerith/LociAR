@@ -112,6 +112,12 @@ final class WorldMapStore: WorldMapRepository, @unchecked Sendable {
     init() {}
 
     func uploadLocalPersistenceIfNeeded(in post: LociPost) async throws -> LociPost {
+        try await uploadLocalPersistenceIfNeeded(in: post, mayAlreadyExist: true)
+    }
+
+    /// `mayAlreadyExist == false` (first attempt of a new post) skips the Storage lookup for a
+    /// previous upload of the same map: there cannot be one, and the lookup costs a round trip.
+    func uploadLocalPersistenceIfNeeded(in post: LociPost, mayAlreadyExist: Bool) async throws -> LociPost {
         guard let persistence = post.anchorBundle.anchor.persistence,
               persistence.storagePath == nil,
               let mapURL = persistence.assetURI.flatMap(URL.init(string:)),
@@ -124,28 +130,40 @@ final class WorldMapStore: WorldMapRepository, @unchecked Sendable {
             return SendableLocalPackage(map: mapData, reference: referenceData)
         }.value
         let package = SavedWorldMapPackage(mapData: local.map, referenceImageData: local.reference, persistence: persistence)
-        let uploaded = try await upload(package, userID: post.creatorID, draftID: post.id)
+        let uploaded = try await upload(package, userID: post.creatorID, draftID: post.id, mayAlreadyExist: mayAlreadyExist)
         var updated = post
         updated.anchorBundle.anchor.persistence = uploaded
         return updated
     }
 
     func upload(_ package: SavedWorldMapPackage, userID: UUID, draftID: UUID) async throws -> WorldLockPersistence {
+        try await upload(package, userID: userID, draftID: draftID, mayAlreadyExist: true)
+    }
+
+    private func upload(_ package: SavedWorldMapPackage, userID: UUID, draftID: UUID, mayAlreadyExist: Bool) async throws -> WorldLockPersistence {
         guard FirebaseIdentity.currentLUID() == userID else { throw AuthFlowError.notSignedIn }
+        guard package.mapData.count >= 64 else { throw StoreError.invalidSize }
         struct Payload: Encodable { let userId: String; let postId: String }
         struct Response: Decodable { let admitted: Bool }
-        let response: Response = try await CallableClient(region: AppConfiguration.load().firebase?.functionsRegion ?? "us-central1").call("beginWorldMapUpload", payload: Payload(userId: FirebaseIdentity.key(userID), postId: FirebaseIdentity.key(draftID)))
-        guard response.admitted else { throw StoreError.missingStoragePath }
-        guard package.mapData.count >= 64 else { throw StoreError.invalidSize }
         let raw = package.mapData
-        let encoded = try await Task.detached(priority: .utility) { try WorldMapCodec.encode(raw) }.value
+        // Compression runs on the device while the server admits the draft: neither needs the other.
+        let encoding = Task.detached(priority: .userInitiated) { try WorldMapCodec.encode(raw) }
+        let response: Response
+        do {
+            response = try await CallableClient(region: AppConfiguration.load().firebase?.functionsRegion ?? "us-central1").call("beginWorldMapUpload", payload: Payload(userId: FirebaseIdentity.key(userID), postId: FirebaseIdentity.key(draftID)))
+        } catch {
+            encoding.cancel()
+            throw error
+        }
+        guard response.admitted else { encoding.cancel(); throw StoreError.missingStoragePath }
+        let encoded = try await encoding.value
         Self.logger.info("World map size raw=\(raw.count) compressed=\(encoded.count)")
         guard encoded.count <= WorldMapCodec.maximumUploadBytes else {
             throw WorldMapCodec.CodecError.tooLarge(bytes: encoded.count)
         }
         let basePath = "\(StorageObjectPath.ownerFolder(userID))/\(draftID.uuidString.lowercased())"
         let mapPath = "\(basePath)/\(StorageObjectPath.anchorFileName(package.persistence.originalNativeAnchorId, fileExtension: "lociarmap"))"
-        _ = try await MediaAssetStore.upload(encoded, bucket: Self.mapBucket, path: mapPath, contentType: "application/x-lociarmap")
+        _ = try await MediaAssetStore.upload(encoded, bucket: Self.mapBucket, path: mapPath, contentType: "application/x-lociarmap", mayAlreadyExist: mayAlreadyExist)
         // Reference camera frames are no longer uploaded (Storage denies them); drafts queued by
         // older builds may still carry one locally, and it is simply ignored.
 

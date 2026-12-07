@@ -1386,3 +1386,40 @@ final class PasswordResetLinkTests: XCTestCase {
         XCTAssertEqual(session.phase, .signedIn(user))
     }
 }
+
+/// The composer's mirror of the createPost text filter and link ban. The cases are shared with
+/// functions/test/client-text-policy.test.mjs, which checks them against the server code.
+final class PostTextPolicyTests: XCTestCase {
+    private struct Case: Decodable { let text: String; let blocked: Bool; let link: Bool }
+
+    private func cases() throws -> [Case] {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../functions/test/fixtures/text-policy-cases.json").standardizedFileURL
+        return try JSONDecoder().decode([Case].self, from: Data(contentsOf: url))
+    }
+
+    func testBlockedTermsMatchTheServerFilter() throws {
+        for item in try cases() {
+            XCTAssertEqual(PostTextPolicy.containsBlockedTerm(item.text), item.blocked, item.text)
+        }
+    }
+
+    func testLinkCheckNeverRefusesTextTheServerAccepts() throws {
+        let all = try cases()
+        for item in all where PostTextPolicy.containsLink(item.text) {
+            XCTAssertTrue(item.link, "the server accepts \(item.text)")
+        }
+        for text in ["https://example.com", "ornek.com", "bit.ly/abc", "www.ornek", "192.168.1.1", "ornek[.]com", "ornek (nokta) com", "yandex.рф"] {
+            XCTAssertTrue(PostTextPolicy.containsLink(text), text)
+        }
+        XCTAssertNil(PostTextPolicy.refusal(for: "Harika bir yer, tekrar geleceğim!"))
+        XCTAssertNotNil(PostTextPolicy.refusal(for: "siktir git"))
+    }
+
+    func testBackgroundPublishNoticeKeepsRefusalsVisible() {
+        let receipt = PostPublishReceipt(postID: UUID(), status: .active, placementState: nil, idempotentReplay: false)
+        XCTAssertEqual(CreatePostView.backgroundNotice(for: .published(receipt))?.isSuccess, true)
+        XCTAssertEqual(CreatePostView.backgroundNotice(for: .rejected("x"))?.isSuccess, false)
+        XCTAssertEqual(CreatePostView.backgroundNotice(for: .queued(.backendUnavailable))?.isSuccess, false)
+    }
+}

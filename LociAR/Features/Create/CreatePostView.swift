@@ -39,6 +39,8 @@ struct CreatePostView: View {
     @State private var offerLocationSettings = false
     @State private var offerFallbackToApproximate = false
     @State private var mappingWaitExpired = false
+    /// GPS fix taken while the author writes, for a pin that has none, so the publish tap does not wait for one.
+    @State private var editorGeoPose: (anchorID: UUID, pose: GeoPose)?
     @FocusState private var isCaptionFocused: Bool
 
     /// `commit` is the background save the AR screen started for `anchor`, if any.
@@ -73,8 +75,13 @@ struct CreatePostView: View {
             }
         }
         .arcoreDisclosure()
-        // Trending GIFs load while the surface is chosen and the message written.
-        .task { GifPrefetch.trending(container.gifs) }
+        // Trending GIFs load while the surface is chosen and the message written; so do the cold
+        // starts of the callables the publish tap waits on.
+        .task {
+            GifPrefetch.trending(container.gifs)
+            if !session.isLocalPreview { PublishWarmup.warm(.createPost, .registerCloudAnchor, .beginWorldMapUpload) }
+        }
+        .task(id: selectedAnchor?.id) { await prefetchGeoPose() }
         .alert("LociDrop", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             if offerLocationSettings {
                 Button("Konum ayarlarını aç") {
@@ -520,6 +527,13 @@ struct CreatePostView: View {
             pose.accuracy = geospatial.horizontalAccuracy
             anchor.geoPose = pose
         }
+        if anchor.geoPose == nil, engine.currentAnchor?.id == anchor.id, let captured = engine.currentAnchor?.geoPose {
+            // The engine's capture at pin time finished after this editor copied the pin.
+            anchor.geoPose = captured
+        }
+        if anchor.geoPose == nil, let prefetched = editorGeoPose, prefetched.anchorID == anchor.id {
+            anchor.geoPose = prefetched.pose
+        }
         if anchor.geoPose == nil {
             if let captured = await GeoPoseCaptureService().capture() {
                 anchor.geoPose = captured
@@ -570,12 +584,25 @@ struct CreatePostView: View {
             counts: PostCounts(), anonymous: anonymously
         )
         intentAnonymously = anonymously
+        let router = container.router
+        var closedEarly = false
         do {
             let outcome = try await container.publisher.submit(
                 post,
                 attemptRemote: !session.isLocalPreview && container.isBackendConfigured && container.connectivity.isOnline,
-                modelContext: modelContext
+                modelContext: modelContext,
+                onPersisted: {
+                    // Draft and queue record are saved: close now and let createPost finish in the
+                    // background (this Task is not tied to the view). The result reaches MainTabView.
+                    closedEarly = true
+                    router.backgroundPublishStarted()
+                    dismiss()
+                }
             )
+            if closedEarly {
+                router.backgroundPublishFinished(Self.backgroundNotice(for: outcome))
+                return
+            }
             dismissAfterAlert = true
             switch outcome {
             case .published(let receipt):
@@ -601,9 +628,44 @@ struct CreatePostView: View {
                 message = reason
             }
         } catch {
+            if closedEarly {
+                router.backgroundPublishFinished(PublishNotice(message: String(localized: "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin."), isSuccess: false))
+                return
+            }
             dismissAfterAlert = false
             message = String(localized: "Post cihazda güvenle saklanamadı. Alanı boşaltıp tekrar deneyin.")
         }
+    }
+
+    /// What the main screen shows for a publish whose editor already closed. nil: nothing to say.
+    static func backgroundNotice(for outcome: PublishOutcome) -> PublishNotice? {
+        switch outcome {
+        case .published(let receipt):
+            receipt.status == .active
+                ? PublishNotice(message: String(localized: "Post yayınlandı."), isSuccess: true)
+                : PublishNotice(message: String(localized: "Post sunucuya kaydedildi. Durumu Profil > Postlarım'da görünür."), isSuccess: false)
+        case .queued(.offline):
+            PublishNotice(message: String(localized: "İnternet bağlantısı yok. Post cihazda sıraya alındı ve bağlantı geri geldiğinde yeniden denenecek."), isSuccess: false)
+        case .queued(.servicePaused):
+            PublishNotice(message: String(localized: "LociDrop geçici olarak durduruldu. Post cihazda sıraya alındı ve hizmet açıldığında yayınlanacak."), isSuccess: false)
+        case .queued(.backendUnavailable):
+            PublishNotice(message: String(localized: "Yayın ilk denemede tamamlanamadı. Post Profil > Postlarım’da görünür; uygulama 15 saniyede bir yeniden dener veya ‘Şimdi yayınla’ ile hemen gönderebilirsin."), isSuccess: false)
+        case .rejected(let reason):
+            PublishNotice(message: String(localized: "Post yayınlanamadı: \(reason)"), isSuccess: false)
+        }
+    }
+
+    /// Takes a GPS fix while the author writes when the pin has none yet and the engine is not
+    /// already capturing one for it (a pin the engine no longer tracks, e.g. after a camera restart).
+    private func prefetchGeoPose() async {
+        guard let anchor = selectedAnchor, anchor.geoPose == nil, anchor.geospatial == nil,
+              editorGeoPose?.anchorID != anchor.id else { return }
+        // Give the engine's own capture (started when the pin was placed) a moment first.
+        do { try await Task.sleep(for: .seconds(2)) } catch { return }
+        guard selectedAnchor?.id == anchor.id else { return }
+        if engine.currentAnchor?.id == anchor.id, engine.currentAnchor?.geoPose != nil { return }
+        guard let pose = await GeoPoseCaptureService().capture(), !Task.isCancelled, selectedAnchor?.id == anchor.id else { return }
+        editorGeoPose = (anchor.id, pose)
     }
 
     private var hasMeaningfulContent: Bool {
@@ -660,6 +722,12 @@ struct CreatePostView: View {
 
     private func startPublish(anchor: SurfaceAnchor) {
         guard canPublish else { return }
+        // Same text filter and link ban as createPost, checked on the device before the editor can close.
+        if let refusal = PostTextPolicy.refusal(for: caption) {
+            dismissAfterAlert = false
+            message = refusal
+            return
+        }
         isPublishing = true
         let anonymous = intentAnonymously ?? publishAnonymously
         Task {

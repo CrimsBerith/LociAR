@@ -122,7 +122,7 @@ enum MediaAssetStore {
         Storage.storage().reference(withPath: "\(reference.bucket)/\(reference.path)")
     }
 
-    nonisolated static func upload(_ data: Data, bucket: String, path: String, contentType: String) async throws -> URL {
+    nonisolated static func upload(_ data: Data, bucket: String, path: String, contentType: String, mayAlreadyExist: Bool = true) async throws -> URL {
         let metadata = StorageMetadata()
         metadata.contentType = contentType
         let checksum = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
@@ -130,7 +130,7 @@ enum MediaAssetStore {
         let ref = Storage.storage().reference(withPath: "\(bucket)/\(path)")
         // Paths are deterministic per post, so a retry after a transient createPost failure finds
         // the object already there and skips re-uploading (world maps can be up to 50 MB).
-        if let existing = try? await ref.getMetadata(), existing.size == Int64(data.count), existing.customMetadata?["sha256"] == checksum {
+        if mayAlreadyExist, let existing = try? await ref.getMetadata(), existing.size == Int64(data.count), existing.customMetadata?["sha256"] == checksum {
             return storageURL(bucket: bucket, path: path)
         }
         _ = try await ref.putDataAsync(data, metadata: metadata)

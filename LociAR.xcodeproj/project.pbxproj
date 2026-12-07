@@ -58,6 +58,7 @@
 		6EE96CC69E25FE252051A562 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5172273B7111934A8D310E05 /* Models.swift */; };
 		6F65592608C6DAC2FB86B779 /* AppSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53768F263588C9A54C898060 /* AppSettingsView.swift */; };
 		6FF645426779068CC1BA410D /* MapRequestCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01A23C147C20012051098DFF /* MapRequestCoordinator.swift */; };
+		71389A8230C74E6900B7EF8B /* PostTextPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71389A8130C74E6900B7EF8B /* PostTextPolicy.swift */; };
 		71D8EF88107A94968844A33E /* BackendPostContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = E144FD8B340551FC39132078 /* BackendPostContract.swift */; };
 		739AF19D1B2BE599C056D81A /* PublishPostCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51711F0650606E15028C1A33 /* PublishPostCoordinator.swift */; };
 		73F8FF85CCAE499108B53613 /* SocialComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E8F1439372660C95C1A89DD /* SocialComponents.swift */; };
@@ -251,6 +252,7 @@
 		6E67E031DF7B44AC1B15898E /* infoplist.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = infoplist.json; sourceTree = "<group>"; };
 		6EF5BC023488AB03C976EEEC /* CreatePostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatePostView.swift; sourceTree = "<group>"; };
 		7055B38D2FFD5B204D38A244 /* SocialRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialRepository.swift; sourceTree = "<group>"; };
+		71389A8130C74E6900B7EF8B /* PostTextPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostTextPolicy.swift; sourceTree = "<group>"; };
 		719EEAE1D825D9581FF701AE /* localization.test.mjs */ = {isa = PBXFileReference; path = localization.test.mjs; sourceTree = "<group>"; };
 		723E54D5773C8E36DD869A3A /* configure-admin-email.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "configure-admin-email.py"; sourceTree = "<group>"; };
 		745BCE5D71F4B98D69FDDE61 /* ReliabilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReliabilityTests.swift; sourceTree = "<group>"; };
@@ -651,6 +653,7 @@
 				5172273B7111934A8D310E05 /* Models.swift */,
 				A3F633ABA0A741C6F24F0E79 /* NoteTranslation.swift */,
 				F862CEE1570E0B719C620389 /* PinPlacementPolicy.swift */,
+				71389A8130C74E6900B7EF8B /* PostTextPolicy.swift */,
 				041909C4E5F7479357846A3E /* ProximityPolicy.swift */,
 				52470082EDD9AD2FC77F69EB /* PublicSafetyPolicy.swift */,
 				FC7210EE62943F978879FE37 /* UITestFixtures.swift */,
@@ -1164,6 +1167,7 @@
 				C65B2BC9499ACAE0CEEA7A2A /* ProfileView.swift in Sources */,
 				B392B96F3820C075F8BF6136 /* ProximityPolicy.swift in Sources */,
 				A8147790FF53C0413B1BE9B4 /* PublicProfileView.swift in Sources */,
+				71389A8230C74E6900B7EF8B /* PostTextPolicy.swift in Sources */,
 				FD2F451360B9988017E2BFFF /* PublicSafetyPolicy.swift in Sources */,
 				739AF19D1B2BE599C056D81A /* PublishPostCoordinator.swift in Sources */,
 				7E19FD03007EFC653D77E9B8 /* RootView.swift in Sources */,

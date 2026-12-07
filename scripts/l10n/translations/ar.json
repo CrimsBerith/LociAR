@@ -761,5 +761,8 @@
  "Yayınlanıyor…": "جارٍ النشر…",
  "Yüzey kaydediliyor…": "جارٍ حفظ السطح…",
  "Yüzey kaydı bitiyor…": "جارٍ إنهاء حفظ السطح…",
- "İşleniyor…": "جارٍ المعالجة…"
+ "İşleniyor…": "جارٍ المعالجة…",
+ "Post yayınlandı.": "تم نشر المنشور.",
+ "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "تعذّر نشر المنشور. يمكنك المحاولة مرة أخرى من الملف الشخصي > منشوراتي.",
+ "Post yayınlanamadı: %@": "تعذّر نشر المنشور: %@"
 }
