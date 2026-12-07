@@ -169,6 +169,13 @@ final class ARCoreService {
         return true
     }
 
+    /// Fetches the ARCore token before the first AR frame, so a cold `getArcoreToken` does not eat
+    /// into the scan before "İçerik ekle". Sends no camera or sensor data.
+    func prewarmToken() {
+        guard isUsable else { return }
+        refreshTokenIfNeeded()
+    }
+
     private func refreshTokenIfNeeded() {
         guard tokenTask == nil, let callables else { return }
         if let tokenExpiry, tokenExpiry.timeIntervalSinceNow > Self.tokenRefreshMargin { return }

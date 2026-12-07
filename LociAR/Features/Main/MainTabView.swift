@@ -60,6 +60,12 @@ struct MainTabView: View {
         }
         .environment(\.contentRefreshAllowed, !createPresented.wrappedValue && deepLinkedPost == nil && !UITestFixtures.openPostDirectly)
         .tint(LociTheme.accent)
+        .task(id: user.id) {
+            // Authors only: warm the cold callables the share flow waits on (GIF key, ARCore token).
+            guard !user.isAnonymousAccount else { return }
+            GifPrefetch.warmKey()
+            container.arcore.prewarmToken()
+        }
         .sheet(isPresented: createPresented) {
             Group {
             if user.isAnonymousAccount {

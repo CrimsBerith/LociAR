@@ -70,6 +70,34 @@ enum GifDeadline {
     }
 }
 
+/// Warms GIF search before the picker opens. A cold `getGifConfig` plus the trending page and its
+/// previews made the first picker open slow (App Store 1.0.0, 6 Dec 2026). Failures are ignored:
+/// the picker asks again and shows its own error.
+enum GifPrefetch {
+    /// Previews downloaded ahead; the first rows of the two-column grid.
+    static let previewCount = 6
+
+    /// Reads the KLIPY key once (in memory only, like every read).
+    static func warmKey() {
+        Task.detached(priority: .utility) { _ = await KlipyConfigStore.shared.config() }
+    }
+
+    /// Loads the trending page into the same cache the picker reads, then its first previews.
+    static func trending(_ gifs: any GifRepository) {
+        Task.detached(priority: .utility) {
+            guard let page = try? await gifs.search(query: "", offset: 0) else { return }
+            await withTaskGroup(of: Void.self) { group in
+                for result in page.results.prefix(previewCount) {
+                    group.addTask {
+                        guard let url = await KlipyMediaResolver.shared.media(for: result.gif)?.previewURL else { return }
+                        _ = await GifDataCache.shared.data(for: url)
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// An empty query returns trending GIFs.
 protocol GifRepository: Sendable {
     func search(query: String, offset: Int) async throws -> GifSearchPage

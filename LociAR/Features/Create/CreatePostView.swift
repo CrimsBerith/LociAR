@@ -73,6 +73,8 @@ struct CreatePostView: View {
             }
         }
         .arcoreDisclosure()
+        // Trending GIFs load while the surface is chosen and the message written.
+        .task { GifPrefetch.trending(container.gifs) }
         .alert("LociDrop", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             if offerLocationSettings {
                 Button("Konum ayarlarını aç") {

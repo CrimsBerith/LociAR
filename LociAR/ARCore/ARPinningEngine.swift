@@ -585,11 +585,8 @@ final class ARPinningEngine: NSObject {
         }
         let cameraTransform = frame.camera.transform
 #endif
-        var translation = matrix_identity_float4x4
-        translation.columns.3.z = -Self.approximateDistanceMeters
-        let transform = cameraTransform * translation
         place(
-            transform: transform,
+            transform: PinPoseMath.frontOfCamera(cameraTransform, distance: Self.approximateDistanceMeters),
             quality: .freeSpaceApproximate,
             source: .frontOfCamera,
             alignment: .freeSpace
@@ -653,10 +650,8 @@ final class ARPinningEngine: NSObject {
             transition(to: .scanning, message: String(localized: "Yaklaşık görünüm hazırlanıyor…"))
         }
         transition(to: .placing, message: String(localized: "Yaklaşık görünüm yerleştiriliyor…"))
-        var translation = matrix_identity_float4x4
-        translation.columns.3.z = -Self.approximateDistanceMeters
         place(
-            transform: cameraTransform * translation,
+            transform: PinPoseMath.frontOfCamera(cameraTransform, distance: Self.approximateDistanceMeters),
             quality: .freeSpaceApproximate,
             source: .frontOfCamera,
             alignment: .freeSpace,
@@ -685,11 +680,8 @@ final class ARPinningEngine: NSObject {
             transition(to: .scanning, message: String(localized: "Dikey duvar yüzeyi hazırlanıyor…"))
         }
         transition(to: .placing, message: String(localized: "Dikey duvara yerleştiriliyor…"))
-        var translation = matrix_identity_float4x4
-        translation.columns.3.z = -Self.approximateDistanceMeters
-        let transform = cameraTransform * translation
         place(
-            transform: transform,
+            transform: PinPoseMath.frontOfCamera(cameraTransform, distance: Self.approximateDistanceMeters),
             quality: .planeGeometry,
             source: .planeGeometry,
             alignment: .vertical,
@@ -900,12 +892,13 @@ final class ARPinningEngine: NSObject {
             return false
         }
 
+        let pose = pinPose(for: result)
         place(
-            transform: result.worldTransform,
+            transform: pose?.transform ?? result.worldTransform,
             quality: .planeGeometry,
             source: .planeGeometry,
-            alignment: surfaceAlignment(result: result),
-            resolvedNormal: surfaceNormal(for: result),
+            alignment: pose?.alignment ?? surfaceAlignment(result: result),
+            resolvedNormal: pose?.normal ?? surfaceNormal(for: result),
             id: sourceAnchor.id,
             captureGeoPose: false
         )
@@ -1385,6 +1378,10 @@ final class ARPinningEngine: NSObject {
     }
 
     private func place(result: ARRaycastResult, quality: PinQuality, source: PinHitSource) {
+        if let pose = pinPose(for: result) {
+            place(transform: pose.transform, quality: quality, source: source, alignment: pose.alignment, resolvedNormal: pose.normal)
+            return
+        }
         place(
             transform: result.worldTransform,
             quality: quality,
@@ -1609,6 +1606,19 @@ final class ARPinningEngine: NSObject {
         @unknown default:
             return normalizedSurfaceNormal(transform)
         }
+    }
+
+    /// Upright pose for a surface hit (`PinPoseMath.surface`). The normal is the plane anchor's
+    /// y-axis (an ARKit plane lies in its anchor's x-z plane), else the hit's y-axis.
+    private func pinPose(for result: ARRaycastResult) -> PinPose? {
+        guard let camera = arView.session.currentFrame?.camera.transform else { return nil }
+        let hit = result.worldTransform
+        let normalSource = (result.anchor as? ARPlaneAnchor)?.transform ?? hit
+        return PinPoseMath.surface(
+            position: PinPoseMath.vector(hit.columns.3),
+            normal: PinPoseMath.vector(normalSource.columns.1),
+            camera: camera
+        )
     }
 
     private func anchorName(for id: UUID) -> String { "lociar_surface_\(id.uuidString)" }
@@ -1896,4 +1906,84 @@ extension ARPinningEngine: ARSessionDelegate {
     }
 
     nonisolated func sessionShouldAttemptRelocalization(_ session: ARSession) -> Bool { true }
+}
+
+// MARK: - Pin pose
+
+/// A pin's pose and the surface it sits on.
+struct PinPose: Sendable {
+    let transform: simd_float4x4
+    /// Unit surface normal, pointing toward the camera.
+    let normal: SIMD3<Float>
+    let alignment: SurfaceAlignment
+}
+
+/// Builds pin poses from the hit point, the surface normal, gravity and the camera. ARKit's own
+/// in-plane axes for a plane are arbitrary and change as the plane grows, and the camera's axes are
+/// fixed to landscape; copying either turned a card 90° or made it face away (App Store 1.0.0,
+/// reported 6 Dec 2026). `installEntity` lays a horizontal card flat (card up = anchor −Z) and
+/// stands any other card in the anchor's x-y plane facing +Z.
+enum PinPoseMath {
+    /// Horizontal (|n.y| > 0.75): anchor +Y is the normal, +Z points toward the camera, so the flat
+    /// card's top is away from the author and reads upright. Vertical/angled: anchor +Z is the normal
+    /// and +Y is gravity-up within the surface. Nil without a usable normal.
+    static func surface(position: SIMD3<Float>, normal rawNormal: SIMD3<Float>, camera: simd_float4x4) -> PinPose? {
+        guard simd_length(rawNormal) > 1e-4, rawNormal.x.isFinite, rawNormal.y.isFinite, rawNormal.z.isFinite else { return nil }
+        var normal = simd_normalize(rawNormal)
+        let cameraPosition = vector(camera.columns.3)
+        if simd_dot(normal, cameraPosition - position) < 0 { normal = -normal }
+        let alignment: SurfaceAlignment = abs(normal.y) > 0.75 ? .horizontal : (abs(normal.y) < 0.35 ? .vertical : .angled)
+        if alignment == .horizontal {
+            // Straight overhead the direction to the camera vanishes; the bottom of the phone (portrait) is toward the author.
+            let toward = inPlane(cameraPosition - position, normal: normal)
+                ?? inPlane(deviceBottom(camera), normal: normal)
+                ?? perpendicular(to: normal)
+            let x = simd_normalize(simd_cross(normal, toward))
+            let z = simd_cross(x, normal)
+            return PinPose(transform: matrix(x: x, y: normal, z: z, position: position), normal: normal, alignment: .horizontal)
+        }
+        let axes = upright(facing: normal, camera: camera)
+        return PinPose(transform: matrix(x: axes.x, y: axes.y, z: normal, position: position), normal: normal, alignment: alignment)
+    }
+
+    /// Free-space pose `distance` m in front of the camera, facing it, upright whichever way the phone is held.
+    static func frontOfCamera(_ camera: simd_float4x4, distance: Float) -> simd_float4x4 {
+        let back = simd_normalize(vector(camera.columns.2))
+        let position = vector(camera.columns.3) - back * distance
+        let axes = upright(facing: back, camera: camera)
+        return matrix(x: axes.x, y: axes.y, z: back, position: position)
+    }
+
+    static func vector(_ column: SIMD4<Float>) -> SIMD3<Float> { SIMD3(column.x, column.y, column.z) }
+
+    /// Right-handed x/y for a card facing `z`: y is gravity-up, or the top of the phone when looking
+    /// almost straight up or down.
+    private static func upright(facing z: SIMD3<Float>, camera: simd_float4x4) -> (x: SIMD3<Float>, y: SIMD3<Float>) {
+        let up = inPlane(SIMD3(0, 1, 0), normal: z, minimum: 0.17)
+            ?? inPlane(-deviceBottom(camera), normal: z)
+            ?? perpendicular(to: z)
+        let x = simd_normalize(simd_cross(up, z))
+        return (x, simd_cross(z, x))
+    }
+
+    /// ARKit camera space: +X runs along the long side toward the bottom of the phone held upright.
+    private static func deviceBottom(_ camera: simd_float4x4) -> SIMD3<Float> { vector(camera.columns.0) }
+
+    /// `v` projected onto the plane with `normal`, unit length; nil when `v` is (nearly) along the normal.
+    private static func inPlane(_ v: SIMD3<Float>, normal: SIMD3<Float>, minimum: Float = 0.05) -> SIMD3<Float>? {
+        let length = simd_length(v)
+        guard length > 1e-4 else { return nil }
+        let unit = v / length
+        let projected = unit - simd_dot(unit, normal) * normal
+        let projectedLength = simd_length(projected)
+        return projectedLength > minimum ? projected / projectedLength : nil
+    }
+
+    private static func perpendicular(to n: SIMD3<Float>) -> SIMD3<Float> {
+        simd_normalize(simd_cross(n, abs(n.x) < 0.9 ? SIMD3<Float>(1, 0, 0) : SIMD3<Float>(0, 0, 1)))
+    }
+
+    private static func matrix(x: SIMD3<Float>, y: SIMD3<Float>, z: SIMD3<Float>, position: SIMD3<Float>) -> simd_float4x4 {
+        simd_float4x4(SIMD4(x, 0), SIMD4(y, 0), SIMD4(z, 0), SIMD4(position, 1))
+    }
 }

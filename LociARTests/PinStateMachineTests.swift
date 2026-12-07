@@ -1,5 +1,6 @@
 import XCTest
 import UIKit
+import simd
 @testable import LociAR
 
 final class PinStateMachineTests: XCTestCase {
@@ -265,5 +266,83 @@ final class PinStateMachineTests: XCTestCase {
         XCTAssertNotNil(fallback)
         XCTAssertNotNil(reveal)
         if let fallback, let reveal { XCTAssertLessThan(fallback.lowerBound, reveal.lowerBound) }
+    }
+}
+
+/// Pin poses no longer copy ARKit's arbitrary plane axes or the landscape camera axes
+/// (90° turned cards, App Store 1.0.0, 6 Dec 2026).
+final class PinPoseMathTests: XCTestCase {
+    private func camera(position: SIMD3<Float>, x: SIMD3<Float>, z: SIMD3<Float>) -> simd_float4x4 {
+        simd_float4x4(SIMD4(x, 0), SIMD4(simd_cross(z, x), 0), SIMD4(z, 0), SIMD4(position, 1))
+    }
+
+    private func assertNear(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ message: String = "", file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertLessThan(simd_distance(a, b), 1e-3, "\(message) \(a) != \(b)", file: file, line: line)
+    }
+
+    private func assertRigid(_ m: simd_float4x4, file: StaticString = #filePath, line: UInt = #line) {
+        let x = PinPoseMath.vector(m.columns.0), y = PinPoseMath.vector(m.columns.1), z = PinPoseMath.vector(m.columns.2)
+        for axis in [x, y, z] { XCTAssertEqual(simd_length(axis), 1, accuracy: 1e-3, file: file, line: line) }
+        XCTAssertEqual(simd_dot(x, y), 0, accuracy: 1e-3, file: file, line: line)
+        XCTAssertEqual(simd_dot(y, z), 0, accuracy: 1e-3, file: file, line: line)
+        XCTAssertEqual(simd_determinant(m), 1, accuracy: 1e-3, "right-handed", file: file, line: line)
+    }
+
+    /// Portrait phone, upright, looking along world −Z from `position`.
+    private func portrait(at position: SIMD3<Float>) -> simd_float4x4 {
+        camera(position: position, x: SIMD3(0, -1, 0), z: SIMD3(0, 0, 1))
+    }
+
+    func testFloorCardFacesTheAuthorWhateverTheNormalSign() throws {
+        let cam = portrait(at: SIMD3(1, 1.5, 0))
+        for normal in [SIMD3<Float>(0, 1, 0), SIMD3<Float>(0, -1, 0)] {
+            let pose = try XCTUnwrap(PinPoseMath.surface(position: .zero, normal: normal, camera: cam))
+            XCTAssertEqual(pose.alignment, .horizontal)
+            assertNear(pose.normal, SIMD3(0, 1, 0))
+            assertRigid(pose.transform)
+            // Anchor +Z toward the author, so the flat card's top (anchor −Z) points away from them.
+            assertNear(PinPoseMath.vector(pose.transform.columns.2), SIMD3(1, 0, 0))
+        }
+    }
+
+    func testFloorCardStraightBelowUsesThePhoneBottom() throws {
+        let cam = camera(position: SIMD3(0, 1.5, 0), x: SIMD3(0, 0, 1), z: SIMD3(0, 1, 0))
+        let pose = try XCTUnwrap(PinPoseMath.surface(position: .zero, normal: SIMD3(0, 1, 0), camera: cam))
+        assertRigid(pose.transform)
+        assertNear(PinPoseMath.vector(pose.transform.columns.2), SIMD3(0, 0, 1))
+    }
+
+    func testWallCardIsUprightAndFacesTheCamera() throws {
+        let cam = portrait(at: SIMD3(0, 1.5, 2))
+        for normal in [SIMD3<Float>(0, 0, 1), SIMD3<Float>(0, 0, -1)] {
+            let pose = try XCTUnwrap(PinPoseMath.surface(position: SIMD3(0, 1.5, 0), normal: normal, camera: cam))
+            XCTAssertEqual(pose.alignment, .vertical)
+            assertRigid(pose.transform)
+            assertNear(PinPoseMath.vector(pose.transform.columns.2), SIMD3(0, 0, 1), "faces camera")
+            assertNear(PinPoseMath.vector(pose.transform.columns.1), SIMD3(0, 1, 0), "upright")
+            assertNear(PinPoseMath.vector(pose.transform.columns.3), SIMD3(0, 1.5, 0))
+        }
+    }
+
+    func testAngledSurfaceKeepsGravityUp() throws {
+        let cam = portrait(at: SIMD3(0, 1.5, 2))
+        let pose = try XCTUnwrap(PinPoseMath.surface(position: SIMD3(0, 1, 0), normal: SIMD3(0, 0.6, 0.8), camera: cam))
+        XCTAssertEqual(pose.alignment, .angled)
+        assertRigid(pose.transform)
+        XCTAssertGreaterThan(pose.transform.columns.1.y, 0.7)
+        XCTAssertEqual(pose.transform.columns.0.y, 0, accuracy: 1e-3, "card edges stay level")
+    }
+
+    func testDegenerateNormalIsRejected() {
+        XCTAssertNil(PinPoseMath.surface(position: .zero, normal: .zero, camera: portrait(at: SIMD3(0, 1, 1))))
+    }
+
+    func testApproximateCardIsUprightInPortrait() {
+        let cam = portrait(at: SIMD3(0, 1.5, 0))
+        let transform = PinPoseMath.frontOfCamera(cam, distance: ARPinningEngine.approximateDistanceMeters)
+        assertRigid(transform)
+        assertNear(PinPoseMath.vector(transform.columns.3), SIMD3(0, 1.5, -0.8))
+        assertNear(PinPoseMath.vector(transform.columns.2), SIMD3(0, 0, 1), "faces camera")
+        assertNear(PinPoseMath.vector(transform.columns.1), SIMD3(0, 1, 0), "upright, not sideways")
     }
 }
