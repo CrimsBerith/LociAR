@@ -229,7 +229,7 @@ final class ArchitectureAndPublishTests: XCTestCase {
             contentsOf: root.appendingPathComponent("LociAR/Data/PostRepository.swift"),
             encoding: .utf8
         )
-        let function = try String(contentsOf: root.appendingPathComponent("functions/src/posts.ts"), encoding: .utf8)
+        let function = try String(contentsOf: root.appendingPathComponent("functions/src/postActions.ts"), encoding: .utf8)
         let media = try String(contentsOf: root.appendingPathComponent("LociAR/Data/WorldMapStore.swift"), encoding: .utf8)
         XCTAssertTrue(source.contains("callables.call(\"deleteOwnPost\""))
         XCTAssertTrue(source.contains("await MediaAssetStore.removeUploadedWorldMap(of: post)"))
