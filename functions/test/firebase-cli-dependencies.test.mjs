@@ -110,3 +110,24 @@ test('the CLI file watcher (chokidar 4) keeps the emulator ignore rules', async 
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+// package.json overrides the CLI's tar 7 (symlink containment advisories, all < 8.0.0) with 8.x.
+// The CLI packs App Hosting sources with tar.create (firebase-tools lib/deploy/apphosting/util.js).
+test('the CLI tar (8.x) still writes and reads a gzip archive the way App Hosting deploys use it', async () => {
+  const tar = cliRequire('tar');
+  const manifest = JSON.parse(readFileSync(join(dirname(cliRequire.resolve('tar/package.json')), 'package.json'), 'utf8'));
+  assert.equal(manifest.version.split('.')[0], '8');
+  const root = mkdtempSync(join(tmpdir(), 'lociar-tar-'));
+  try {
+    mkdirSync(join(root, 'src', 'app'), { recursive: true });
+    writeFileSync(join(root, 'src', 'app', 'page.js'), 'export default 1;\n');
+    writeFileSync(join(root, 'src', 'package.json'), '{}\n');
+    const file = join(root, 'source.tar.gz');
+    await tar.create({ gzip: true, file, cwd: join(root, 'src'), portable: true }, ['app/page.js', 'package.json']);
+    const listed = [];
+    await tar.list({ file, onReadEntry: entry => listed.push(entry.path) });
+    assert.deepEqual(listed.sort(), ['app/page.js', 'package.json']);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
