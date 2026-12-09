@@ -29,9 +29,10 @@ const exists = async (path) => (await bucket().file(path).exists())[0];
 test('removed posts keep media during the grace period, then it is purged; restore cancels', async () => {
   const luid = randomUUID();
   const [oldPost, freshPost, restoredPost] = [randomUUID(), randomUUID(), randomUUID()];
+  // Each post names its committed map: onPostWritten prunes map files a new post does not reference.
   for (const id of [oldPost, freshPost, restoredPost]) {
-    await adminDb.collection('posts').doc(id).set({ creator_id: luid, status: 'removed' });
     await upload(`post-world-maps/${luid}/${id}/a.lociarmap`);
+    await adminDb.collection('posts').doc(id).set({ creator_id: luid, status: 'removed', world_map_path: `post-world-maps/${luid}/${id}/a.lociarmap` });
   }
   // The emulated onPostWritten trigger queues these posts too (due in 30 days). Wait for it so it
   // cannot overwrite the back-dated entries written below.
@@ -56,7 +57,8 @@ test('orphan world maps without a post are removed only after the grace period',
   const [orphan, owned] = [randomUUID(), randomUUID()];
   await upload(`post-world-maps/${luid}/${orphan}/a.lociarmap`);
   await upload(`post-world-maps/${luid}/${owned}/a.lociarmap`);
-  await adminDb.collection('posts').doc(owned).set({ creator_id: luid, status: 'active', updated_at: Timestamp.now() });
+  await adminDb.collection('posts').doc(owned).set({ creator_id: luid, status: 'active', updated_at: Timestamp.now(),
+    world_map_path: `post-world-maps/${luid}/${owned}/a.lociarmap` });
 
   await purgeOrphanUploads(Date.now()); // too recent: nothing deleted
   assert.equal(await exists(`post-world-maps/${luid}/${orphan}/a.lociarmap`), true);
@@ -96,8 +98,8 @@ test('orphan reclamation resumes durable validation and deletion after a small p
 test('transactional orphan claim refuses an existing post and validation cancels a fresh draft', async () => {
   const luid = randomUUID();
   const [owned, fresh] = [randomUUID(), randomUUID()];
-  await adminDb.collection('posts').doc(owned).set({ creator_id: luid, status: 'pending_review' });
   const ownedPath = `post-world-maps/${luid}/${owned}/a.lociarmap`;
+  await adminDb.collection('posts').doc(owned).set({ creator_id: luid, status: 'pending_review', world_map_path: ownedPath });
   const freshPath = `post-world-maps/${luid}/${fresh}/a.lociarmap`;
   await upload(ownedPath); await upload(freshPath);
   const io = orphanUploadIO();
