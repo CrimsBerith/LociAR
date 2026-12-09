@@ -111,7 +111,8 @@ test('the CLI file watcher (chokidar 4) keeps the emulator ignore rules', async 
   }
 });
 
-// package.json overrides the CLI's tar 7 (symlink containment advisories, all < 8.0.0) with 8.x.
+// package.json overrides every tar 7 (symlink containment advisories, all < 8.0.0) with 8.x: the CLI's
+// and node-gyp's. A firebase-tools-only override left node-gyp on 8.x in the lock, which npm ci rejects.
 // The CLI packs App Hosting sources with tar.create (firebase-tools lib/deploy/apphosting/util.js).
 test('the CLI tar (8.x) still writes and reads a gzip archive the way App Hosting deploys use it', async () => {
   const tar = cliRequire('tar');
