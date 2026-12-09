@@ -638,7 +638,7 @@ struct CreatePostView: View {
     }
 
     /// What the main screen shows for a publish whose editor already closed. nil: nothing to say.
-    static func backgroundNotice(for outcome: PublishOutcome) -> PublishNotice? {
+    nonisolated static func backgroundNotice(for outcome: PublishOutcome) -> PublishNotice? {
         switch outcome {
         case .published(let receipt):
             receipt.status == .active
