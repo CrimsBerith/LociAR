@@ -265,11 +265,6 @@ export const onProfileUpdated = onDocumentUpdated({ document: 'profiles/{luid}',
   if (changed.length > 0 && changed.every(key => counterFields.has(key)
     && Number.isSafeInteger(before[key]) && Number.isSafeInteger(after[key]))) return;
   const luid = event.params.luid;
-  // Map index author fence: suspension, restoration or deletion moves all of this author's posts.
-  if (authorFenced(before) !== authorFenced(after)) {
-    const checked = await syncAuthorMapCells(luid);
-    logger.info('map_cells_author_sync', { checked, fenced: authorFenced(after) });
-  }
   const active = await db.runTransaction(async (tx) => {
     const [profile, access, deleting] = await Promise.all([
       tx.get(db.collection('profiles').doc(luid)), tx.get(db.collection('account_access').doc(luid)), isAccountDeleting(tx, luid),
@@ -280,6 +275,12 @@ export const onProfileUpdated = onDocumentUpdated({ document: 'profiles/{luid}',
     if (access.get('state') !== state) tx.set(access.ref, { state });
     return true;
   });
+  // Map index author fence, after the access fence above (which every read and write checks first):
+  // suspension, restoration or deletion moves all of this author's posts in or out of the map index.
+  if (authorFenced(before) !== authorFenced(after)) {
+    const checked = await syncAuthorMapCells(luid);
+    logger.info('map_cells_author_sync', { checked, fenced: authorFenced(after) });
+  }
   if (!active) return;
   await forEachSequential(['bio', 'display_name'] as const, async (field) => {
     if (before[field] !== after[field] && anyBlocked([after[field]]) && after.moderation_approved_text?.[field] !== after[field]) {

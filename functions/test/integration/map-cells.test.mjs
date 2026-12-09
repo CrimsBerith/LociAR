@@ -108,6 +108,8 @@ test('map opening reads the cell index with the same results, blocks and account
     }
     assert.equal(ids(await viewer.call('readPublicContent', nearby)).includes(samePlace.id), false);
     await adminDb.collection('profiles').doc(alice.luid).update({ suspended: FieldValue.delete() });
+    // onProfileUpdated moves Alice's posts back into the index in the background (author fence).
+    await settled(refs);
 
     // The index is what map groups read; nearby bodies are re-read live, so a stale entry never returns a post.
     const ghost = randomUUID();
