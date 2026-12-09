@@ -277,6 +277,15 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Map heat projection (functions/src/noteDensity.ts publicDensityRow): cell, precision, count and
+    // position only, exactly what readNoteDensity returns. Signed-in members list it per precision in
+    // bounded pages; single reads and writes stay closed (owner decision, 9 Dec 2026).
+    match /public_density/{cellId} {
+      allow get: if false;
+      allow list: if signedIn() && request.query.limit <= 500;
+      allow write: if false;
+    }
+
     // analytics_events, admin_*, users_private writes, rate limits … server only.
     match /{document=**} {
       allow read, write: if false;

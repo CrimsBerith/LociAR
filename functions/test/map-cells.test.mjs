@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 process.env.GCLOUD_PROJECT = 'demo-lociar';
-const { mapCellPlacement, mapCellChanged } = await import('../lib/mapCells.js');
+const { mapCellPlacement, mapCellChanged, authorFenced } = await import('../lib/mapCells.js');
 
 const post = (extra = {}) => ({ creator_id: 'a1', status: 'active', visibility: 'public', age_rating: 'all', lat: 41.0082, lng: 28.9784, ...extra });
 
@@ -23,4 +23,13 @@ test('only changes that alter the index entry resync it', () => {
   assert.equal(mapCellChanged(post(), post({ status: 'removed' })), true);
   assert.equal(mapCellChanged(undefined, post()), true);
   assert.equal(mapCellChanged(post({ status: 'pending_review' }), post({ status: 'flagged' })), false);
+});
+
+test('the author fence keeps suspended, deleted, deleting and missing authors out of the index', () => {
+  assert.equal(authorFenced({ handle: 'a', suspended: false }), false);
+  assert.equal(authorFenced({ handle: 'a' }), false);
+  assert.equal(authorFenced({ handle: 'a', suspended: true }), true);
+  assert.equal(authorFenced({ handle: 'a', deleted_at: new Date() }), true);
+  assert.equal(authorFenced({ handle: 'a' }, true), true, 'a deletion job fences before the profile changes');
+  assert.equal(authorFenced(undefined), true);
 });

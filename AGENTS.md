@@ -86,6 +86,12 @@ Open `LociAR.xcodeproj` at the repo root. After `project.yml` edits: `xcodegen g
   Map opening reads the server-only **map cell index** (`map_cells`, `functions/src/mapCells.ts`, owner request 22 Oct 2026),
   never a scan of every post in range: keep `map_groups`/`nearby` on it, keep the scan only as the fallback (index not
   complete, area over 2 km, overflowing cell), and apply the same account fences and block rules to index entries.
+  Since 9 Dec 2026 (owner decision) the index itself holds only active authors (`syncMapCell` author fence; profile
+  updates resync the author's posts, a suspension may take a few seconds to leave the map); `map_groups` skips
+  per-author profile reads once `system/geo_queries.map_cells_fence_version` is current, and `nearby` relies on its
+  body re-check. Map heat is the one client-readable map projection: `public_density/{precision}_{cell}` (cell,
+  precision, count, position: centre for precision ≤ 6) written with `note_density`; signed-in list, ≤ 500 per page,
+  no get/writes. Never add authors, post ids, sums or text to it. Read callables run at `READ_MEMORY` (512MiB).
 - **Admin persona identities** (owner decision, 29 Oct 2026): prepare 50 distinct persona-linked handles for admin-only content operations. Managed Auth logins stay disabled/unverified and have no admin roles. Some notes are anonymous and others attributed; anonymity is a server-enforced per-post choice, never a blank/obscure handle. Keep server-stamped managed provenance and never imply independent real users or fabricate engagement. The local identity plan does not authorize uploads or changing existing authors; the admin writer needs a tested explicit attribution option before mixed-attribution publishing.
 - **Launch seed content** (owner decision, 19 Oct 2026): the map must not open empty. Seeds are team-written location notes
   and approximate AR posts under admin-managed content identities (`loci.guide` is the legacy author), loaded only through `admin/scripts/seed-notes.mjs`

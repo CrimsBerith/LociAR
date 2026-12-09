@@ -1,7 +1,7 @@
 import { chunks, forEachSequential, readPages } from './async';
 import { scalarText } from './values';
 import { onCall } from 'firebase-functions/v2/https';
-import { db, requireCaller, HttpsError, ENFORCE_APP_CHECK, MAP_READ_MAX_INSTANCES, Timestamp, FieldValue, isUUID } from './core';
+import { db, requireCaller, HttpsError, ENFORCE_APP_CHECK, MAP_READ_MAX_INSTANCES, READ_MEMORY, Timestamp, FieldValue, isUUID } from './core';
 import { isPublicActive } from './counters';
 import { distanceMeters, geohashCoverPrefixes } from './geo';
 import { info } from 'firebase-functions/logger';
@@ -16,7 +16,7 @@ import { validCoordinates, UNLOCK_TTL_MS, SPOT_JOIN_RADIUS_M, SPOT_MEMBERSHIP_VE
 import { postHiddenByBlocks, type BlockSets } from './visibility';
 import { MEMORY_LIMITS_ENABLED, WindowLimiter } from './memoryLimits';
 import { reasonError } from './errors';
-import { mapCellCandidates, mapCellsEnabled, MAP_CELL_MAX_RADIUS_M } from './mapCells';
+import { mapCellCandidates, mapCellsAuthorFenced, mapCellsEnabled, MAP_CELL_MAX_RADIUS_M } from './mapCells';
 
 /**
  * The app asks for 120 m (AR) and 1 km (map). Larger areas are clamped and each request scans a
@@ -81,7 +81,7 @@ function decode(value:unknown,scope:string):{id:string;date:Timestamp}|null{
  }catch{throw new HttpsError('invalid-argument','Invalid page cursor');}}
 /** Public projections apply both block directions, legacy age checks and permanent deletion
  * fences. Incoming block records themselves never become readable by another client. */
-export const readPublicContent=onCall({enforceAppCheck:ENFORCE_APP_CHECK,maxInstances:MAP_READ_MAX_INSTANCES,timeoutSeconds:60},async request=>{
+export const readPublicContent=onCall({enforceAppCheck:ENFORCE_APP_CHECK,maxInstances:MAP_READ_MAX_INSTANCES,timeoutSeconds:60,memory:READ_MEMORY},async request=>{
  const caller=requireCaller(request);const body=(request.data??{})as Record<string,unknown>,mode=scalarText(body.mode??'discover');
  if (mode === 'own_receipt') return readOwnReceipt(body, caller.luid);
  if (!['eligible_authors', 'profile', 'single', 'search_profiles', 'nearby', 'map_groups', 'map_group', 'saved', 'collection', 'comments', 'discover', 'creator', 'blocked'].includes(mode)) {
@@ -315,14 +315,19 @@ const started=Date.now();
  * rule for each post's kind. Null when the index is not complete yet, the area is too large or a cell
  * overflowed; the caller then scans posts.
  */
-async function indexedNearby({ lat, lng, radius }: SearchArea, luid: string, blocked: BlockSets) {
+/**
+ * `recheck`: the caller re-reads and re-fences every row it returns (nearby bodies), so the per-author
+ * profile reads here would be spent twice. Map summaries return no bodies; they rely on the index's own
+ * author fence once a full pass has built it (mapCellsAuthorFenced), and fence here until then.
+ */
+async function indexedNearby({ lat, lng, radius }: SearchArea, luid: string, blocked: BlockSets, recheck = false) {
   if (!(await mapCellsEnabled())) return null;
   const found = await mapCellCandidates(lat, lng, radius);
   if (!found || found.overflow.length) return null;
-  // Preserve the local request-scoped account fence on the indexed path too.
-  const authors = await visibleAuthors(found.candidates.map(c => c.creatorId), new Set());
-  const visible = found.candidates.filter(c => authors.has(c.creatorId) && !postHiddenByBlocks(luid, c.creatorId, c.anonymous, blocked));
-  info('nearby_query', { strategy: 'map_cells', candidates: found.candidates.length, matches: visible.length });
+  const fenceHere = !recheck && !(await mapCellsAuthorFenced());
+  const authors = fenceHere ? await visibleAuthors(found.candidates.map(c => c.creatorId), new Set()) : null;
+  const visible = found.candidates.filter(c => (!authors || authors.has(c.creatorId)) && !postHiddenByBlocks(luid, c.creatorId, c.anonymous, blocked));
+  info('nearby_query', { strategy: 'map_cells', candidates: found.candidates.length, matches: visible.length, authorReads: authors ? 2 * new Set(found.candidates.map(c => c.creatorId)).size : 0 });
   return visible;
 }
 
@@ -356,7 +361,7 @@ function selectNearbyPage(matches: FirebaseFirestore.DocumentSnapshot[], luid: s
  * which popularity then orders) are read, then re-checked live before their bodies are returned.
  */
 async function nearbyPage(area: SearchArea, luid: string, blocked: BlockSets, includeOwnNearby: boolean) {
-  const indexed = await indexedNearby(area, luid, blocked);
+  const indexed = await indexedNearby(area, luid, blocked, true);
   if (!indexed) {
     const { matches } = await scanNearby(area, luid, blocked);
     return { page: selectNearbyPage(matches, luid, includeOwnNearby), total: matches.length };

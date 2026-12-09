@@ -2,6 +2,7 @@ import { db, FieldValue } from './core';
 import { isPublicActive } from './counters';
 import { circleBox, distanceMeters, encodeGeohash, geohashGrid } from './geo';
 import { validCoordinates } from './placeNoteRules';
+import { accountDeletionRef, profileBlock } from './profileGuard';
 
 /**
  * Map cell index: one server-only document per ~1.2 km × 0.6 km geohash-6 cell holding the position of
@@ -18,6 +19,13 @@ import { validCoordinates } from './placeNoteRules';
  * rewritten every entry.
  */
 export const MAP_CELLS_VERSION = 2;
+/**
+ * Version 1 of the author fence: the index holds only posts whose author is active (profile present, not
+ * suspended, not deleted, no deletion job). Map summaries then skip the per-author profile reads. Readers
+ * keep their own fence until a full pass under this version has completed (owner decision, 9 Dec 2026:
+ * a suspension may take a few seconds to leave the map).
+ */
+export const MAP_CELLS_FENCE_VERSION = 1;
 export const MAP_CELL_PRECISION = 6;
 /** Larger areas keep the bounded range scan; the app asks for at most 2 km (map groups). */
 export const MAP_CELL_MAX_RADIUS_M = 2_000;
@@ -40,6 +48,11 @@ export function mapCellPlacement(post: FirebaseFirestore.DocumentData | undefine
       ...(post.note_kind === 'location' ? [1 as const] : [])] as MapCellEntry };
 }
 
+/** Whether an author's posts are kept out of the index (and every public read). */
+export function authorFenced(profile: FirebaseFirestore.DocumentData | undefined, deleting = false): boolean {
+  return deleting || profileBlock(profile as { suspended?: unknown; deleted_at?: unknown } | undefined) !== null;
+}
+
 /** True when a write changes what the index holds for the post. */
 export function mapCellChanged(before: FirebaseFirestore.DocumentData | undefined, after: FirebaseFirestore.DocumentData | undefined) {
   return JSON.stringify(mapCellPlacement(before)) !== JSON.stringify(mapCellPlacement(after));
@@ -52,7 +65,13 @@ export function mapCellChanged(before: FirebaseFirestore.DocumentData | undefine
 export async function syncMapCell(postId: string): Promise<void> {
   await db.runTransaction(async tx => {
     const [post, member] = await tx.getAll(db.collection('posts').doc(postId), memberRef(postId));
-    const desired = mapCellPlacement(post.data());
+    let desired = mapCellPlacement(post.data());
+    if (desired) {
+      // Author fence: a suspended, deleted or deleting author's posts leave the index.
+      const creator = String(post.get('creator_id'));
+      const [profile, deletion] = await tx.getAll(db.collection('profiles').doc(creator), accountDeletionRef(creator));
+      if (authorFenced(profile.data(), deletion.exists)) desired = null;
+    }
     const previousCell = typeof member.get('cell') === 'string' ? member.get('cell') as string : null;
     const previousOverflow = member.get('overflow') === true;
     const moving = previousCell !== (desired?.cell ?? null);
@@ -90,8 +109,8 @@ const GEO_FLAGS = () => db.collection('system').doc('geo_queries');
  */
 export async function reconcileMapCells(pageSize = 1_000) {
   const snapshot = await CELL_STATE().get();
-  // A pass started under an older entry format does not prove the current format: restart both scans.
-  const current = snapshot.get('pass_version') === MAP_CELLS_VERSION;
+  // A pass started under an older entry format or fence does not prove the current one: restart both scans.
+  const current = snapshot.get('pass_version') === MAP_CELLS_VERSION && snapshot.get('fence_version') === MAP_CELLS_FENCE_VERSION;
   const state = { get: (field: string) => current ? snapshot.get(field) : undefined };
   const cursor = state.get('cursor');
   let query = db.collection('posts').orderBy('__name__').select().limit(pageSize);
@@ -109,23 +128,53 @@ export async function reconcileMapCells(pageSize = 1_000) {
   const membersFinished = members.size < pageSize;
   await CELL_STATE().set({ cursor: finished ? null : page.docs.at(-1)!.id, updated_at: FieldValue.serverTimestamp(),
     member_cursor: membersFinished ? null : members.docs.at(-1)!.id, pass_version: MAP_CELLS_VERSION,
+    fence_version: MAP_CELLS_FENCE_VERSION,
     ...(current ? {} : { last_full_pass_at: FieldValue.delete(), last_member_pass_at: FieldValue.delete() }),
     ...(finished ? { last_full_pass_at: FieldValue.serverTimestamp() } : {}),
     ...(membersFinished ? { last_member_pass_at: FieldValue.serverTimestamp() } : {}) }, { merge: true });
-  if ((finished || state.get('last_full_pass_at')) && (membersFinished || state.get('last_member_pass_at'))
-    && (await GEO_FLAGS().get()).get('map_cells_version') !== MAP_CELLS_VERSION) {
-    await GEO_FLAGS().set({ map_cells_version: MAP_CELLS_VERSION, map_cells_enabled_at: FieldValue.serverTimestamp() }, { merge: true });
+  if ((finished || state.get('last_full_pass_at')) && (membersFinished || state.get('last_member_pass_at'))) {
+    const flags = await GEO_FLAGS().get();
+    if (flags.get('map_cells_version') !== MAP_CELLS_VERSION || flags.get('map_cells_fence_version') !== MAP_CELLS_FENCE_VERSION) {
+      await GEO_FLAGS().set({ map_cells_version: MAP_CELLS_VERSION, map_cells_fence_version: MAP_CELLS_FENCE_VERSION,
+        map_cells_enabled_at: FieldValue.serverTimestamp() }, { merge: true });
+    }
   }
   return { checked: page.size, finished: finished ? 1 : 0, membersChecked: members.size };
 }
 
-let flagCache: { enabled: boolean; until: number } | null = null;
+let flagCache: { enabled: boolean; fenced: boolean; until: number } | null = null;
+async function indexFlags(now: number) {
+  if (flagCache && flagCache.until > now) return flagCache;
+  const flags = await GEO_FLAGS().get();
+  const enabled = flags.get('map_cells_version') === MAP_CELLS_VERSION;
+  flagCache = { enabled, fenced: enabled && flags.get('map_cells_fence_version') === MAP_CELLS_FENCE_VERSION,
+    until: now + (process.env.FUNCTIONS_EMULATOR === 'true' ? 0 : 60_000) };
+  return flagCache;
+}
 /** Whether readers may use the index; cached for a minute per instance (one read instead of one per request). */
 export async function mapCellsEnabled(now = Date.now()): Promise<boolean> {
-  if (flagCache && flagCache.until > now) return flagCache.enabled;
-  const enabled = (await GEO_FLAGS().get()).get('map_cells_version') === MAP_CELLS_VERSION;
-  flagCache = { enabled, until: now + (process.env.FUNCTIONS_EMULATOR === 'true' ? 0 : 60_000) };
-  return enabled;
+  return (await indexFlags(now)).enabled;
+}
+/** Whether the index already excludes fenced authors (a full pass ran under MAP_CELLS_FENCE_VERSION). */
+export async function mapCellsAuthorFenced(now = Date.now()): Promise<boolean> {
+  return (await indexFlags(now)).fenced;
+}
+
+/**
+ * Re-syncs every post of one author after their account state changed (suspended, restored, deleting).
+ * Each post is its own transaction, so a retried event converges. Returns the number of posts checked.
+ */
+export async function syncAuthorMapCells(luid: string, pageSize = 300): Promise<number> {
+  let checked = 0, cursor: string | null = null;
+  for (;;) {
+    let query = db.collection('posts').where('creator_id', '==', luid).orderBy('__name__').select().limit(pageSize);
+    if (cursor) query = query.startAfter(cursor);
+    const page = await query.get();
+    for (const post of page.docs) await syncMapCell(post.id);
+    checked += page.size;
+    if (page.size < pageSize) return checked;
+    cursor = page.docs.at(-1)!.id;
+  }
 }
 
 /**

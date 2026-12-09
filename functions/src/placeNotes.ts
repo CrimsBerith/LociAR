@@ -1,7 +1,7 @@
 import { chunks, firstResultSequential, forEachSequential } from './async';
 import { onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import { info } from 'firebase-functions/logger';
-import { db, Timestamp, FieldValue, requireCaller, isUUID, HttpsError, ENFORCE_APP_CHECK, CALLABLE_MAX_INSTANCES } from './core';
+import { db, Timestamp, FieldValue, requireCaller, isUUID, HttpsError, ENFORCE_APP_CHECK, CALLABLE_MAX_INSTANCES, READ_MEMORY } from './core';
 import { requireActiveAccount } from './profileGuard';
 import { noteCandidate, readableNoteIds } from './placeNoteAccess';
 import { denseSpotsNear, spotReceiptRef, spotSettings } from './denseSpots';
@@ -92,7 +92,7 @@ async function notificationsAllowed(tx: FirebaseFirestore.Transaction, luid: str
  * Wake regions for the nearest clusters that still hold an approved note this user has not
  * been told about. Seen clusters do not consume one of the device's 20 monitored regions.
  */
-export const readPlaceNoteRegions = onCall(options, async request => {
+export const readPlaceNoteRegions = onCall({ ...options, memory: READ_MEMORY }, async request => {
   const caller = requireCaller(request), now = Date.now(), f = parseFix(request.data?.location);
   // A coarse significant-change fix (cell/Wi-Fi) is enough for a 3 km region search.
   if (f.accuracy > 1_000 || f.measuredAt < now - 5 * 60_000 || f.measuredAt > now + 10_000) throw new HttpsError('invalid-argument', 'A recent location is required');

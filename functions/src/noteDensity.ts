@@ -1,7 +1,7 @@
-import { forEachSequential } from './async';
+import { chunks, forEachSequential } from './async';
 import { onCall } from 'firebase-functions/v2/https';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
-import { db, FieldValue, Timestamp, requireCaller, HttpsError, ENFORCE_APP_CHECK, MAP_READ_MAX_INSTANCES, logger } from './core';
+import { db, FieldValue, Timestamp, requireCaller, HttpsError, ENFORCE_APP_CHECK, MAP_READ_MAX_INSTANCES, READ_MEMORY, logger } from './core';
 import { isPublicActive } from './counters';
 import { repairSpotCount, syncSpotMembership } from './denseSpots';
 import { refreshArea } from './campaignJourneys';
@@ -21,6 +21,33 @@ const densityLimiter = new WindowLimiter(60, 60_000);
  */
 const cellRef = (cell: string) => db.collection('note_density').doc(cell);
 const memberRef = (postId: string) => db.collection('note_density_members').doc(postId);
+const publicRef = (cell: string) => db.collection('public_density').doc(cell);
+
+/**
+ * `public_density/{precision}_{cell}`: what readNoteDensity returns for a cell and nothing else, so the app
+ * (1.0.2+) reads heat straight from Firestore with its disk cache instead of a callable (owner decision,
+ * 9 Dec 2026). Coarse cells (precision <= 6) carry their centre: one member's exact position must not leak
+ * through shared heat. Precision 7 carries the members' mean, as readNoteDensity always did. Sums, member
+ * counts and post ids stay in the server-only `note_density` row. Rules: signed-in list, no writes.
+ */
+export function publicDensityRow(row: { precision: number; cell: string; count: number; lat: number; lng: number }) {
+  if (!Number.isFinite(row.count) || row.count <= 0 || !(DENSITY_PRECISIONS as readonly number[]).includes(row.precision)) return null;
+  const center = row.precision <= 6 ? geohashBounds(row.cell) : { lat: row.lat, lng: row.lng };
+  if (!validCoordinates(center.lat, center.lng)) return null;
+  return { precision: row.precision, cell: row.cell, count: row.count, lat: center.lat, lng: center.lng };
+}
+
+type DensityWriter = {
+  set(ref: FirebaseFirestore.DocumentReference, data: FirebaseFirestore.DocumentData): unknown;
+  delete(ref: FirebaseFirestore.DocumentReference): unknown;
+};
+
+function writePublicDensity(tx: DensityWriter, id: string,
+  row: { precision: number; cell: string; count: number; lat: number; lng: number }) {
+  const projected = publicDensityRow(row);
+  if (projected) tx.set(publicRef(id), projected);
+  else tx.delete(publicRef(id));
+}
 
 export async function syncNoteDensity(postId: string) {
   await db.runTransaction(async tx => {
@@ -37,7 +64,9 @@ export async function syncNoteDensity(postId: string) {
       const was = previous.includes(cell);
       const prior = was && positioned ? { lat: previousLat, lng: previousLng } : undefined;
       const current = desired.includes(cell) ? { lat: data!.lat, lng: data!.lng } : undefined;
-      tx.set(cellRef(cell), densityCellChange(cell, snapshots[index], was, prior, current), { merge: true });
+      const change = densityCellChange(cell, snapshots[index], was, prior, current);
+      tx.set(cellRef(cell), change, { merge: true });
+      writePublicDensity(tx, cell, change);
     }
     if (desired.length) tx.set(member.ref, { cells: desired, lat: data!.lat, lng: data!.lng, updated_at: FieldValue.serverTimestamp() });
     else tx.delete(member.ref);
@@ -103,10 +132,43 @@ export async function reconcileNoteDensity() {
   const base = db.collection('note_spots').orderBy('__name__');
   const spotPage = await (typeof spotCursor === 'string' ? base.startAfter(spotCursor) : base).limit(100).get();
   await forEachSequential(spotPage.docs, async (spot) => { await repairSpotCount(spot.id); });
+  const publicCells = await reconcilePublicDensity((await state.get()).get('public_cursor'));
   await state.set({ cursor: page.size === 500 ? page.docs.at(-1)!.id : null,
-    spot_cursor: spotPage.size === 100 ? spotPage.docs.at(-1)!.id : null, updated_at: FieldValue.serverTimestamp() });
-  logger.info('note density reconcile', { checked: page.size });
-  return { posts: page.size, spots: spotPage.size };
+    spot_cursor: spotPage.size === 100 ? spotPage.docs.at(-1)!.id : null,
+    public_cursor: publicCells.next, ...(publicCells.next === null ? { public_pass_at: FieldValue.serverTimestamp() } : {}),
+    updated_at: FieldValue.serverTimestamp() });
+  logger.info('note density reconcile', { checked: page.size, publicCells: publicCells.checked });
+  return { posts: page.size, spots: spotPage.size, publicCells: publicCells.checked };
+}
+
+/**
+ * Seeds and repairs `public_density` from the server rows, 1,000 cells per run (each row read once,
+ * one write each). Projections for cells that no longer exist are removed by walking the projection too.
+ */
+export async function reconcilePublicDensity(cursor: unknown, pageSize = 1_000): Promise<{ checked: number; next: string | null }> {
+  let query = db.collection('note_density').orderBy('__name__').limit(pageSize);
+  if (typeof cursor === 'string' && cursor) query = query.startAfter(cursor);
+  const page = await query.get();
+  const live = new Set(page.docs.map(doc => doc.id));
+  // Orphan projections in the same id range (their server row is gone).
+  let orphans = db.collection('public_density').orderBy('__name__').limit(pageSize);
+  if (typeof cursor === 'string' && cursor) orphans = orphans.startAfter(cursor);
+  if (page.size === pageSize) orphans = orphans.endAt(page.docs.at(-1)!.id);
+  const projected = await orphans.get();
+  type Op = (batch: FirebaseFirestore.WriteBatch) => void;
+  const ops: Op[] = [
+    ...page.docs.map(doc => (batch: FirebaseFirestore.WriteBatch) => writePublicDensity(batch, doc.id, {
+      precision: Number(doc.get('precision')), cell: String(doc.get('cell')),
+      count: Number(doc.get('count')), lat: Number(doc.get('lat')), lng: Number(doc.get('lng')) })),
+    ...projected.docs.filter(doc => !live.has(doc.id)).map(doc => (batch: FirebaseFirestore.WriteBatch) => { batch.delete(doc.ref); }),
+  ];
+  // A batch holds at most 500 writes.
+  await forEachSequential(chunks(ops, 400), async group => {
+    const batch = db.batch();
+    group.forEach(op => op(batch));
+    await batch.commit();
+  });
+  return { checked: page.size, next: page.size === pageSize ? page.docs.at(-1)!.id : null };
 }
 
 /**
@@ -114,7 +176,7 @@ export async function reconcileNoteDensity() {
  * the view, merged on screen) and the count bubbles from 7.
  * Only non-empty cells are read through a bounded set of prefix range queries.
  */
-export const readNoteDensity = onCall({ enforceAppCheck: ENFORCE_APP_CHECK, maxInstances: MAP_READ_MAX_INSTANCES, timeoutSeconds: 30 }, async request => {
+export const readNoteDensity = onCall({ enforceAppCheck: ENFORCE_APP_CHECK, maxInstances: MAP_READ_MAX_INSTANCES, timeoutSeconds: 30, memory: READ_MEMORY }, async request => {
   const started = Date.now();
   const caller = requireCaller(request), b = request.data as Record<string, unknown>;
   const box = b?.box, precision = b?.precision;

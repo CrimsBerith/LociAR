@@ -2,7 +2,7 @@ import test, { before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, deleteDoc, updateDoc, collection, query, where, getDocs, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, deleteDoc, updateDoc, collection, query, where, getDocs, serverTimestamp, Timestamp, orderBy, startAt, endAt, limit } from 'firebase/firestore';
 
 const ALICE = '11111111-1111-5111-8111-111111111111';
 const BOB = '22222222-2222-5222-8222-222222222222';
@@ -555,4 +555,21 @@ test('identity blocks fence comment authors and profiles while raw comment lists
   await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'anonymous_blocks', `${ALICE}_${BOB}`), { blocker_id: ALICE, blocked_id: BOB }));
   await assertSucceeds(getDoc(doc(as(ALICE), 'comments', id)));
   await assertSucceeds(getDoc(doc(as(ALICE), 'profiles', BOB)));
+});
+
+test('map heat projection: members list bounded pages; no single reads, writes, or signed-out access', async () => {
+  const cell = '7_sxk973b';
+  await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'public_density', cell),
+    { precision: 7, cell: 'sxk973b', count: 3, lat: 41.0, lng: 28.9 }));
+  const page = db => query(collection(db, 'public_density'), where('precision', '==', 7), orderBy('cell'),
+    startAt('sxk97'), endAt('sxk97'), limit(500));
+  await assertSucceeds(getDocs(page(as(ALICE))));
+  await assertFails(getDocs(query(collection(as(ALICE), 'public_density'), where('precision', '==', 7))), 'an unbounded list is refused');
+  await assertFails(getDocs(query(collection(as(ALICE), 'public_density'), where('precision', '==', 7), limit(501))));
+  await assertFails(getDocs(page(env.unauthenticatedContext().firestore())));
+  await assertFails(getDoc(doc(as(ALICE), 'public_density', cell)));
+  await assertFails(setDoc(doc(as(ALICE), 'public_density', cell), { precision: 7, cell: 'sxk973b', count: 999, lat: 0, lng: 0 }));
+  await assertFails(deleteDoc(doc(as(ALICE), 'public_density', cell)));
+  // The server rows with sums and member counts stay closed.
+  await assertFails(getDocs(query(collection(as(ALICE), 'note_density'), where('precision', '==', 7), limit(10))));
 });

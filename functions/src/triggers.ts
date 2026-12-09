@@ -2,7 +2,7 @@ import { forEachSequential } from './async';
 import { onDocumentCreated, onDocumentDeleted, onDocumentUpdated, onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { createHash, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { analyticsEventDoc, bucket, db, FieldValue, Timestamp, TRIGGER_MAX_INSTANCES } from './core';
+import { analyticsEventDoc, bucket, db, FieldValue, logger, Timestamp, TRIGGER_MAX_INSTANCES } from './core';
 import { applyCountersOnce, isPublicActive } from './counters';
 import { isAccountDeleting, postAvatarURL } from './profileGuard';
 import { anyBlocked, containsBlockedTerm } from './moderation';
@@ -10,6 +10,7 @@ import { schedulePurgeOnStatusChange } from './cleanup';
 import { getMessaging } from 'firebase-admin/messaging';
 import { deliverPostApprovedPush } from './push';
 import { autoApproveNote, indexNotificationLike } from './noteAutomation';
+import { authorFenced, syncAuthorMapCells } from './mapCells';
 
 /**
  * `stableId` makes repeat actions (unlike → like, follow → unfollow → follow) and trigger
@@ -253,7 +254,7 @@ async function fanOut(collection: string, ownerField: string, luid: string, fiel
  * 30-day handle cooldown bounds how often this can run per user). Free-text profile fields
  * are screened here because Security Rules cannot run the blocklist.
  */
-export const onProfileUpdated = onDocumentUpdated({ document: 'profiles/{luid}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
+export const onProfileUpdated = onDocumentUpdated({ document: 'profiles/{luid}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES, timeoutSeconds: 300 }, async (event) => {
   const before = event.data?.before.data();
   const after = event.data?.after.data();
   if (!before || !after) return;
@@ -264,6 +265,11 @@ export const onProfileUpdated = onDocumentUpdated({ document: 'profiles/{luid}',
   if (changed.length > 0 && changed.every(key => counterFields.has(key)
     && Number.isSafeInteger(before[key]) && Number.isSafeInteger(after[key]))) return;
   const luid = event.params.luid;
+  // Map index author fence: suspension, restoration or deletion moves all of this author's posts.
+  if (authorFenced(before) !== authorFenced(after)) {
+    const checked = await syncAuthorMapCells(luid);
+    logger.info('map_cells_author_sync', { checked, fenced: authorFenced(after) });
+  }
   const active = await db.runTransaction(async (tx) => {
     const [profile, access, deleting] = await Promise.all([
       tx.get(db.collection('profiles').doc(luid)), tx.get(db.collection('account_access').doc(luid)), isAccountDeleting(tx, luid),

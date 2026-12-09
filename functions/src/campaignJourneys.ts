@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { onCall } from 'firebase-functions/v2/https';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
-import { db, Timestamp, FieldValue, requireCaller, isUUID, HttpsError, ENFORCE_APP_CHECK, CALLABLE_MAX_INSTANCES, logger } from './core';
+import { db, Timestamp, FieldValue, requireCaller, isUUID, HttpsError, ENFORCE_APP_CHECK, CALLABLE_MAX_INSTANCES, READ_MEMORY, logger } from './core';
 import { requireActiveAccount } from './profileGuard';
 import { campaignLive } from './campaigns';
 import { distanceMeters, encodeGeohash } from './geo';
@@ -81,7 +81,7 @@ async function activeZoneCampaigns(now: number) {
 }
 
 /** Active zone campaigns around a coarse fix, as wake regions; exhausted and locked steps are left out. */
-export const readCampaignZones = onCall(options, async request => {
+export const readCampaignZones = onCall({ ...options, memory: READ_MEMORY }, async request => {
   const caller = requireCaller(request), now = Date.now(), f = parseFix(request.data?.location);
   if (f.accuracy > 1_000 || f.measuredAt < now - 5 * 60_000 || f.measuredAt > now + 10_000) throw new HttpsError('invalid-argument', 'A recent location is required');
   return await db.runTransaction(async tx => {

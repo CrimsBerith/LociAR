@@ -19,14 +19,29 @@ import {
  */
 export type SpotSettings = { denseThreshold: number; unlockRadius: number };
 
-export async function spotSettings(tx?: FirebaseFirestore.Transaction): Promise<SpotSettings> {
+let settingsCache: { value: SpotSettings; until: number } | null = null;
+
+/**
+ * Inside a transaction the settings are read with it (writes depend on them). Read paths outside a
+ * transaction (map summaries, locked rows) share a one-minute per-instance copy, like the geo and
+ * service flags: one read per instance per minute instead of one per request.
+ */
+export async function spotSettings(tx?: FirebaseFirestore.Transaction, now = Date.now()): Promise<SpotSettings> {
+  if (!tx && settingsCache && settingsCache.until > now) return settingsCache.value;
   const ref = db.collection('system').doc('place_notes');
   const doc = tx ? await tx.get(ref) : await ref.get();
   const threshold = doc.get('dense_threshold'), radius = doc.get('unlock_radius_m');
-  return {
+  const value = {
     denseThreshold: Number.isInteger(threshold) && threshold >= MIN_SPOT_SIZE ? threshold : DEFAULT_DENSE_THRESHOLD,
     unlockRadius: typeof radius === 'number' && radius >= MIN_UNLOCK_RADIUS_M && radius <= MAX_UNLOCK_RADIUS_M ? radius : DEFAULT_UNLOCK_RADIUS_M,
   };
+  if (process.env.FUNCTIONS_EMULATOR !== 'true') settingsCache = { value, until: now + 60_000 };
+  return value;
+}
+
+/** Test hook: forget the cached settings. */
+export function resetSpotSettingsCache(): void {
+  settingsCache = null;
 }
 
 const spots = () => db.collection('note_spots');

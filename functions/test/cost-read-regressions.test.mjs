@@ -85,8 +85,18 @@ test('a suspension alongside a counter change keeps fresh checks and updates the
     if (ref.parent.id === 'account_access') return { state: 'active' };
     assert.equal(ref.parent.id, 'account_deletion_jobs');
   });
+  // Suspension also moves the author's posts out of the map index (syncAuthorMapCells); none here.
+  const collection = db.collection.bind(db);
+  const authorQueries = [];
+  t.mock.method(db, 'collection', name => {
+    if (name !== 'posts') return collection(name);
+    const query = { where: (...args) => { authorQueries.push(args); return query; }, orderBy: () => query, select: () => query,
+      limit: () => query, startAfter: () => query, get: async () => ({ docs: [], size: 0 }) };
+    return query;
+  });
   await onProfileUpdated.run({ params: { luid: viewer }, data: { before: { data: () => before }, after: { data: () => after } } });
   assert.equal(io.reads(), 3); assert.equal(io.writes(), 1);
+  assert.deepEqual(authorQueries, [['creator_id', '==', viewer]]);
 });
 
 test('a short profile resume avoids unchanged writes but still refreshes identity, terms and access changes', async t => {

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { onCall } from 'firebase-functions/v2/https';
 import { reportedPostIds } from './postReports';
-import { bucket, CALLABLE_MAX_INSTANCES, db, ENFORCE_APP_CHECK, FieldValue, HttpsError, isUUID, Timestamp, requireCaller } from './core';
+import { bucket, CALLABLE_MAX_INSTANCES, db, ENFORCE_APP_CHECK, FieldValue, HttpsError, isUUID, READ_MEMORY, Timestamp, requireCaller } from './core';
 
 import { requireActiveAccount, profileBlock, accountDeletionRef } from './profileGuard';
 import { displayedLikeCount, isPublicActive } from './counters';
@@ -127,7 +127,7 @@ export const readAnonymousWorldMap = onCall({ ...options, memory: '512MiB', time
   return { data: bytes.toString('base64'), total, next: offset + bytes.length < total ? offset + bytes.length : null };
 });
 
-export const readActivity = onCall(options, async request => {
+export const readActivity = onCall({ ...options, memory: READ_MEMORY }, async request => {
   const caller = requireCaller(request);
   await db.runTransaction(tx => requireActiveAccount(tx, caller.luid));
   let query = db.collection('activity_events').where('recipient_id', '==', caller.luid)

@@ -39,3 +39,17 @@ test('callables keep 4 instances; the map read callables scale to 10', () => {
     if (fn?.__endpoint?.callableTrigger) assert.equal(fn.__endpoint.maxInstances, MAP_READ_CALLABLES.has(name) ? 10 : 4, name);
   }
 });
+
+// Launch and map-pan reads run at 512MiB (0.333 vCPU under gcf_gen1); owner decision, 9 Dec 2026.
+const READ_MEMORY_CALLABLES = new Set(['readPublicContent', 'readNoteDensity', 'readActivity',
+  'readPlaceNoteRegions', 'readCampaignZones', 'readCampaignRegions']);
+
+test('launch and map reads run at 512MiB; the other light callables keep the default', () => {
+  for (const name of READ_MEMORY_CALLABLES) {
+    assert.ok(functions[name]?.__endpoint?.callableTrigger, `${name} is a callable`);
+    assert.equal(functions[name].__endpoint.availableMemoryMb, 512, name);
+  }
+  for (const name of ['readLikeCount', 'blockPostAuthor', 'recordCampaignArrival', 'recordPlaceNoteVisit', 'recordCampaignStep']) {
+    assert.notEqual(functions[name].__endpoint.availableMemoryMb, 512, name);
+  }
+});

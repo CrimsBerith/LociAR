@@ -1,6 +1,6 @@
 import { forEachSequential } from './async';
 import { onCall } from 'firebase-functions/v2/https';
-import { db, Timestamp, FieldValue, requireCaller, isUUID, HttpsError, ENFORCE_APP_CHECK, CALLABLE_MAX_INSTANCES, luidForUid } from './core';
+import { db, Timestamp, FieldValue, requireCaller, isUUID, HttpsError, ENFORCE_APP_CHECK, CALLABLE_MAX_INSTANCES, READ_MEMORY, luidForUid } from './core';
 import { requireActiveAccount, accountDeletionRef } from './profileGuard';
 import { campaignOffer, campaignPushBody } from './campaigns';
 import { distanceMeters } from './geo';
@@ -31,7 +31,7 @@ function insideCampaignTrigger(departure: boolean, fix: { lat: number; lng: numb
 }
 
 /** Region monitoring receives only the signed-in user's previously assigned offers. */
-export const readCampaignRegions = onCall(options, async request => {
+export const readCampaignRegions = onCall({ ...options, memory: READ_MEMORY }, async request => {
   const caller = requireCaller(request), now = Date.now();
   return await db.runTransaction(async tx => {
     await requireActiveAccount(tx, caller.luid);

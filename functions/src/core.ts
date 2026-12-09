@@ -40,6 +40,14 @@ export const MAP_READ_MAX_INSTANCES = 10;
 export const PUBLISH_MEMORY = '1GiB' as const;
 
 /**
+ * Reads the app waits on at launch and on every map pan (map, density, activity, nearby regions).
+ * Under 'gcf_gen1' 512MiB gives 0.333 vCPU (256MiB gave 0.167): module loading and request work take
+ * about half as long, so the billed CPU and memory seconds per request stay about the same. Idle cost
+ * is unchanged (minInstances 0); 10 map-read instances use 3.3 of the 20 vCPU. Owner decision, 9 Dec 2026.
+ */
+export const READ_MEMORY = '512MiB' as const;
+
+/**
  * Social Firestore triggers (likes, comments, saves, follows, post/profile writes, activity push).
  * Every handler is idempotent and re-reads current state inside a transaction, so parallel
  * instances cannot double-count or apply stale order. One instance queued a launch burst
