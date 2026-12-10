@@ -194,6 +194,8 @@ const TR: Record<string, string> = {
   "Admin authentication is not configured.": "Yönetici kimlik doğrulaması yapılandırılmamış.",
   "Admin edited": "Yönetici düzenledi",
   "Admin navigation": "Yönetim menüsü",
+  "Close menu": "Menüyü kapat",
+  "Menu": "Menü",
   "Admin role": "Yönetici rolü",
   "Admin roles": "Yönetici rolleri",
   "Admin roles could not be loaded.": "Yönetici rolleri yüklenemedi.",

@@ -265,6 +265,7 @@ p[role=alert] { border-color: rgba(255, 100, 124, .35); background: var(--danger
 .sidebarBrand { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; font-size: 17px; font-weight: 850; letter-spacing: -.01em; white-space: nowrap; }
 .sidebarBrand small { margin-left: auto; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .sidebar nav { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px 12px; }
+.navToggle { display: none; }
 .navGroup { display: grid; gap: 2px; }
 .navGroup + .navGroup { margin-top: 12px; }
 .navGroupLabel { margin: 0; padding: 0 12px 5px; color: var(--faint); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
@@ -617,57 +618,111 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:not(mai
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
-  .sidebarBrand { padding: 0 0 10px; }
-  .sidebar nav {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 6px;
-    margin: 0 -16px;
-    padding: 2px 16px 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+  /* Phone header: brand + a menu button naming the current section; links and account open below it. */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+    padding: 10px 16px;
   }
-  .sidebar nav::-webkit-scrollbar { display: none; }
-  .navGroup {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    gap: 6px;
-    flex: none;
-  }
-  .navGroupLabel { display: none; }
-  .sidebar nav a {
-    flex: none;
+  .sidebarBrand { padding: 0; min-width: 0; }
+  .sidebarBrand small { display: none; }
+  .navToggle {
     display: inline-flex;
     align-items: center;
-    min-height: 34px;
-    padding: 6px 12px;
-    white-space: nowrap;
+    gap: 10px;
+    max-width: 62vw;
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  .navToggleCurrent { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .navToggleIcon { font-size: 16px; line-height: 1; }
+  .sidebar nav {
+    grid-column: 1 / -1;
+    display: none;
+    margin: 0;
+    padding: 12px 0 4px;
+    max-height: calc(100dvh - 150px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sidebar nav[data-open="true"] { display: grid; gap: 14px; }
+  .navGroup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .navGroup + .navGroup { margin-top: 0; }
+  .navGroupLabel { grid-column: 1 / -1; padding: 0 2px 2px; }
+  .sidebar nav a {
+    min-height: 44px;
+    padding: 8px 12px;
+    white-space: normal;
+    line-height: 1.25;
     border: 1px solid var(--line);
   }
   .sidebar nav a[aria-current=page] { border-color: var(--cyan-line); }
   .sidebar nav a[aria-current=page]::before { display: none; }
-  .sidebarFooter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; padding: 10px 0 0; }
-  .sidebarFooter > span { font-size: 12px; }
+  .sidebarFooter { display: none; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; padding: 12px 0 4px; }
+  .sidebar:has(nav[data-open="true"]) .sidebarFooter { display: flex; }
+  .sidebarFooter > span { font-size: 12px; max-width: 100%; }
   .sidebarFooter > small:not(.securityOk) { display: none; }
   .sidebarActions { margin: 0 0 0 auto; }
-  .sidebarActions button.secondaryButton { min-height: 32px; padding: 5px 12px; }
+  .sidebarActions button.secondaryButton { min-height: 44px; padding: 5px 14px; }
   .topbar { position: static; height: auto; padding: 12px 16px; }
   .envBadge { display: none; }
   .page { padding: 22px 16px 48px; }
   .pageHeading { display: grid; }
   .pageHeading > .muted { text-align: left; }
-  .dataTable { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
-  .dataRow { min-width: 620px; padding: 13px 16px; }
-  .dataRow.moderation, .dataRow.anchor, .dataRow.place, .dataRow.analytics, .dataRow.user, .dataRow.post, .dataRow.audit, .dataRow.maintenance { min-width: 720px; }
-  .dataRow.header { display: grid; }
+  /* Tables become cards: title across the top, other cells two per line with their header as a label
+     (TableLabels.tsx copies it to data-label); cells holding forms or actions take the full width. */
+  .dataTable { overflow-x: visible; }
+  .dataRow,
+  .dataRow:is(.moderation, .anchor, .place, .analytics, .user, .post, .audit, .maintenance) {
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+    align-items: start;
+    padding: 14px 16px;
+  }
+  .dataRow.header { display: none; }
+  .dataRow > :first-child,
+  .dataRow > :has(form, details, button, textarea, select, input, .buttonRow, .decisionForm) { grid-column: 1 / -1; }
+  .dataRow > :is(span, time):not([class]) { display: block; }
+  .dataRow > [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    color: var(--faint);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  .dataRow time { white-space: normal; }
   .panelHeader { padding: 14px 16px; }
   .actionForm, .metricForm { grid-template-columns: 1fr 1fr; }
   .actionForm .wide, .metricForm .wide { grid-column: 1 / -1; }
   .popoverPanel { left: auto; right: auto; position: static; margin-top: 8px; width: 100%; }
   .decisionForm { min-width: 0; }
+  .decisionForm .buttonRow > button { flex: 1 1 auto; }
+  .filterBar select { min-width: 0; flex: 1 1 140px; }
+  /* Touch targets: at least 44px tall on phones. */
+  button, .button, .buttonLink, a.button, a.buttonLink, a.secondaryButton, .decisionForm button { min-height: 44px; }
+  :where(input:not([type=checkbox], [type=radio], [type=color], [type=range], [type=hidden], [type=file]), select) { min-height: 44px; }
+  input[type=file] { width: 100%; max-width: 100%; min-width: 0; }
+  details > summary { min-height: 44px; }
+  .dataRow small { word-break: normal; overflow-wrap: anywhere; }
+  .mapPickerZoom button { width: 44px; height: 44px; }
+  /* On phones the page's main list comes right after the heading; creation and bulk tools follow it. */
+  .page > .pageHeading { order: -2; }
+  .page > .primaryList { order: -1; }
+}
+/* iOS Safari zooms into any field under 16px on focus; keep fields at 16px on phones and touch screens. */
+@media (max-width: 860px), (pointer: coarse) {
+  input:not([type=checkbox], [type=radio], [type=color], [type=range], [type=hidden]), select, textarea,
+  .dataRow .decisionForm > input { font-size: 16px; }
 }
 @media (max-width: 460px) {
   .metricGrid { grid-template-columns: 1fr 1fr; }

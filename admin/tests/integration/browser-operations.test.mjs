@@ -130,6 +130,22 @@ for (const mobile of [false, true]) {
         if (mobile) await expect(mfa).toBeAttached(); // The compact layout hides the sidebar footer.
         else await expect(mfa).toBeVisible();
         await expect(page.locator('body')).not.toContainText('FIREBASE_SERVICE_ACCOUNT_JSON');
+        // Phones: nothing may push the page sideways (tables turn into cards, forms fit the width).
+        if (mobile) assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${path} overflows a 390px screen`);
+      }
+      if (mobile) {
+        // The section links sit behind a menu button that names the current page.
+        await page.goto(`${origin}/admin/dashboard`);
+        const links = page.getByRole('navigation', { name: 'Admin navigation' });
+        await expect(links.getByRole('link', { name: 'Users', exact: true })).toBeHidden();
+        const toggle = page.getByRole('button', { name: 'Menu: Dashboard', exact: true });
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await toggle.click();
+        await expect(page.getByRole('button', { name: 'Close menu', exact: true })).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.getByText('MFA verified', { exact: true })).toBeVisible();
+        await links.getByRole('link', { name: 'Users', exact: true }).click();
+        await expect(page.getByRole('heading', { level: 1, name: 'Users', exact: true })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Menu: Users', exact: true })).toHaveAttribute('aria-expanded', 'false');
       }
       assert.deepEqual(errors, [], 'Protected pages must hydrate without browser exceptions');
     }, mobile);

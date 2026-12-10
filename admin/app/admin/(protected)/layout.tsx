@@ -2,6 +2,7 @@ import { requireAdmin } from '../../../lib/admin';
 import { getI18n } from '../../../lib/i18n-server';
 import SignOutButton from './SignOutButton';
 import AdminNav, { type NavGroup } from './AdminNav';
+import TableLabels from './TableLabels';
 import LanguageSwitcher from '../LanguageSwitcher';
 
 const navigation: NavGroup[] = [
@@ -43,7 +44,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <div className="adminFrame">
       <aside className="sidebar">
         <div className="sidebarBrand"><span className="brandMark small">L</span><span>LociDrop</span><small>{t('Admin')}</small></div>
-        <AdminNav groups={groups} label={t('Admin navigation')} />
+        <AdminNav groups={groups} label={t('Admin navigation')} menuLabel={t('Menu')} closeLabel={t('Close menu')} />
         <div className="sidebarFooter">
           <span>{admin.user.email ?? admin.user.id}</span>
           <small>{admin.roles.join(', ').replaceAll('_', ' ')}</small>
@@ -59,6 +60,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <span className="envBadge">{t('Production controls')}</span>
         </header>
         <main id="main" tabIndex={-1}>{children}</main>
+        <TableLabels />
       </div>
     </div>
   );

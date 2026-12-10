@@ -53,7 +53,7 @@ export default async function UsersPage({ searchParams }: Readonly<{ searchParam
       {canManageProfiles ? <PersonaBulkRefresh /> : null}
       <PersonaTransfer canImport={admin.permissions.has('users.create')} canExport={canExportAllUsers} exportStepUpRequired={needsStepUp(admin, 'users.full_export')} />
       {admin.permissions.has('notifications.send') ? <BulkNotificationForm /> : null}
-      <section className="panel" aria-label={t('User profiles')}>
+      <section className="panel primaryList" aria-label={t('User profiles')}>
         <div className="panelHeader">
           <form method="get" className="inlineSearch">
             <input name="q" defaultValue={q} placeholder={t('Search by handle prefix')} aria-label={t('Search users by handle')} />
