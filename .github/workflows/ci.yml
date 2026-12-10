@@ -167,8 +167,9 @@ jobs:
     runs-on: macos-26
     permissions:
       contents: read
-    # Native + 52 UI tests take 52-57 minutes on hosted macOS runners (Nov 2026); 50 cancelled green runs.
-    timeout-minutes: 75
+    # Native + 52 UI tests take 52-71 minutes on hosted macOS runners (Nov-Dec 2026); 50 cancelled green runs.
+    # The headroom also covers a one-off iOS platform download when the image lacks a usable simulator.
+    timeout-minutes: 90
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
