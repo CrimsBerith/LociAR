@@ -30,7 +30,7 @@
     "@firebase/rules-unit-testing": "^5.0.0",
     "@types/node": "^22.20.7",
     "firebase": "^12.3.0",
-    "firebase-tools": "^15.37.0",
+    "firebase-tools": "^15.38.1",
     "typescript": "^5.9.2"
   },
   "overrides": {
