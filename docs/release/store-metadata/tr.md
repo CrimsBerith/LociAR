@@ -20,7 +20,7 @@ Mekânsal Hikâyeler ve Paylaşım
 Gerçek yüzeylere mesaj ve GIF'ler sabitle! Çevrendeki mekân notlarını ve yerel ipuçlarını AR ile tam bırakıldıkları yerde keşfet.
 ```
 
-## Description (1580/4000)
+## Description (1536/4000)
 
 ```text
 Gerçek dünyayı dijital hikâyelerle zenginleştirin.
@@ -32,7 +32,7 @@ LociDrop, kısa mesajlarınızı ve GIF'lerinizi gerçek yüzeylere (masa, zemin
 • Yakında keşfet: Çevrenizdeki gönderileri haritada görün, AR'da açın.
 • Konum notları: Tam bulunduğunuz noktaya ipucu bırakın ("Wi-Fi şifresi kasada"); en çok beğenilen notlar üstte görünür, Her Zaman konum izniyle beğenilen bir not oraya vardığınızda bildirim olarak gelebilir.
 • Sosyal: Beğenin, yorum yapın, koleksiyonlara kaydedin; beğeni ve yorumlar için bildirim alın.
-• Güvenli topluluk: tüm gönderiler yayından önce otomatik filtreden geçer, korumalı bölgeler ve 18+ içerik engellenir, birden fazla kullanıcının şikâyet ettiği içerik otomatik gizlenir, şikâyetler 24 saat içinde incelenir ve herkesi şikâyet edebilir veya engelleyebilirsiniz.
+• Güvenli topluluk: tüm gönderiler yayından önce otomatik filtreden geçer, birden fazla kullanıcının şikâyet ettiği içerik otomatik gizlenir, şikâyetler 24 saat içinde incelenir ve herkesi şikâyet edebilir veya engelleyebilirsiniz.
 • Verileriniz sizin: Hesabınızı ve tüm verilerinizi profilinizden istediğiniz an kalıcı olarak silebilirsiniz.
 
 GİZLİLİK

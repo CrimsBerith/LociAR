@@ -20,7 +20,7 @@ Fija notas en lugares reales
 ¡Fija mensajes y GIF en superficies reales! Descubre notas y consejos locales en AR justo donde se dejaron. Explora tu entorno.
 ```
 
-## Description (1680/4000)
+## Description (1620/4000)
 
 ```text
 Deja notas en lugares reales.
@@ -32,7 +32,7 @@ FUNCIONES
 • Descubre cerca: ve publicaciones a tu alrededor en el mapa y ábrelas en AR.
 • Notas de lugar: deja un consejo justo donde estás («La contraseña del Wi-Fi está en la caja»); las notas con más me gusta aparecen primero y, con acceso a la ubicación «Siempre», una nota con me gusta puede avisarte al llegar.
 • Social: da me gusta, comenta, guarda en colecciones y recibe avisos de me gusta y comentarios.
-• Comunidad segura: cada publicación pasa un filtro automático antes de hacerse pública, los lugares protegidos y el contenido +18 están bloqueados, el contenido denunciado por varios usuarios se oculta automáticamente, las denuncias se revisan en 24 horas y puedes denunciar o bloquear a cualquiera.
+• Comunidad segura: cada publicación pasa un filtro automático antes de hacerse pública, el contenido denunciado por varios usuarios se oculta automáticamente, las denuncias se revisan en 24 horas y puedes denunciar o bloquear a cualquiera.
 • Tus datos, tu decisión: elimina tu cuenta y todos sus datos de forma permanente desde tu perfil cuando quieras.
 
 PRIVACIDAD

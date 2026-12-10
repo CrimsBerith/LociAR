@@ -20,7 +20,7 @@ Des notes sur des lieux réels
 Épinglez messages et GIF sur de vraies surfaces ! Découvrez des notes et conseils locaux en AR pile là où ils ont été laissés.
 ```
 
-## Description (1822/4000)
+## Description (1771/4000)
 
 ```text
 Laissez des notes dans des lieux réels.
@@ -32,7 +32,7 @@ FONCTIONNALITÉS
 • Découvrez autour de vous : voyez les publications proches sur la carte et ouvrez-les en AR.
 • Notes de lieu : laissez un conseil exactement là où vous êtes (« Le mot de passe Wi-Fi est à la caisse ») ; les notes les plus aimées apparaissent en premier et, avec l'accès à la position « Toujours », une note aimée peut vous prévenir à votre arrivée.
 • Social : aimez, commentez, enregistrez dans des collections et soyez notifié des j'aime et des commentaires.
-• Communauté sûre : chaque publication passe un filtre automatique avant d'être publiée, les lieux protégés et le contenu 18+ sont bloqués, le contenu signalé par plusieurs personnes est masqué automatiquement, les signalements sont examinés sous 24 heures, et vous pouvez signaler ou bloquer n'importe qui.
+• Communauté sûre : chaque publication passe un filtre automatique avant d'être publiée, le contenu signalé par plusieurs personnes est masqué automatiquement, les signalements sont examinés sous 24 heures, et vous pouvez signaler ou bloquer n'importe qui.
 • Vos données, votre choix : supprimez définitivement votre compte et toutes ses données depuis votre profil à tout moment.
 
 CONFIDENTIALITÉ

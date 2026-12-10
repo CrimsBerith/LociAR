@@ -20,7 +20,7 @@ Pin notes to real places
 Pin messages and GIFs to real surfaces! Discover location notes and local tips around you in AR, right where they were left.
 ```
 
-## Description (1481/4000)
+## Description (1435/4000)
 
 ```text
 Leave notes on real places.
@@ -32,7 +32,7 @@ FEATURES
 • Discover nearby: see posts around you on the map and open them in AR.
 • Location notes: leave a tip at the exact spot where you stand ("Wi-Fi password is at the counter"); the most-liked notes come first, and with Always location access a liked note can notify you when you arrive.
 • Social: like, comment, save to collections and get notified about likes and comments.
-• Safe community: every post passes an automatic filter before it goes live, protected places and 18+ content are blocked, content reported by several users is hidden automatically, reports are reviewed within 24 hours, and you can report or block anyone.
+• Safe community: every post passes an automatic filter before it goes live, content reported by several users is hidden automatically, reports are reviewed within 24 hours, and you can report or block anyone.
 • Your data, your choice: permanently delete your account and all its data from your profile at any time.
 
 PRIVACY

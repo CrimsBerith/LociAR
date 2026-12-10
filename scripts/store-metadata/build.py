@@ -14,6 +14,8 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 OUT = os.path.join(ROOT, 'docs', 'release', 'store-metadata')
 LANGS = ['tr', 'en', 'de', 'es', 'fr', 'pt', 'ru', 'ar', 'hi', 'bn', 'ja', 'zh-Hans']
 LIMITS = {'name': 30, 'subtitle': 30, 'promotionalText': 140, 'description': 4000, 'keywords': 100, 'whatsNew': 4000}
+# Guideline 1.1 (1.0.1 rejected 10 Dec 2026): store copy must not mention adult content, even as blocked.
+ADULT_TERMS = ['18+', '+18', '18歳', 'البالغين', 'adult', 'yetişkin']
 # Guideline 2.3.7: no other apps' or companies' names in keywords.
 BANNED_KEYWORDS = {'spotify', 'youtube', 'instagram', 'x', 'facebook', 'google', 'apple', 'arcore', 'tiktok'}
 TITLES = [('name', 'Name'), ('subtitle', 'Subtitle'), ('promotionalText', 'Promotional Text'),
@@ -33,6 +35,10 @@ def problems_for(lang, entry):
         problems.append(f'{lang}: keywords must be comma separated without spaces or empty items')
     if len({k.lower() for k in keywords}) != len(keywords):
         problems.append(f'{lang}: duplicate keywords')
+    for field in ('name', 'subtitle', 'promotionalText', 'description', 'keywords', 'whatsNew'):
+        found = [term for term in ADULT_TERMS if term in entry.get(field, '').lower()]
+        if found:
+            problems.append(f'{lang}: {field} mentions adult content {found} (guideline 1.1)')
     banned = BANNED_KEYWORDS & {k.lower() for k in keywords}
     if banned:
         problems.append(f'{lang}: trademarks in keywords {sorted(banned)}')
