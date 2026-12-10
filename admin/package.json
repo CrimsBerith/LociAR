@@ -18,7 +18,7 @@
     "@google-cloud/vision": "^5.3.7",
     "firebase": "^12.3.0",
     "firebase-admin": "^14.5.1",
-    "next": "16.4.6",
+    "next": "16.5.1",
     "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^24.19.4",
     "@types/qrcode": "^1.5.5",
     "@types/react": "~19.3.3",
