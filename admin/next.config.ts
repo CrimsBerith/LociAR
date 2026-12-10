@@ -28,7 +28,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Language-first legal URLs (/en/terms) resolve to the canonical /terms/en page. Redirects run
     // before the public-site proxy, so these paths never reach its 404 rule.
-    return ['privacy', 'terms', 'support'].map(page => ({ source: `/en/${page}`, destination: `/${page}/en`, permanent: true }));
+    // A bare /admin (bookmark, typed URL) goes to the dashboard; the proxy then sends signed-out visitors to login.
+    return [
+      { source: '/admin', destination: '/admin/dashboard', permanent: false },
+      ...['privacy', 'terms', 'support'].map(page => ({ source: `/en/${page}`, destination: `/${page}/en`, permanent: true })),
+    ];
   },
   turbopack: {
     root: process.cwd(),

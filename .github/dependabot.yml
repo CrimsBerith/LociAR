@@ -1,24 +1,21 @@
 version: 2
 updates:
+  # One npm entry for both packages. tldts is pinned to the same release in functions/ and admin/
+  # (functions/test/moderation.test.mjs), so it must move in a single pull request for both directories;
+  # separate per-directory bumps fail CI (10 Dec 2026).
   - package-ecosystem: npm
-    directory: /functions
+    directories: [/functions, /admin]
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
     groups:
-      functions-minor-patch:
+      tldts:
+        patterns: [tldts]
+        group-by: dependency-name
+      npm-minor-patch:
         update-types: [minor, patch]
+        exclude-patterns: [tldts]
     ignore:
       # Major versions are upgraded deliberately, with the emulator suite (see .github/workflows/ci.yml).
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-  - package-ecosystem: npm
-    directory: /admin
-    schedule: { interval: weekly }
-    open-pull-requests-limit: 5
-    groups:
-      admin-minor-patch:
-        update-types: [minor, patch]
-    ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: swift

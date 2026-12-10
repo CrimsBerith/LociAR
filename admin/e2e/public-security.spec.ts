@@ -52,6 +52,11 @@ test('auth callback fails closed without one-time link tokens', async ({ page })
   await expect(page.getByRole('link', { name: 'Return to admin sign in' })).toHaveAttribute('href', '/admin/login');
 });
 
+test('a bare /admin URL leads signed-out visitors to sign in instead of a 404', async ({ page }) => {
+  await page.goto('/admin');
+  await expect(page).toHaveURL(/\/admin\/login(\?|$)/);
+});
+
 test('cross-origin session persistence is rejected before token validation', async ({ request, baseURL }) => {
   const response = await request.post('/api/auth/session', {
     headers: {

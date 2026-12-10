@@ -3,7 +3,7 @@ import { apiError, enforceRateLimit, requireSameOrigin, unauthorized } from '../
 import { requireAdminApi } from '../../../../../../lib/admin';
 import { createUserInvitation } from '../../../../../../lib/admin-invite';
 import { isKnownRole } from '../../../../../../lib/rbac';
-import { idempotencyKey, parseJson, requiredString } from '../../../../../../lib/validation';
+import { idempotencyKey, isEmailAddress, parseJson, requiredString } from '../../../../../../lib/validation';
 
 /**
  * Records an invitation and makes sure a Firebase Auth user exists for the email. The admin UI then
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     const rateLimitError = await enforceRateLimit(access.context.user.id, permission, 5, 600);
     if (rateLimitError) return rateLimitError;
     const email = requiredString(body.email, 'email', 3, 320).toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!isEmailAddress(email)) {
       return NextResponse.json({ error: 'A valid email is required' }, { status: 400 });
     }
     const handle = body.handle == null ? null : requiredString(body.handle, 'handle', 3, 40);
