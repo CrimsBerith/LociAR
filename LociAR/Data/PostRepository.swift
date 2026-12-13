@@ -123,6 +123,9 @@ final class FirestorePostRepository: PostRepository, @unchecked Sendable {
         } catch let error as WorldMapCodec.CodecError {
             // Retrying cannot make the map smaller: fail permanently with an actionable message.
             throw PostPublishError.rejected(error.localizedDescription)
+        } catch BackendCallError.rejected(_, let message, let reason) where reason == "identity_unverified" || reason == "rate_limited" {
+            // beginWorldMapUpload refused the account itself: background retries would only repeat it.
+            throw PostPublishError.rejected(Self.serverMessage(message, reason: reason))
         }
         let post = try await MediaAssetStore.uploadLocalAssets(in: worldMapReadyPost)
         guard let geo = post.anchorBundle.anchor.geoPose else { throw PostContractError.missingGeoPose }

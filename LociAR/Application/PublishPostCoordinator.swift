@@ -84,6 +84,8 @@ final class PublishPostCoordinator: PublishPostUseCase {
             return .queued(.offline)
         }
         onPersisted()
+        SyncQueueProcessor.foregroundInFlight.insert(postID)
+        defer { SyncQueueProcessor.foregroundInFlight.remove(postID) }
         do {
             let receipt = try await postRepository.publish(post, mayAlreadyExist: mayAlreadyExist)
             await MediaAssetStore.removeLocalAssets(in: post)

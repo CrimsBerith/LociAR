@@ -16,7 +16,7 @@ import { validCoordinates, UNLOCK_TTL_MS, SPOT_JOIN_RADIUS_M, SPOT_MEMBERSHIP_VE
 import { postHiddenByBlocks, type BlockSets } from './visibility';
 import { MEMORY_LIMITS_ENABLED, WindowLimiter } from './memoryLimits';
 import { reasonError } from './errors';
-import { mapCellCandidates, mapCellsAuthorFenced, mapCellsEnabled, MAP_CELL_MAX_RADIUS_M } from './mapCells';
+import { geohashIndexReady, mapCellCandidates, mapCellsAuthorFenced, mapCellsEnabled, MAP_CELL_MAX_RADIUS_M } from './mapCells';
 
 /**
  * The app asks for 120 m (AR) and 1 km (map). Larger areas are clamped and each request scans a
@@ -279,7 +279,8 @@ async function scanNearby({ lat, lng, radius }: SearchArea, luid: string, blocke
 const started=Date.now();
   // Turned on only after every legacy coordinate has been backfilled and verified.
   // Polar/whole-Earth searches retain the complete latitude-range fallback.
-  const migrated=(await db.collection('system').doc('geo_queries').get()).get('geohash_index_version')===1;
+  // Cached per instance for a minute, like the map-cell flags in the same document.
+  const migrated=await geohashIndexReady();
   const prefixes=migrated?geohashCoverPrefixes(lat,lng,radius):[];
   const delta=radius/6_371_008.8*180/Math.PI;
   const queries=prefixes.length?prefixes.map(prefix=>db.collection('posts').orderBy('geohash').orderBy('__name__').startAt(prefix).endAt(prefix+'\uf8ff'))

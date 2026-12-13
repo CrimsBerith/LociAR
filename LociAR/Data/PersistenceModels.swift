@@ -106,6 +106,7 @@ enum LocalAccountDeletion {
                     context.delete(preference)
                 }
                 try context.save()
+                CampaignArrivalService.forgetStoredLocationData(for: owner, includingPreferences: true)
                 await HiddenPostStore.shared.clear(owner: raw)
                 await BlockListCache.shared.invalidate()
                 AvatarURLCache.shared.clear()

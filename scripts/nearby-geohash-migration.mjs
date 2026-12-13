@@ -63,7 +63,12 @@ async function main(args) {
   const { initializeApp } = require('firebase-admin/app'), { getFirestore, FieldValue } = require('firebase-admin/firestore');
   initializeApp({ projectId: PROJECT });
   const db = getFirestore(), marker = db.collection('system').doc('geo_queries');
-  if (apply) await marker.set({ geohash_index_version: 0 }, { merge: true });
+  if (apply) {
+    await marker.set({ geohash_index_version: 0 }, { merge: true });
+    // Function instances cache this flag for a minute (mapCells.ts indexFlags): wait until all have
+    // switched to the latitude scan before rewriting geohash fields.
+    await new Promise(resolve => setTimeout(resolve, 65_000));
+  }
   const before = await scan(db, apply), after = apply ? await scan(db, false) : before;
   if (apply && after.complete && after.mismatches === 0) await marker.set({ geohash_index_version: 1, verified_at: FieldValue.serverTimestamp() }, { merge: true });
   if (apply && after.mismatches !== 0) throw new Error('Verification found mismatched coordinates; indexed queries remain disabled.');

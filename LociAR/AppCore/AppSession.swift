@@ -146,8 +146,12 @@ final class AppSession {
 
     func cancelPasswordRecovery() async {
         operationGeneration += 1
+        let recoveringUserID: UUID? = if case let .passwordRecovery(user) = phase { user.id } else { nil }
         await NotificationService.shared.prepareForSignOut()
         await authRepository.signOut()
+        if let recoveringUserID {
+            CampaignArrivalService.forgetStoredLocationData(for: recoveringUserID, includingPreferences: false)
+        }
         phase = .signedOut
     }
 
@@ -249,6 +253,10 @@ final class AppSession {
 
     func signOut() async {
         operationGeneration += 1
+        let signingOutUserID: UUID? = switch phase {
+        case let .signedIn(user), let .passwordRecovery(user): user.id
+        default: nil
+        }
         authObservationTask?.cancel()
         authObservationTask = nil
         ClientReadCaches.setViewer(nil)
@@ -259,6 +267,11 @@ final class AppSession {
         if shouldSignOutRemotely { await authRepository.signOut() }
         ClientReadCaches.clear() // Also discard work started while push/Auth sign-out was draining.
         AvatarURLCache.shared.clear()
+        // Region monitoring stops once `phase` is signed out (UserContextService.setUser(nil)); also
+        // drop the coordinates and the learned usual place this device kept for the account.
+        if shouldSignOutRemotely, let signingOutUserID {
+            CampaignArrivalService.forgetStoredLocationData(for: signingOutUserID, includingPreferences: false)
+        }
         phase = .signedOut
         // Observe again now that sign-out has finished, so a later Auth change (a sign-in completed
         // elsewhere, an expired session) reaches the UI without waiting for a foreground transition.
