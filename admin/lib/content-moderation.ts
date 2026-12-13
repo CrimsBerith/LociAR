@@ -43,11 +43,18 @@ function normalize(text: string): string {
 }
 
 // Trailing or leading "!" and "|" are punctuation, not the leet "i": "fuck!" must not read as "fucki".
-const EDGE_PUNCTUATION = /[!|]+(?=[^\p{L}\p{M}\p{N}!|$@]|$)|(?<=^|[^\p{L}\p{M}\p{N}!|$@])[!|]+/gu;
+// Each run is matched once from its start, so the scan stays linear on long "!!!!" runs.
+const PUNCTUATION_RUN = /(?<![!|])[!|]+/gu;
+const WORD_CHAR = /[\p{L}\p{M}\p{N}$@]/u;
+
+function stripEdgePunctuation(text: string): string {
+  return text.replaceAll(PUNCTUATION_RUN, (run: string, offset: number) =>
+    WORD_CHAR.test(text[offset - 1] ?? '') && WORD_CHAR.test(text[offset + run.length] ?? '') ? run : ' ');
+}
 
 export function containsBlockedTerm(text: string): boolean {
   // Both readings are checked, because a leading "|" or "!" can still stand for "i".
-  return matchesBlocked(normalize(text)) || matchesBlocked(normalize(text.replace(EDGE_PUNCTUATION, ' ')));
+  return matchesBlocked(normalize(text)) || matchesBlocked(normalize(stripEdgePunctuation(text)));
 }
 
 function matchesBlocked(clean: string): boolean {

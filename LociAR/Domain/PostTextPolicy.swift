@@ -43,14 +43,36 @@ enum PostTextPolicy {
         return nil
     }
 
-    /// Trailing or leading "!" and "|" are punctuation, not the leet "i": "fuck!" must not read as "fucki".
-    nonisolated private static let edgePunctuation = regex(#"[!|]+(?=[^\p{L}\p{M}\p{N}!|$@]|$)|(?<=^|[^\p{L}\p{M}\p{N}!|$@])[!|]+"#)
-
     nonisolated static func containsBlockedTerm(_ text: String) -> Bool {
         // Both readings are checked, because a leading "|" or "!" can still stand for "i".
-        let ns = text as NSString
-        let stripped = edgePunctuation.stringByReplacingMatches(in: text, range: NSRange(location: 0, length: ns.length), withTemplate: " ")
-        return matchesBlocked(normalize(text)) || matchesBlocked(normalize(stripped))
+        matchesBlocked(normalize(text)) || matchesBlocked(normalize(strippingEdgePunctuation(text)))
+    }
+
+    /// Trailing or leading "!" and "|" are punctuation, not the leet "i": "fuck!" must not read as "fucki".
+    /// A run stays only between two word characters (letters, marks, numbers, `$`, `@`).
+    nonisolated private static func strippingEdgePunctuation(_ text: String) -> String {
+        let scalars = Array(text.unicodeScalars)
+        var result = String.UnicodeScalarView(), index = 0
+        while index < scalars.count {
+            guard scalars[index] == "!" || scalars[index] == "|" else { result.append(scalars[index]); index += 1; continue }
+            var end = index
+            while end < scalars.count, scalars[end] == "!" || scalars[end] == "|" { end += 1 }
+            let inside = index > 0 && isWordScalar(scalars[index - 1]) && end < scalars.count && isWordScalar(scalars[end])
+            if inside { result.append(contentsOf: scalars[index..<end]) } else { result.append(" ") }
+            index = end
+        }
+        return String(result)
+    }
+
+    nonisolated private static func isWordScalar(_ scalar: Unicode.Scalar) -> Bool {
+        if scalar == "$" || scalar == "@" { return true }
+        switch scalar.properties.generalCategory {
+        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
+             .nonspacingMark, .spacingMark, .enclosingMark, .decimalNumber, .letterNumber, .otherNumber:
+            return true
+        default:
+            return false
+        }
     }
 
     nonisolated private static func matchesBlocked(_ clean: String) -> Bool {
