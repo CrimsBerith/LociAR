@@ -16,6 +16,13 @@ service firebase.storage {
       let claim = firestore.get(/databases/(default)/documents/storage_reclamations/$(postId.lower())).data;
       return claim.state == 'draft' && claim.creator_id == request.auth.token.luid;
     }
+    // draftNotReclaimed plus the anchor binding, in one lookup. Drafts opened by builds before
+    // anchor binding carry no anchor_id and keep the old any-anchor rule.
+    function draftAcceptsFile(postId, file) {
+      let claim = firestore.get(/databases/(default)/documents/storage_reclamations/$(postId.lower())).data;
+      return claim.state == 'draft' && claim.creator_id == request.auth.token.luid
+        && (claim.get('anchor_id', null) == null || file.lower() == claim.anchor_id + '.lociarmap');
+    }
     function under(mb) { return request.resource.size < mb * 1024 * 1024; }
 
     // Photo/video posts were removed: no uploads to the legacy post-layer-assets / post-video-assets
@@ -42,8 +49,9 @@ service firebase.storage {
     }
     match /post-world-maps/{luid}/{postId}/{file} {
       allow read: if signedIn() && uuid(postId) && mapAccess(postId, luid, file);
-      // One file per anchor (`<anchorId>.lociarmap`); createPost removes the unpublished ones.
-      allow create: if resource == null && activeOwner(luid) && uuid(postId) && draftNotReclaimed(postId) && under(20)
+      // One file per anchor (`<anchorId>.lociarmap`); createPost removes the unpublished ones. A draft
+      // bound by beginWorldMapUpload takes only its current anchor's file, so one slot is one upload.
+      allow create: if resource == null && activeOwner(luid) && uuid(postId) && draftAcceptsFile(postId, file) && under(20)
         && request.resource.size > 0 && file.matches('[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\.lociarmap')
         && request.resource.contentType == 'application/x-lociarmap';
       allow update: if false;

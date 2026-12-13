@@ -186,9 +186,11 @@ test('profiles need a session and follow edges are readable only by the people t
   await assertFails(getDocs(query(collection(as(DAVE), 'follows'), where('following_id', '==', BOB))));
 });
 
-test('anyone reads active public posts; pending only by creator', async () => {
+test('only the creator reads a post directly; everyone else goes through the server projection', async () => {
   const anon = env.unauthenticatedContext().firestore();
-  await assertSucceeds(getDoc(doc(anon, 'posts', POST)));
+  await assertFails(getDoc(doc(anon, 'posts', POST)), 'signed-out readers use readPublicContent');
+  await assertFails(getDoc(doc(as(ALICE), 'posts', POST)), 'the raw document bypasses the projection and dense-spot lock');
+  await assertSucceeds(getDoc(doc(as(BOB), 'posts', POST)));
   await assertFails(getDoc(doc(anon, 'posts', PENDING)));
   await assertFails(getDoc(doc(as(ALICE), 'posts', PENDING)));
   await assertSucceeds(getDoc(doc(as(BOB), 'posts', PENDING)));

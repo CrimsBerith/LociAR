@@ -45,6 +45,16 @@ test('owners upload into their own draft only and committed maps are immutable',
   await assertFails(uploadBytes(ref(as(ALICE), `post-world-maps/${ALICE}/${ACTIVE}/anchor.exe`), jpeg, { contentType: 'application/octet-stream' }));
 });
 
+test('a draft bound to an anchor takes only that anchor\'s map file', async () => {
+  const BOUND = '77777777-7777-4777-8777-777777777777';
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(),'storage_reclamations',BOUND),{creator_id:ALICE,state:'draft',anchor_id:ANCHOR}); });
+  await assertFails(uploadBytes(ref(as(ALICE), `post-world-maps/${ALICE}/${BOUND}/${OTHER_ANCHOR}.lociarmap`), jpeg, { contentType: 'application/x-lociarmap' }), 'one bound slot is one file');
+  await assertSucceeds(uploadBytes(ref(as(ALICE), `post-world-maps/${ALICE}/${BOUND}/${ANCHOR}.lociarmap`), jpeg, { contentType: 'application/x-lociarmap' }));
+  // A re-pin moves the binding (beginWorldMapUpload counts it against the hourly draft quota).
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(),'storage_reclamations',BOUND),{creator_id:ALICE,state:'draft',anchor_id:OTHER_ANCHOR}); });
+  await assertSucceeds(uploadBytes(ref(as(ALICE), `post-world-maps/${ALICE}/${BOUND}/${OTHER_ANCHOR}.lociarmap`), jpeg, { contentType: 'application/x-lociarmap' }));
+});
+
 test('photo/video post uploads are closed (text + social links only)', async () => {
   await assertFails(uploadBytes(ref(as(ALICE), `post-layer-assets/${ALICE}/p1/layers/a.jpg`), jpeg, { contentType: 'image/jpeg' }));
   await assertFails(uploadBytes(ref(as(ALICE), `post-video-assets/${ALICE}/p1/v.mp4`), jpeg, { contentType: 'video/mp4' }));

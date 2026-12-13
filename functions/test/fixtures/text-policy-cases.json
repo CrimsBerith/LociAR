@@ -463,5 +463,45 @@
   "text": "Nice view.Fun place",
   "blocked": false,
   "link": false
+ },
+ {
+  "text": "fuck!",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "siktir!!",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "AMCIK!",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "f u c k!",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "!fuck",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "b|tch!",
+  "blocked": true,
+  "link": false
+ },
+ {
+  "text": "Wow!!",
+  "blocked": false,
+  "link": false
+ },
+ {
+  "text": "Ne güzel! Teşekkürler!",
+  "blocked": false,
+  "link": false
  }
 ]

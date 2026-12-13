@@ -87,12 +87,9 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      allow get: if (resource.data.get('is_anonymous', false) != true
-          && resource.data.get('note_kind', '') != 'location'
-          && resource.data.status == 'active' && resource.data.visibility == 'public'
-          && resource.data.get('age_rating', 'all') != '18_plus' && resource.data.get('deleted_at', null) == null
-          && activeAccount(resource.data.creator_id) && (!signedIn() || !blockedBy(resource.data.creator_id)))
-        || (signedIn() && resource.data.creator_id == me() && activeAccount(me()));
+      // Other people's posts come only through readPublicContent: the raw document holds fields the
+      // projection strips and the dense-spot lock hides, and suspended authors are not fenced here.
+      allow get: if signedIn() && resource.data.creator_id == me() && activeAccount(me());
       // Public feeds use readPublicContent so account fences and bidirectional blocks do not
       // exceed Firestore's per-query document access budget or omit qualifying later pages.
       allow list: if signedIn() && resource.data.creator_id == me() && activeAccount(me());

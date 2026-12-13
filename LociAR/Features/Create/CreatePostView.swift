@@ -194,7 +194,10 @@ struct CreatePostView: View {
                             .frame(maxWidth: .infinity, minHeight: LociTheme.Control.formButtonHeight)
                             .buttonStyle(LociPrimaryButtonStyle())
                         } else {
-                            Button("Tekrar dene", systemImage: "arrow.clockwise") { Task { _ = await engine.prepareNewPinSession() } }
+                            Button("Tekrar dene", systemImage: "arrow.clockwise") {
+                                // The retry starts a new camera owner; keep its generation so closing the editor stops it.
+                                Task { _ = await engine.prepareNewPinSession { placementSessionGeneration = $0 } }
+                            }
                                 .frame(maxWidth: .infinity, minHeight: LociTheme.Control.formButtonHeight)
                                 .buttonStyle(LociPrimaryButtonStyle())
                         }

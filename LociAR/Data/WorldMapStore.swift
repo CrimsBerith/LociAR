@@ -143,14 +143,17 @@ final class WorldMapStore: WorldMapRepository, @unchecked Sendable {
     private func upload(_ package: SavedWorldMapPackage, userID: UUID, draftID: UUID, mayAlreadyExist: Bool) async throws -> WorldLockPersistence {
         guard FirebaseIdentity.currentLUID() == userID else { throw AuthFlowError.notSignedIn }
         guard package.mapData.count >= 64 else { throw StoreError.invalidSize }
-        struct Payload: Encodable { let userId: String; let postId: String }
+        // anchorId binds the draft to this map file: Storage then refuses any other file name under it.
+        struct Payload: Encodable { let userId: String; let postId: String; let anchorId: String }
         struct Response: Decodable { let admitted: Bool }
         let raw = package.mapData
         // Compression runs on the device while the server admits the draft: neither needs the other.
         let encoding = Task.detached(priority: .userInitiated) { try WorldMapCodec.encode(raw) }
         let response: Response
         do {
-            response = try await CallableClient(region: AppConfiguration.load().firebase?.functionsRegion ?? "us-central1").call("beginWorldMapUpload", payload: Payload(userId: FirebaseIdentity.key(userID), postId: FirebaseIdentity.key(draftID)))
+            response = try await CallableClient(region: AppConfiguration.load().firebase?.functionsRegion ?? "us-central1").call("beginWorldMapUpload", payload: Payload(
+                userId: FirebaseIdentity.key(userID), postId: FirebaseIdentity.key(draftID),
+                anchorId: FirebaseIdentity.key(package.persistence.originalNativeAnchorId)))
         } catch {
             encoding.cancel()
             throw error

@@ -249,13 +249,16 @@ export const mapDraftQuotaRef = (luid: string, nowMs: number) =>
   db.collection('post_quota').doc(`${luid}_m${Math.floor(nowMs / 3_600_000)}`);
 
 /** A map draft has one immutable locator and one owner. It never consumes a post quota; opening a
- * new draft counts against HOURLY_MAP_DRAFT_LIMIT. Expired/reclaimed/committed drafts cannot be
+ * new draft, or binding it to a new anchor, counts against HOURLY_MAP_DRAFT_LIMIT. Expired/reclaimed/committed drafts cannot be
  * reopened by a stale upload attempt. */
 export const beginWorldMapUpload = onCall({ enforceAppCheck: ENFORCE_APP_CHECK, maxInstances: CALLABLE_MAX_INSTANCES }, async request => {
   const caller = requireCaller(request);
   if (isWarmup(request)) return warmInstance();
-  const postId = (request.data as { postId?: unknown })?.postId;
+  const { postId, anchorId } = (request.data ?? {}) as { postId?: unknown; anchorId?: unknown };
   if (!isUUID(postId)) throw new HttpsError('invalid-argument', 'Invalid post ID');
+  // Builds before anchor binding send no anchorId; storage.rules keeps their old one-folder rule.
+  if (anchorId !== undefined && anchorId !== null && !isUUID(anchorId)) throw new HttpsError('invalid-argument', 'Invalid anchor ID');
+  const anchor = typeof anchorId === 'string' ? anchorId.toLowerCase() : null;
   // Same identity gate as createPost: an account that cannot publish has no use for a map draft.
   if (!mayPublishAnonymously(caller)) {
     throw reasonError('permission-denied', 'A verified Apple or email identity is required', 'identity_unverified');
@@ -268,14 +271,20 @@ export const beginWorldMapUpload = onCall({ enforceAppCheck: ENFORCE_APP_CHECK, 
     const quotaRef = mapDraftQuotaRef(caller.luid, nowMs);
     const [claim, post, quota] = await tx.getAll(db.collection('storage_reclamations').doc(id), db.collection('posts').doc(id), quotaRef);
     if (post.exists || claim.exists && (claim.get('state') !== 'draft' || claim.get('creator_id') !== caller.luid)) throw reasonError('failed-precondition', 'Map draft is no longer writable', 'draft_expired');
-    if (!claim.exists) {
-      // Only opening a new draft counts; a retry of the same draft is free.
+    // Storage accepts only `<anchor_id>.lociarmap` under a bound draft, so each opened slot is one file.
+    // Opening a draft or moving it to a new anchor (a re-pin) counts; a retry of the same slot is free.
+    const opensSlot = !claim.exists || anchor !== null && claim.get('anchor_id') !== anchor;
+    if (opensSlot) {
       const count = Number(quota.get('count') ?? 0);
       if (!Number.isFinite(count) || count >= HOURLY_MAP_DRAFT_LIMIT) {
         throw reasonError('resource-exhausted', 'Map draft limit reached for this account', 'rate_limited');
       }
       tx.set(quotaRef, { owner_luid: caller.luid, count: count + 1, expires_at: Timestamp.fromMillis(nowMs + 2 * 3_600_000) }, { merge: true });
-      tx.create(claim.ref, { post_id: id, creator_id: caller.luid, state: 'draft', created_at: FieldValue.serverTimestamp() });
+    }
+    if (!claim.exists) {
+      tx.create(claim.ref, { post_id: id, creator_id: caller.luid, state: 'draft', created_at: FieldValue.serverTimestamp(), ...(anchor ? { anchor_id: anchor } : {}) });
+    } else if (opensSlot) {
+      tx.update(claim.ref, { anchor_id: anchor });
     }
     return { admitted: true };
   });

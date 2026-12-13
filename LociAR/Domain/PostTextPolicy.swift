@@ -44,7 +44,38 @@ enum PostTextPolicy {
     }
 
     nonisolated static func containsBlockedTerm(_ text: String) -> Bool {
-        let clean = normalize(text)
+        // Both readings are checked, because a leading "|" or "!" can still stand for "i".
+        matchesBlocked(normalize(text)) || matchesBlocked(normalize(strippingEdgePunctuation(text)))
+    }
+
+    /// Trailing or leading "!" and "|" are punctuation, not the leet "i": "fuck!" must not read as "fucki".
+    /// A run stays only between two word characters (letters, marks, numbers, `$`, `@`).
+    nonisolated private static func strippingEdgePunctuation(_ text: String) -> String {
+        let scalars = Array(text.unicodeScalars)
+        var result = String.UnicodeScalarView(), index = 0
+        while index < scalars.count {
+            guard scalars[index] == "!" || scalars[index] == "|" else { result.append(scalars[index]); index += 1; continue }
+            var end = index
+            while end < scalars.count, scalars[end] == "!" || scalars[end] == "|" { end += 1 }
+            let inside = index > 0 && isWordScalar(scalars[index - 1]) && end < scalars.count && isWordScalar(scalars[end])
+            if inside { result.append(contentsOf: scalars[index..<end]) } else { result.append(" ") }
+            index = end
+        }
+        return String(result)
+    }
+
+    nonisolated private static func isWordScalar(_ scalar: Unicode.Scalar) -> Bool {
+        if scalar == "$" || scalar == "@" { return true }
+        switch scalar.properties.generalCategory {
+        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
+             .nonspacingMark, .spacingMark, .enclosingMark, .decimalNumber, .letterNumber, .otherNumber:
+            return true
+        default:
+            return false
+        }
+    }
+
+    nonisolated private static func matchesBlocked(_ clean: String) -> Bool {
         let words = splitWords(clean)
         if words.contains(where: terms.contains) { return true }
         if matches(cjkPhrases, clean) || matches(directedRetard, clean) { return true }

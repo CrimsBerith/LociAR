@@ -42,8 +42,22 @@ function normalize(text: string): string {
     .replaceAll(/[$5]/g, 's');
 }
 
+// Trailing or leading "!" and "|" are punctuation, not the leet "i": "fuck!" must not read as "fucki".
+// Each run is matched once from its start, so the scan stays linear on long "!!!!" runs.
+const PUNCTUATION_RUN = /(?<![!|])[!|]+/gu;
+const WORD_CHAR = /[\p{L}\p{M}\p{N}$@]/u;
+
+function stripEdgePunctuation(text: string): string {
+  return text.replaceAll(PUNCTUATION_RUN, (run: string, offset: number) =>
+    WORD_CHAR.test(text[offset - 1] ?? '') && WORD_CHAR.test(text[offset + run.length] ?? '') ? run : ' ');
+}
+
 export function containsBlockedTerm(text: string): boolean {
-  const clean = normalize(text);
+  // Both readings are checked, because a leading "|" or "!" can still stand for "i".
+  return matchesBlocked(normalize(text)) || matchesBlocked(normalize(stripEdgePunctuation(text)));
+}
+
+function matchesBlocked(clean: string): boolean {
   const words = clean.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
   if (words.some((word) => TERMS.has(word))) { return true; }
   // High-confidence CJK phrases also occur without spaces. Avoid Japanese conditional forms.

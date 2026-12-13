@@ -31,6 +31,15 @@ test('flags blocked words, leet and spaced spellings; ignores normal text', () =
   assert.equal(containsBlockedTerm('you b1tch'), true);
 });
 
+test('trailing or leading "!" does not hide a blocked word in either copy', () => {
+  for (const value of ['fuck!', 'siktir!!', 'amk!!', 'AMCIK!', 'f u c k!', '!fuck', 'b|tch!']) {
+    assert.equal(containsBlockedTerm(value), true, value); assert.equal(admin.containsBlockedTerm(value), true, value);
+  }
+  for (const value of ['Wow!!', 'Ne güzel! Teşekkürler!', 'hi!']) {
+    assert.equal(containsBlockedTerm(value), false, value); assert.equal(admin.containsBlockedTerm(value), false, value);
+  }
+});
+
 test('all 12 languages reject representative abuse in both publishing surfaces', () => {
   const cases = ['SIKTIR', 'BITCH', '操你妈', 'तुम चूतिया हो', 'gilipollas', 'connard', 'شَرْمُوطَة',
     'তুমি বোকাচোদা', 'caralho', 'пиздец', 'ARSCHLOCH', 'お前は死ね！'];
