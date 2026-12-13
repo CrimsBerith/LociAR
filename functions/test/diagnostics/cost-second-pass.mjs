@@ -10,6 +10,7 @@ import { deleteApp, getApp } from 'firebase-admin/app';
 assert.equal(process.env.GCLOUD_PROJECT, 'demo-lociar');
 assert.match(process.env.FIRESTORE_EMULATOR_HOST ?? '', /^(127\.0\.0\.1|localhost):\d+$/);
 const { db, Timestamp, luidForUid } = await import('../../lib/core.js');
+const { _test: mapCellsTest } = await import('../../lib/mapCells.js');
 assert.equal(db.projectId, 'demo-lociar');
 const { readPublicContent } = await import('../../lib/publicContent.js');
 const { syncSpotMembership } = await import('../../lib/denseSpots.js');
@@ -122,6 +123,7 @@ test('baseline: 15+50 map group pages each scan 300 posts and repeat every membe
 test('baseline: fallback nearby scans an entire latitude band for one local match', async t => {
   const v = await viewer(), lat = -51.123, lng = 29.123;
   await db.collection('system').doc('geo_queries').set({ geohash_index_version: 0 });
+  mapCellsTest.resetFlagCache(); // the flag is cached per instance for a minute
   for (let i = 0; i < 80; i++) {
     const b = i === 0 ? lng : 60 + i;
     await post(v.luid, { lat, lng: b, geohash: encodeGeohash(lat, b, 9) });
@@ -130,6 +132,7 @@ test('baseline: fallback nearby scans an entire latitude band for one local matc
   assert.equal((await v.call(input)).posts.length, 1); assert.equal(io.postRows, 80);
   const fallback = { ...io };
   await db.collection('system').doc('geo_queries').set({ geohash_index_version: 1 });
+  mapCellsTest.resetFlagCache();
   const before = io.postRows;
   assert.equal((await v.call(input)).posts.length, 1); assert.equal(io.postRows - before, 1);
   t.diagnostic(JSON.stringify({ scenario: 'nearby_80_same_latitude', fallback, indexedPostRows: io.postRows - before,

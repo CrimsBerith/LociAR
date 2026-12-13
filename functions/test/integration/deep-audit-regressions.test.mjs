@@ -47,7 +47,7 @@ test('indexed nearby queries cover the date line and still enforce owner, block 
  const marker=adminDb.collection('system').doc('geo_queries'),previous=(await marker.get()).data();
  const add=async(lat,lng,extra={})=>{const ref=adminDb.collection('posts').doc(randomUUID());refs.push(ref);await ref.set({creator_id:author.luid,status:'active',visibility:'public',age_rating:'all',lat,lng,geohash:encodeGeohash(lat,lng,10),created_at:core.Timestamp.now(),...extra});return ref;};
  try{
-  await marker.set({geohash_index_version:1});
+  await marker.set({geohash_index_version:1});require('../../lib/mapCells.js')._test.resetFlagCache();
   await adminDb.collection('user_blocks').doc(`${blocked.luid}_${viewer.luid}`).set({blocker_id:blocked.luid,blocked_id:viewer.luid});
   const visible=await add(3,-179.9998),own=await add(3,179.9998,{creator_id:viewer.luid,status:'pending_review',visibility:'private'});
   const hidden=await add(3,179.9998,{creator_id:blocked.luid}),adult=await add(3,179.9998,{age_rating:'18_plus'}),far=await add(3,20);

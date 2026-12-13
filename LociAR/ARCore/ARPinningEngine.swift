@@ -1501,6 +1501,10 @@ final class ARPinningEngine: NSObject {
     }
 
     private func transition(to next: PinSessionState, message: String) {
+        // Candidate tracking calls this for every raycast sample (~20 Hz) with the same state and
+        // text. Observation notifies on every assignment, equal or not, so a repeat would redraw the
+        // AR overlay and append a diagnostic each time; a repeat changes nothing, so skip it.
+        if next == state, message == statusMessage, ![.idle, .failed, .interrupted].contains(next) { return }
         guard state.canTransition(to: next) else {
             let rejected = "Geçersiz AR durum geçişi: \(state.rawValue) → \(next.rawValue)"
             diagnostics.append(makeDiagnosticSnapshot(message: rejected))

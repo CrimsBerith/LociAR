@@ -142,18 +142,23 @@ export async function reconcileMapCells(pageSize = 1_000) {
   return { checked: page.size, finished: finished ? 1 : 0, membersChecked: members.size };
 }
 
-let flagCache: { enabled: boolean; fenced: boolean; until: number } | null = null;
+let flagCache: { enabled: boolean; fenced: boolean; geohash: boolean; until: number } | null = null;
 async function indexFlags(now: number) {
   if (flagCache && flagCache.until > now) return flagCache;
   const flags = await GEO_FLAGS().get();
   const enabled = flags.get('map_cells_version') === MAP_CELLS_VERSION;
   flagCache = { enabled, fenced: enabled && flags.get('map_cells_fence_version') === MAP_CELLS_FENCE_VERSION,
+    geohash: flags.get('geohash_index_version') === 1,
     until: now + (process.env.FUNCTIONS_EMULATOR === 'true' ? 0 : 60_000) };
   return flagCache;
 }
 /** Whether readers may use the index; cached for a minute per instance (one read instead of one per request). */
 export async function mapCellsEnabled(now = Date.now()): Promise<boolean> {
   return (await indexFlags(now)).enabled;
+}
+/** Whether posts carry a verified geohash, so scans may use prefix ranges; same one-minute cache. */
+export async function geohashIndexReady(now = Date.now()): Promise<boolean> {
+  return (await indexFlags(now)).geohash;
 }
 /** Whether the index already excludes fenced authors (a full pass ran under MAP_CELLS_FENCE_VERSION). */
 export async function mapCellsAuthorFenced(now = Date.now()): Promise<boolean> {

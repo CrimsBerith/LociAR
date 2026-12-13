@@ -5,7 +5,7 @@ import { db, FieldValue, Timestamp, requireCaller, HttpsError, ENFORCE_APP_CHECK
 import { isPublicActive } from './counters';
 import { repairSpotCount, syncSpotMembership } from './denseSpots';
 import { refreshArea } from './campaignJourneys';
-import { requireActiveAccount } from './profileGuard';
+import { requireActiveAccountNow } from './profileGuard';
 import { densityCells, densityQueryPrefixes, geohashBounds, validBox, validCoordinates, DENSITY_PRECISIONS } from './placeNoteRules';
 import { MEMORY_LIMITS_ENABLED, WindowLimiter } from './memoryLimits';
 import { reasonError } from './errors';
@@ -171,6 +171,11 @@ export async function reconcilePublicDensity(cursor: unknown, pageSize = 1_000):
   return { checked: page.size, next: page.size === pageSize ? page.docs.at(-1)!.id : null };
 }
 
+export const DENSITY_READ_BUDGET = 3000;
+/** Rows read per prefix query, so all prefixes together stay near DENSITY_READ_BUDGET. */
+export const densityPerPrefixLimit = (prefixCount: number) =>
+  Math.min(500, Math.max(100, Math.ceil(DENSITY_READ_BUDGET / Math.max(1, prefixCount))));
+
 /**
  * Heat cells for the visible map box. The app draws heat from precision 4-7 (about one finer than
  * the view, merged on screen) and the count bubbles from 7.
@@ -182,10 +187,14 @@ export const readNoteDensity = onCall({ enforceAppCheck: ENFORCE_APP_CHECK, maxI
   const box = b?.box, precision = b?.precision;
   if (!validBox(box) || typeof precision !== 'number' || !(DENSITY_PRECISIONS as readonly number[]).includes(precision)) throw new HttpsError('invalid-argument', 'Invalid map area');
   if (MEMORY_LIMITS_ENABLED && !densityLimiter.allow(caller.luid)) throw reasonError('resource-exhausted', 'Too many map requests; try again shortly', 'rate_limited');
-  await db.runTransaction(tx => requireActiveAccount(tx, caller.luid));
+  // A read-only fence: a transaction here only added round trips and lock contention per map pan.
+  await requireActiveAccountNow(caller.luid);
   const prefixes = densityQueryPrefixes(box, precision);
+  // One shared read budget for the whole box: a world-scale box falls back to up to 32 prefixes,
+  // and 500 per prefix let one pan cost 16,000 reads for at most 1,500 returned cells.
+  const perPrefix = densityPerPrefixLimit(prefixes.length);
   const pages = await Promise.all(prefixes.map(prefix => db.collection('note_density').where('precision', '==', precision)
-    .orderBy('cell').startAt(prefix).endAt(prefix + '\uf8ff').limit(500).get()));
+    .orderBy('cell').startAt(prefix).endAt(prefix + '\uf8ff').limit(perPrefix).get()));
   const cells = pages.flatMap(page => page.docs).map(d => d.data())
     .filter(c => {
       if (!Number.isFinite(Number(c.count)) || Number(c.count) <= 0 || typeof c.cell !== 'string') return false;
@@ -199,7 +208,7 @@ export const readNoteDensity = onCall({ enforceAppCheck: ENFORCE_APP_CHECK, maxI
       const center = precision <= 6 ? geohashBounds(String(c.cell)) : { lat: Number(c.lat), lng: Number(c.lng) };
       return { cell: String(c.cell), lat: center.lat, lng: center.lng, count: Number(c.count) };
     });
-  const returned = cells.slice(0, 1500), truncated = cells.length > 1500 || pages.some(page => page.size === 500);
+  const returned = cells.slice(0, 1500), truncated = cells.length > 1500 || pages.some(page => page.size === perPrefix);
   // Counts only: never log a viewport, cell ID, fix, author or note content.
   // Query minima exclude account checks and any billable index-entry reads.
   logger.info('map_density_query', { precision, queries: pages.length,

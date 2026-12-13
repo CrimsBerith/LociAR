@@ -19,6 +19,9 @@ enum RetryPolicy {
 @MainActor
 enum SyncQueueProcessor {
     private static var isProcessing = false
+    /// Posts the editor is publishing in the foreground right now. The date lease alone can lapse
+    /// during a slow media upload, and then this loop would upload the same post a second time.
+    static var foregroundInFlight: Set<UUID> = []
     private static let logger = Logger(subsystem: "com.khankartal.lociar", category: "sync")
 
     /// Compatibility work happens once at launch, not in every 15-second queue poll.
@@ -65,6 +68,7 @@ enum SyncQueueProcessor {
         decoder.dateDecodingStrategy = .iso8601
         for record in records {
             guard !Task.isCancelled else { return }
+            if foregroundInFlight.contains(record.id) { continue }
             do {
                 if force {
                     // A manual "Şimdi yayınla" gets a fresh retry budget.

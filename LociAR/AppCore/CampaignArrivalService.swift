@@ -210,11 +210,11 @@ final class CampaignArrivalService: NSObject, @preconcurrency CLLocationManagerD
         }
     }
 
-    private func consentKey(_ id: UUID) -> String { "lociar.notifications.regions-enabled.v2.\(id.uuidString)" }
-    private func regionsKey(_ id: UUID) -> String { "lociar.arrivals.regions.\(id.uuidString)" }
-    private func armedKey(_ id: UUID) -> String { "lociar.departures.armed.\(id.uuidString)" }
-    private func notesKey(_ id: UUID) -> String { "lociar.place-notes.enabled.\(id.uuidString)" }
-    private func deliveriesKey(_ id: UUID) -> String { "lociar.place-notes.deliveries.\(id.uuidString)" }
+    private func consentKey(_ id: UUID) -> String { Self.StoredKey.consent(id) }
+    private func regionsKey(_ id: UUID) -> String { Self.StoredKey.regions(id) }
+    private func armedKey(_ id: UUID) -> String { Self.StoredKey.armed(id) }
+    private func notesKey(_ id: UUID) -> String { Self.StoredKey.notes(id) }
+    private func deliveriesKey(_ id: UUID) -> String { Self.StoredKey.deliveries(id) }
     private func persistNoteDeliveries() {
         guard let userID else { return }
         if noteDeliveries.isEmpty { UserDefaults.standard.removeObject(forKey: deliveriesKey(userID)) }
@@ -232,9 +232,9 @@ final class CampaignArrivalService: NSObject, @preconcurrency CLLocationManagerD
         persistNoteDeliveries()
         if let userID, let data = try? JSONEncoder().encode(Array(regions.values)) { UserDefaults.standard.set(data, forKey: regionsKey(userID)) }
     }
-    private func promotionsKey(_ id: UUID) -> String { "lociar.promotions.enabled.\(id.uuidString)" }
+    private func promotionsKey(_ id: UUID) -> String { Self.StoredKey.promotions(id) }
     private func prefix(_ id: UUID) -> String { "lociar.arrival.\(id.uuidString.lowercased())." }
-    private func usualKey(_ id: UUID) -> String { "lociar.usual-place.\(id.uuidString)" }
+    private func usualKey(_ id: UUID) -> String { Self.StoredKey.usual(id) }
     private func usualIdentifier(_ id: UUID) -> String { "lociar.usual.\(id.uuidString.lowercased())" }
     private func boundaryIdentifier(_ id: UUID) -> String { "lociar.boundary.\(id.uuidString.lowercased())" }
     private static let topicKey = "lociar.area-topic"
@@ -247,6 +247,29 @@ final class CampaignArrivalService: NSObject, @preconcurrency CLLocationManagerD
         // Auth's first state callback resolves a temporarily nil user. Do not erase the OS
         // registrations while the Keychain-backed session is still being restored.
         if let id = FirebaseIdentity.currentLUID() { setUser(id) }
+    }
+
+    /// UserDefaults keys this service keeps per account. `ArrivalMonitoringPreferences` reads the
+    /// three preference keys by the same literal names; keep both in step.
+    private enum StoredKey {
+        static func consent(_ id: UUID) -> String { "lociar.notifications.regions-enabled.v2.\(id.uuidString)" }
+        static func regions(_ id: UUID) -> String { "lociar.arrivals.regions.\(id.uuidString)" }
+        static func armed(_ id: UUID) -> String { "lociar.departures.armed.\(id.uuidString)" }
+        static func notes(_ id: UUID) -> String { "lociar.place-notes.enabled.\(id.uuidString)" }
+        static func deliveries(_ id: UUID) -> String { "lociar.place-notes.deliveries.\(id.uuidString)" }
+        static func promotions(_ id: UUID) -> String { "lociar.promotions.enabled.\(id.uuidString)" }
+        static func usual(_ id: UUID) -> String { "lociar.usual-place.\(id.uuidString)" }
+    }
+
+    /// Removes the location-derived data this device kept for one account: cached wake regions
+    /// (note and campaign coordinates), armed departures, pending note deliveries and the learned
+    /// usual place. `setUser(nil)` cannot do this itself because it clears `userID` first and also
+    /// runs on transient session changes; call it on an explicit sign-out or account deletion.
+    /// `includingPreferences` also forgets this service's on/off choices (account deletion only).
+    nonisolated static func forgetStoredLocationData(for id: UUID, includingPreferences: Bool) {
+        var keys = [StoredKey.regions(id), StoredKey.armed(id), StoredKey.deliveries(id), StoredKey.usual(id)]
+        if includingPreferences { keys += [StoredKey.consent(id), StoredKey.notes(id), StoredKey.promotions(id)] }
+        keys.forEach(UserDefaults.standard.removeObject(forKey:))
     }
 
     func setUser(_ id: UUID?) {
