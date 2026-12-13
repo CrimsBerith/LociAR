@@ -102,3 +102,14 @@ test('lost publish responses have an owner-fenced receipt before a committed wor
  assert.equal((await readPublicContent.run(request(other.uid,{mode:'own_receipt',postId:post.id}))).receipt,null);
  assert.equal((await readPublicContent.run(request(owner.uid,{mode:'own_receipt',postId:randomUUID()}))).receipt,null);
 });
+
+test('a map draft is bound to one anchor and every new binding counts against the hourly draft quota',async()=>{
+ const owner=await newUser(),postId=randomUUID(),a=randomUUID(),b=randomUUID();
+ const claim=()=>adminDb.collection('storage_reclamations').doc(postId).get();
+ const used=async()=>(await adminDb.collection('post_quota').doc(`${owner.luid}_m${Math.floor(Date.now()/3_600_000)}`).get()).get('count')??0;
+ const before=await used();
+ await owner.call('beginWorldMapUpload',{postId,anchorId:a});assert.equal((await claim()).get('anchor_id'),a);
+ await owner.call('beginWorldMapUpload',{postId,anchorId:a.toUpperCase()});assert.equal(await used(),before+1,'a retry of the same slot is free');
+ await owner.call('beginWorldMapUpload',{postId,anchorId:b});assert.equal((await claim()).get('anchor_id'),b);assert.equal(await used(),before+2,'a re-pin opens a new slot');
+ await assert.rejects(owner.call('beginWorldMapUpload',{postId,anchorId:'not-a-uuid'}),error=>error.code==='functions/invalid-argument');
+});

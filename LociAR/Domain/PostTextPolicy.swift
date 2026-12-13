@@ -43,8 +43,17 @@ enum PostTextPolicy {
         return nil
     }
 
+    /// Trailing or leading "!" and "|" are punctuation, not the leet "i": "fuck!" must not read as "fucki".
+    nonisolated private static let edgePunctuation = regex(#"[!|]+(?=[^\p{L}\p{M}\p{N}!|$@]|$)|(?<=^|[^\p{L}\p{M}\p{N}!|$@])[!|]+"#)
+
     nonisolated static func containsBlockedTerm(_ text: String) -> Bool {
-        let clean = normalize(text)
+        // Both readings are checked, because a leading "|" or "!" can still stand for "i".
+        let ns = text as NSString
+        let stripped = edgePunctuation.stringByReplacingMatches(in: text, range: NSRange(location: 0, length: ns.length), withTemplate: " ")
+        return matchesBlocked(normalize(text)) || matchesBlocked(normalize(stripped))
+    }
+
+    nonisolated private static func matchesBlocked(_ clean: String) -> Bool {
         let words = splitWords(clean)
         if words.contains(where: terms.contains) { return true }
         if matches(cjkPhrases, clean) || matches(directedRetard, clean) { return true }
