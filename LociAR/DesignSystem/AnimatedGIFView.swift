@@ -8,18 +8,33 @@ actor GifDataCache {
     private let cache = NSCache<NSURL, NSData>()
     private var inFlight = [URL: Task<Data?, Never>]()
 
+    /// One GIF larger than this is dropped (placeholder shown) instead of filling memory; KLIPY renditions are far smaller.
+    static let maxBytes = 8 * 1_024 * 1_024
+
     init() { cache.totalCostLimit = 24 * 1_024 * 1_024 }
+
+    /// Stops reading as soon as the declared or received size passes `maxBytes`.
+    private static func download(_ url: URL) async -> Data? {
+        guard let (bytes, response) = try? await KlipyAPI.session.bytes(from: url),
+              let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode),
+              http.expectedContentLength <= Int64(maxBytes) else { return nil }
+        var data = Data()
+        if http.expectedContentLength > 0 { data.reserveCapacity(Int(http.expectedContentLength)) }
+        do {
+            for try await byte in bytes {
+                data.append(byte)
+                if data.count > maxBytes { return nil }
+            }
+        } catch { return nil }
+        return data
+    }
 
     func data(for url: URL) async -> Data? {
         if let cached = cache.object(forKey: url as NSURL) { return cached as Data }
         if let existing = inFlight[url] {
             return await existing.value
         }
-        let task = Task<Data?, Never> {
-            guard let (data, response) = try? await KlipyAPI.session.data(from: url),
-                  (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) == true else { return nil }
-            return data
-        }
+        let task = Task<Data?, Never> { await Self.download(url) }
         inFlight[url] = task
         let data = await task.value
         inFlight.removeValue(forKey: url)

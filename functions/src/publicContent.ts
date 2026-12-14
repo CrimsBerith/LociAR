@@ -28,8 +28,16 @@ const nearbyLimiter = new WindowLimiter(30, 60_000);
 const edgePageLimiter = new WindowLimiter(60, 60_000);
 /** Profile, single-note and feed reads: each costs the block lists plus up to ~150 documents. Generous for
  * browsing; checked before any read so a refused call costs nothing. */
-const contentReadLimiter = new WindowLimiter(120, 60_000);
+export const CONTENT_READ_LIMIT = 120;
+const contentReadLimiter = new WindowLimiter(CONTENT_READ_LIMIT, 60_000);
 const CONTENT_READ_MODES = new Set(['profile', 'single', 'discover', 'creator']);
+
+/** Throws `rate_limited` once a user passes the per-minute budget for the costly read modes. Other modes have their own limits. */
+export function checkContentReadRate(mode: string, luid: string, limiter: WindowLimiter = contentReadLimiter, enabled = MEMORY_LIMITS_ENABLED, now = Date.now()): void {
+  if (enabled && CONTENT_READ_MODES.has(mode) && !limiter.allow(luid, now)) {
+    throw reasonError('resource-exhausted', 'Too many content requests; try again shortly', 'rate_limited');
+  }
+}
 
 /** Identity blocks work in both directions; an anonymous mute only for the viewer who set it.
  * Projected to the one id field each query needs; not cached, so a new block applies to the next read. */
@@ -94,9 +102,7 @@ export const readPublicContent=onCall({enforceAppCheck:ENFORCE_APP_CHECK,maxInst
  if (!['profile', 'single', 'nearby', 'map_groups', 'map_group', 'saved', 'collection', 'comments', 'discover', 'creator', 'blocked'].includes(mode)) {
    throw new HttpsError('invalid-argument', 'Invalid content mode');
  }
- if (MEMORY_LIMITS_ENABLED && CONTENT_READ_MODES.has(mode) && !contentReadLimiter.allow(caller.luid)) {
-   throw reasonError('resource-exhausted', 'Too many content requests; try again shortly', 'rate_limited');
- }
+ checkContentReadRate(mode, caller.luid);
  // Read-only fence (no transaction), fetched together with the block lists it gates.
  const active = requireActiveAccountNow(caller.luid);
  if (mode === 'saved' || mode === 'collection') { await active; return readEdgePage(body, caller.luid, mode === 'collection'); }

@@ -767,5 +767,7 @@
  "Post yayınlanamadı: %@": "पोस्ट प्रकाशित नहीं हो सकी: %@",
  "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.": "आप अधिकतम 200 खाते ब्लॉक कर सकते हैं। नया खाता ब्लॉक करने के लिए पहले किसी को अनब्लॉक करें।",
  "En fazla 100 koleksiyon oluşturabilirsin.": "आप अधिकतम 100 संग्रह बना सकते हैं।",
- "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "आप अपने संग्रहों में कुल मिलाकर अधिकतम 2,000 नोट जोड़ सकते हैं।"
+ "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "आप अपने संग्रहों में कुल मिलाकर अधिकतम 2,000 नोट जोड़ सकते हैं।",
+ "Engel sınırı: %lld / 200": "ब्लॉक सीमा: %lld / 200",
+ "Koleksiyon sınırı: %lld / 100": "संग्रह सीमा: %lld / 100"
 }

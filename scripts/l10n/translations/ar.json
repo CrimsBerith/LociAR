@@ -767,5 +767,7 @@
  "Post yayınlanamadı: %@": "تعذّر نشر المنشور: %@",
  "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.": "يمكنك حظر ما يصل إلى 200 حساب. ألغِ حظر أحد الحسابات أولاً لحظر حساب جديد.",
  "En fazla 100 koleksiyon oluşturabilirsin.": "يمكنك إنشاء ما يصل إلى 100 مجموعة.",
- "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "يمكنك إضافة ما يصل إلى 2000 ملاحظة إجمالاً إلى مجموعاتك."
+ "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "يمكنك إضافة ما يصل إلى 2000 ملاحظة إجمالاً إلى مجموعاتك.",
+ "Engel sınırı: %lld / 200": "حد الحظر: %lld / 200",
+ "Koleksiyon sınırı: %lld / 100": "حد المجموعات: %lld / 100"
 }

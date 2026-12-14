@@ -34,6 +34,9 @@ struct CollectionsView: View {
                         LociInlineNotice(title: String(localized: "Bir sorun oluştu"), message: message, symbol: "exclamationmark.triangle.fill", color: LociTheme.danger)
                             .listRowBackground(Color.clear)
                     }
+                    if LimitUsageCaption.isNear(collections.count, SocialLimitError.maxCollections) {
+                        LimitUsageCaption(text: String(localized: "Koleksiyon sınırı: \(collections.count) / 100"))
+                    }
                     ForEach(collections) { collection in
                     NavigationLink {
                         CollectionDetailView(collection: collection)
@@ -335,15 +338,20 @@ struct BlockedUsersView: View {
                     LociEmptyState(title: String(localized: "Engellenen hesap yok"), message: String(localized: "Engellediğin hesaplar burada görünür."), symbol: "person.crop.circle.badge.xmark")
                 }
             } else {
-                List(profiles) { profile in
-                    HStack(spacing: LociTheme.Spacing.m) {
-                        LociAvatar(handle: profile.handle ?? "?", avatarURL: profile.avatarPreset.flatMap(AvatarReference.presetURL), size: 42)
-                        Text(profile.handle.map { "@\($0)" } ?? String(localized: "Silinmiş hesap"))
-                            .font(.headline).lineLimit(1)
-                        Spacer()
-                        Button("Engeli kaldır") { Task { await unblock(profile.id) } }.buttonStyle(LociCompactButtonStyle())
+                List {
+                    if LimitUsageCaption.isNear(profiles.count, SocialLimitError.maxBlocks) {
+                        LimitUsageCaption(text: String(localized: "Engel sınırı: \(profiles.count) / 200"))
                     }
-                    .listRowBackground(Color.clear)
+                    ForEach(profiles) { profile in
+                        HStack(spacing: LociTheme.Spacing.m) {
+                            LociAvatar(handle: profile.handle ?? "?", avatarURL: profile.avatarPreset.flatMap(AvatarReference.presetURL), size: 42)
+                            Text(profile.handle.map { "@\($0)" } ?? String(localized: "Silinmiş hesap"))
+                                .font(.headline).lineLimit(1)
+                            Spacer()
+                            Button("Engeli kaldır") { Task { await unblock(profile.id) } }.buttonStyle(LociCompactButtonStyle())
+                        }
+                        .listRowBackground(Color.clear)
+                    }
                 }
                 .lociListStyle().refreshable { await load() }
             }
@@ -782,5 +790,18 @@ struct InviteView: View {
             guard !Task.isCancelled, activeLoadID == ticket, signedInID == userID else { return }
             loadMessage = InviteFailurePresentation.message(for: error)
         }
+    }
+}
+
+/// Shown once a list reaches 80% of its server limit, so the limit message never comes as a surprise.
+struct LimitUsageCaption: View {
+    let text: String
+    nonisolated static func isNear(_ count: Int, _ limit: Int) -> Bool { count * 5 >= limit * 4 }
+    var body: some View {
+        Label(text, systemImage: "gauge.with.dots.needle.67percent")
+            .font(.caption)
+            .foregroundStyle(LociTheme.secondaryText)
+            .listRowBackground(Color.clear)
+            .accessibilityIdentifier("limit-usage-caption")
     }
 }

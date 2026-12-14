@@ -767,5 +767,7 @@
  "Post yayınlanamadı: %@": "投稿を公開できませんでした: %@",
  "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.": "ブロックできるアカウントは最大200件です。新しいアカウントをブロックするには、先にいずれかのブロックを解除してください。",
  "En fazla 100 koleksiyon oluşturabilirsin.": "作成できるコレクションは最大100件です。",
- "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "コレクションに追加できるノートは合計で最大2,000件です。"
+ "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "コレクションに追加できるノートは合計で最大2,000件です。",
+ "Engel sınırı: %lld / 200": "ブロック上限: %lld / 200",
+ "Koleksiyon sınırı: %lld / 100": "コレクション上限: %lld / 100"
 }
