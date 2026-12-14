@@ -764,5 +764,8 @@
  "İşleniyor…": "جارٍ المعالجة…",
  "Post yayınlandı.": "تم نشر المنشور.",
  "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "تعذّر نشر المنشور. يمكنك المحاولة مرة أخرى من الملف الشخصي > منشوراتي.",
- "Post yayınlanamadı: %@": "تعذّر نشر المنشور: %@"
+ "Post yayınlanamadı: %@": "تعذّر نشر المنشور: %@",
+ "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.": "يمكنك حظر ما يصل إلى 200 حساب. ألغِ حظر أحد الحسابات أولاً لحظر حساب جديد.",
+ "En fazla 100 koleksiyon oluşturabilirsin.": "يمكنك إنشاء ما يصل إلى 100 مجموعة.",
+ "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "يمكنك إضافة ما يصل إلى 2000 ملاحظة إجمالاً إلى مجموعاتك."
 }

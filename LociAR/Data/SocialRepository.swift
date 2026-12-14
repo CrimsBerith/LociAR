@@ -211,6 +211,13 @@ final class FirestoreSocialRepository: SocialRepository, @unchecked Sendable {
         try await query.getDocuments().documents.map { ($0.documentID, $0.data()) }
     }
 
+    /// The server removes a block, collection or collection item past its per-user limit right after it is
+    /// written (functions/src/quotas.ts), so check first and say why instead of letting it vanish.
+    private func ensureBelow(_ limit: Int, _ query: Query, orThrow error: SocialLimitError) async throws {
+        let snapshot = try await query.count.getAggregation(source: .server)
+        if snapshot.count.intValue >= limit { throw error }
+    }
+
     func activity(for userID: UUID) async throws -> [SocialActivity] { try await activityPage(for: userID, cursor: nil).items }
     func activityPage(for userID: UUID, cursor: String?) async throws -> ActivityPage {
         guard FirebaseIdentity.currentLUID() == userID else { throw AuthFlowError.notSignedIn }
@@ -373,6 +380,10 @@ final class FirestoreSocialRepository: SocialRepository, @unchecked Sendable {
 
     func setBlocked(_ blocked: Bool, targetID: UUID, userID: UUID) async throws {
         guard targetID != userID else { return }
+        if blocked {
+            try await ensureBelow(SocialLimitError.maxBlocks,
+                                  db.collection("user_blocks").whereField("blocker_id", isEqualTo: key(userID)), orThrow: .blocks)
+        }
         try await setEdge(
             blocked, collection: "user_blocks", id: "\(key(userID))_\(key(targetID))",
             data: ["blocker_id": key(userID), "blocked_id": key(targetID), "created_at": FieldValue.serverTimestamp()]
@@ -406,6 +417,8 @@ final class FirestoreSocialRepository: SocialRepository, @unchecked Sendable {
     }
 
     func createCollection(title: String, userID: UUID) async throws -> LociCollection {
+        try await ensureBelow(SocialLimitError.maxCollections,
+                              db.collection("collections").whereField("owner_id", isEqualTo: key(userID)), orThrow: .collections)
         let id = UUID()
         let now = Date()
         try await db.collection("collections").document(key(id)).setData([
@@ -424,6 +437,8 @@ final class FirestoreSocialRepository: SocialRepository, @unchecked Sendable {
         guard let me = FirebaseIdentity.currentLUID() else { throw AuthFlowError.notSignedIn }
         let ref = db.collection("collection_items").document("\(key(collectionID))_\(key(postID))")
         guard try await !ref.getDocument().exists else { return }
+        try await ensureBelow(SocialLimitError.maxCollectionItems,
+                              db.collection("collection_items").whereField("owner_id", isEqualTo: key(me)), orThrow: .collectionItems)
         try await ref.setData([
             "collection_id": key(collectionID),
             "post_id": key(postID),
@@ -567,6 +582,25 @@ struct InviteCode: Identifiable, Equatable, Sendable {
     let code: String
     let redeemed: Bool
     var id: String { code }
+}
+
+/// Per-user limits the server enforces (functions/src/quotas.ts); keep the numbers equal.
+enum SocialLimitError: LocalizedError, Equatable, Sendable {
+    static let maxBlocks = 200
+    static let maxCollections = 100
+    static let maxCollectionItems = 2_000
+
+    case blocks
+    case collections
+    case collectionItems
+
+    var errorDescription: String? {
+        switch self {
+        case .blocks: String(localized: "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.")
+        case .collections: String(localized: "En fazla 100 koleksiyon oluşturabilirsin.")
+        case .collectionItems: String(localized: "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.")
+        }
+    }
 }
 
 enum InviteFlowError: LocalizedError, Equatable, Sendable {

@@ -764,5 +764,8 @@
  "İşleniyor…": "処理中…",
  "Post yayınlandı.": "投稿を公開しました。",
  "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "投稿を公開できませんでした。プロフィール > 自分の投稿 から再試行できます。",
- "Post yayınlanamadı: %@": "投稿を公開できませんでした: %@"
+ "Post yayınlanamadı: %@": "投稿を公開できませんでした: %@",
+ "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.": "ブロックできるアカウントは最大200件です。新しいアカウントをブロックするには、先にいずれかのブロックを解除してください。",
+ "En fazla 100 koleksiyon oluşturabilirsin.": "作成できるコレクションは最大100件です。",
+ "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "コレクションに追加できるノートは合計で最大2,000件です。"
 }

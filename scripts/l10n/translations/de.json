@@ -764,5 +764,8 @@
  "İşleniyor…": "Wird bearbeitet…",
  "Post yayınlandı.": "Beitrag veröffentlicht.",
  "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "Der Beitrag konnte nicht veröffentlicht werden. Du kannst es unter Profil > Meine Beiträge erneut versuchen.",
- "Post yayınlanamadı: %@": "Der Beitrag konnte nicht veröffentlicht werden: %@"
+ "Post yayınlanamadı: %@": "Der Beitrag konnte nicht veröffentlicht werden: %@",
+ "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.": "Du kannst bis zu 200 Konten blockieren. Hebe zuerst eine Blockierung auf, um ein neues Konto zu blockieren.",
+ "En fazla 100 koleksiyon oluşturabilirsin.": "Du kannst bis zu 100 Sammlungen erstellen.",
+ "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "Du kannst deinen Sammlungen insgesamt bis zu 2.000 Notizen hinzufügen."
 }
