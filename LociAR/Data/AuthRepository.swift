@@ -217,6 +217,13 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
         return hydrated
     }
 
+    /// ensureProfile refused this account itself (deleted, or deletion in progress). Network and other
+    /// transient failures keep the offline fallback to the cached profile.
+    nonisolated static func refusesAccount(_ error: Error) -> Bool {
+        guard let rejection = error as? BackendCallError else { return false }
+        return rejection.isPermissionDenied && rejection.reason != "session_changed"
+    }
+
     nonisolated private static func assertSession(_ user: User) throws {
         try Task.checkCancellation()
         guard Auth.auth().currentUser?.uid == user.uid else { throw AuthFlowError.notSignedIn }
@@ -226,7 +233,12 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
         guard let user = Auth.auth().currentUser else { return nil }
         try? await user.reload()
         guard let refreshed = Auth.auth().currentUser, refreshed.uid == user.uid, Self.isVerified(refreshed) else { return nil }
-        if let established = try? await establish(refreshed) { return established }
+        do {
+            return try await establish(refreshed)
+        } catch where Self.refusesAccount(error) {
+            // A deleted or deleting account must not continue on the cached profile.
+            return nil
+        } catch {}
         // Offline launch: fall back to cached Auth profile; claims are refreshed on next launch.
         guard Auth.auth().currentUser?.uid == refreshed.uid else { return nil }
         return userCacheLock.withLock { hydratedUsers[refreshed.uid] } ?? Self.domainUser(refreshed)
@@ -267,7 +279,16 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
                 continuation.yield(recent)
                 return
             }
-            let hydrated = try? await establish(user)
+            let hydrated: LociUser?
+            do {
+                hydrated = try await establish(user)
+            } catch where Self.refusesAccount(error) {
+                guard !Task.isCancelled, Auth.auth().currentUser?.uid == user.uid else { return }
+                continuation.yield(nil)
+                return
+            } catch {
+                hydrated = nil
+            }
             guard !Task.isCancelled, Auth.auth().currentUser?.uid == user.uid else { return }
             continuation.yield(hydrated ?? userCacheLock.withLock { hydratedUsers[user.uid] } ?? Self.domainUser(user))
         }

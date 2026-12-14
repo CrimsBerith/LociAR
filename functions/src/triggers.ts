@@ -11,6 +11,8 @@ import { getMessaging } from 'firebase-admin/messaging';
 import { deliverPostApprovedPush } from './push';
 import { autoApproveNote, indexNotificationLike } from './noteAutomation';
 import { authorFenced, syncAuthorMapCells } from './mapCells';
+import { claimAvatarFanout, fanOut } from './profileFanout';
+import { MEMORY_LIMITS_ENABLED, WindowLimiter } from './memoryLimits';
 
 /**
  * `stableId` makes repeat actions (unlike → like, follow → unfollow → follow) and trigger
@@ -59,9 +61,21 @@ async function postCreator(postId: string): Promise<string | null> {
   return typeof creator === 'string' ? creator : null;
 }
 
+/**
+ * Likes, saves and follows are client writes that rules cannot rate-limit, and each delivery recounts
+ * and may notify. A user toggling faster than this on one instance has the extra deliveries skipped:
+ * no write is spent on the guard, and the next delivery or the nightly counter repair recounts.
+ */
+const socialEdgeLimiter = new WindowLimiter(60, 60_000, 50_000);
+function socialBurst(luid: unknown, kind: string): boolean {
+  if (!MEMORY_LIMITS_ENABLED || typeof luid !== 'string' || socialEdgeLimiter.allow(luid)) return false;
+  logger.warn('social_edge_burst', { kind });
+  return true;
+}
+
 export const onLikeCreated = onDocumentCreated({ document: 'likes/{id}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
   const like = event.data?.data();
-  if (!like) return;
+  if (!like || socialBurst(like.user_id, 'like')) return;
   await applyCountersOnce(event.id, [{ path: `posts/${like.post_id}`, fields: ['likes_count'] }]);
   const post = await db.collection('posts').doc(like.post_id).get();
   if (post.get('note_kind') === 'location' && (post.get('push_state') ?? 'none') === 'none' && isPublicActive(post.data())) {
@@ -76,7 +90,7 @@ export const onLikeCreated = onDocumentCreated({ document: 'likes/{id}', retry: 
 
 export const onLikeDeleted = onDocumentDeleted({ document: 'likes/{id}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
   const like = event.data?.data();
-  if (!like) return;
+  if (!like || socialBurst(like.user_id, 'unlike')) return;
   await applyCountersOnce(event.id, [{ path: `posts/${like.post_id}`, fields: ['likes_count'] }]);
 });
 
@@ -145,17 +159,17 @@ export const onCommentDeleted = onDocumentDeleted({ document: 'comments/{id}', r
 
 export const onSaveCreated = onDocumentCreated({ document: 'post_saves/{id}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
   const save = event.data?.data();
-  if (save) await applyCountersOnce(event.id, [{ path: `posts/${save.post_id}`, fields: ['saves_count'] }]);
+  if (save && !socialBurst(save.user_id, 'save')) await applyCountersOnce(event.id, [{ path: `posts/${save.post_id}`, fields: ['saves_count'] }]);
 });
 
 export const onSaveDeleted = onDocumentDeleted({ document: 'post_saves/{id}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
   const save = event.data?.data();
-  if (save) await applyCountersOnce(event.id, [{ path: `posts/${save.post_id}`, fields: ['saves_count'] }]);
+  if (save && !socialBurst(save.user_id, 'unsave')) await applyCountersOnce(event.id, [{ path: `posts/${save.post_id}`, fields: ['saves_count'] }]);
 });
 
 export const onFollowCreated = onDocumentCreated({ document: 'follows/{id}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
   const follow = event.data?.data();
-  if (!follow) return;
+  if (!follow || socialBurst(follow.follower_id, 'follow')) return;
   await applyCountersOnce(event.id, [
     { path: `profiles/${follow.follower_id}`, fields: ['following_count'] },
     { path: `profiles/${follow.following_id}`, fields: ['follower_count'] },
@@ -165,7 +179,7 @@ export const onFollowCreated = onDocumentCreated({ document: 'follows/{id}', ret
 
 export const onFollowDeleted = onDocumentDeleted({ document: 'follows/{id}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
   const follow = event.data?.data();
-  if (!follow) return;
+  if (!follow || socialBurst(follow.follower_id, 'unfollow')) return;
   await applyCountersOnce(event.id, [
     { path: `profiles/${follow.follower_id}`, fields: ['following_count'] },
     { path: `profiles/${follow.following_id}`, fields: ['follower_count'] },
@@ -224,30 +238,6 @@ export const onPostWritten = onDocumentWritten({ document: 'posts/{postId}', ret
       .catch(error => console.warn('post_approved_push_failed', { code: (error as { code?: string }).code ?? 'unknown' }));
   }
 });
-
-const FANOUT_PAGE = 500;
-
-/** Rewrites one denormalised field on every doc of a query, one page at a time (bounded memory). */
-async function fanOut(collection: string, ownerField: string, luid: string, field: string, value: unknown): Promise<number> {
-  let total = 0;
-  let last: FirebaseFirestore.QueryDocumentSnapshot | undefined;
-  for (;;) {
-    let query = db.collection(collection).where(ownerField, '==', luid).orderBy('__name__').limit(FANOUT_PAGE);
-    if (last) query = query.startAfter(last);
-    const page = await query.get();
-    if (page.empty) return total;
-    const batch = db.batch();
-    let changed = 0;
-    page.docs.forEach((d) => {
-      if (collection === 'posts' && d.get('is_anonymous') === true) return;
-      if (d.get(field) !== value) { batch.update(d.ref, { [field]: value }); changed++; }
-    });
-    if (changed) await batch.commit();
-    total += page.size;
-    last = page.docs[page.size - 1];
-    if (page.size < FANOUT_PAGE) return total;
-  }
-}
 
 /**
  * Keeps denormalised handles on posts and comments in sync with profile renames (paged; the
@@ -311,7 +301,8 @@ export const onProfileUpdated = onDocumentUpdated({ document: 'profiles/{luid}',
     await fanOut('posts', 'creator_id', luid, 'creator_handle', currentProfile.get('handle'));
     await fanOut('comments', 'user_id', luid, 'username', currentProfile.get('handle'));
   }
-  if (avatarChanged) {
+  // Avatar rewrites are debounced per user (profileFanout.ts); a skipped change is applied by the quarter-hour task.
+  if (avatarChanged && await claimAvatarFanout(luid)) {
     await fanOut('posts', 'creator_id', luid, 'creator_avatar_url', postAvatarURL(currentProfile.data()));
   }
 });

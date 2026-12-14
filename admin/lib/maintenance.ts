@@ -20,6 +20,8 @@ export const MAINTENANCE_TASKS = [
     description: 'Deletes the media of removed posts once their 30-day restore window has passed.' },
   { name: 'scheduled_note_ends', label: 'Note end dates', schedule: 'Every 15 minutes', pausable: true,
     description: 'Removes notes whose administrator end date has passed (up to 200 per run).' },
+  { name: 'avatar_fanouts', label: 'Profile photo updates on posts', schedule: 'Every 15 minutes', pausable: true,
+    description: 'Shows a new profile photo on posts when it was changed again within 10 minutes.' },
   { name: 'post_media_cleanup', label: 'Nightly storage cleanup', schedule: 'Every night 03:17', pausable: true,
     description: 'Orphan uploads, unscreened profile photos and Cloud Anchors nothing uses any more.' },
   { name: 'post_counters', label: 'Counter repair', schedule: 'Every night 03:17', pausable: true,

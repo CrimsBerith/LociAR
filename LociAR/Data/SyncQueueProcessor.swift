@@ -1,3 +1,4 @@
+import FirebaseFunctions
 import Foundation
 import OSLog
 import SwiftData
@@ -14,6 +15,33 @@ enum RetryPolicy {
     }
 
     static func shouldDeadLetter(afterAttempt attempt: Int) -> Bool { attempt >= maximumAttempts }
+
+    /// No connection or a server that did not answer: about a day of hourly retries before the
+    /// post waits for a manual "publish now", instead of 7.5 minutes of offline time.
+    static let maximumOfflineAttempts = 30
+
+    static func shouldDeadLetter(afterAttempt attempt: Int, error: Error) -> Bool {
+        attempt >= (isConnectivity(error) ? maximumOfflineAttempts : maximumAttempts)
+    }
+
+    /// Spreads retries of many queued posts (and many phones after an outage) over ±20 %.
+    static func jittered(_ delay: TimeInterval, unit: Double = Double.random(in: 0...1)) -> TimeInterval {
+        delay * (0.8 + 0.4 * min(1, max(0, unit)))
+    }
+
+    static func isConnectivity(_ error: Error) -> Bool {
+        if let url = error as? URLError {
+            return [.notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotConnectToHost,
+                    .cannotFindHost, .dnsLookupFailed, .dataNotAllowed, .internationalRoamingOff].contains(url.code)
+        }
+        let failure = error as NSError
+        if failure.domain == NSURLErrorDomain { return isConnectivity(URLError(URLError.Code(rawValue: failure.code))) }
+        if failure.domain == FunctionsErrorDomain {
+            return [FunctionsErrorCode.unavailable.rawValue, FunctionsErrorCode.deadlineExceeded.rawValue].contains(failure.code)
+        }
+        if let underlying = failure.userInfo[NSUnderlyingErrorKey] as? Error { return isConnectivity(underlying) }
+        return false
+    }
 }
 
 @MainActor
@@ -116,10 +144,10 @@ enum SyncQueueProcessor {
                 try? modelContext.save()
             } catch {
                 record.attemptCount += 1
-                if RetryPolicy.shouldDeadLetter(afterAttempt: record.attemptCount) {
+                if RetryPolicy.shouldDeadLetter(afterAttempt: record.attemptCount, error: error) {
                     record.deadLetterReason = error.localizedDescription
                 } else {
-                    record.nextAttemptAt = Date().addingTimeInterval(RetryPolicy.delay(afterAttempt: record.attemptCount))
+                    record.nextAttemptAt = Date().addingTimeInterval(RetryPolicy.jittered(RetryPolicy.delay(afterAttempt: record.attemptCount)))
                 }
                 record.lastErrorMessage = error.localizedDescription
                 logger.error("Sync deferred operation=\(record.operation, privacy: .public) id=\(record.id.uuidString, privacy: .public) attempt=\(record.attemptCount) error=\(error.localizedDescription, privacy: .public)")

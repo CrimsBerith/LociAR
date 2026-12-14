@@ -269,7 +269,14 @@ export const beginWorldMapUpload = onCall({ enforceAppCheck: ENFORCE_APP_CHECK, 
     await requireActiveAccount(tx, caller.luid);
     const nowMs = Date.now();
     const quotaRef = mapDraftQuotaRef(caller.luid, nowMs);
-    const [claim, post, quota] = await tx.getAll(db.collection('storage_reclamations').doc(id), db.collection('posts').doc(id), quotaRef);
+    const [claim, post, quota, flags] = await tx.getAll(db.collection('storage_reclamations').doc(id), db.collection('posts').doc(id), quotaRef,
+      ...(anchor === null ? [db.collection('system').doc('flags')] : []));
+    // Unbound drafts accept a map file under any anchor id (storage.rules), so the hourly draft limit does
+    // not bound their files. `system/flags.map_draft_anchor_required` refuses them once builds that send
+    // anchorId (1.0.2+) are widespread; it stays off for 1.0.1 and older, which never send one.
+    if (flags?.get('map_draft_anchor_required') === true) {
+      throw reasonError('failed-precondition', 'Update the app to place this post', 'app_update_required');
+    }
     if (post.exists || claim.exists && (claim.get('state') !== 'draft' || claim.get('creator_id') !== caller.luid)) throw reasonError('failed-precondition', 'Map draft is no longer writable', 'draft_expired');
     // Storage accepts only `<anchor_id>.lociarmap` under a bound draft, so each opened slot is one file.
     // Opening a draft or moving it to a new anchor (a re-pin) counts; a retry of the same slot is free.

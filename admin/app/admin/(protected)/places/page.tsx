@@ -2,7 +2,7 @@ import QueryResult from '../QueryResult';
 import { scalarText } from '../../../../lib/values';
 import { requireAdmin } from '../../../../lib/admin';
 import { adminDb, iso } from '../../../../lib/firebase-admin';
-import { formatLatLng } from '../../../../lib/geo';
+import { coarseLatLng, formatLatLng } from '../../../../lib/geo';
 import { getI18n } from '../../../../lib/i18n-server';
 import PageNavigation from '../PageNavigation';
 import { pageCursors, readDocumentPage, textParameter, type DocumentPage, type SearchParameters } from '../../../../lib/pagination';
@@ -10,7 +10,10 @@ import { pageCursors, readDocumentPage, textParameter, type DocumentPage, type S
 export const dynamic = 'force-dynamic';
 
 export default async function PlacesPage({ searchParams }: Readonly<{ searchParams: Promise<SearchParameters> }>) {
-  await requireAdmin({ permission: 'anchors.read' });
+  const admin = await requireAdmin({ permission: 'anchors.read' });
+  // anchors.read alone (engineering_observer, analyst) sees placement data, not what a post says
+  // or exactly where it stands: caption and full-precision coordinates need posts.read.
+  const canPosts = admin.permissions.has('posts.read');
   const { t, locale } = await getI18n();
   const params = await searchParams;
   let postPage: DocumentPage = { documents: [], next: null, previous: null };
@@ -45,8 +48,8 @@ export default async function PlacesPage({ searchParams }: Readonly<{ searchPara
         <div className="dataRow place header"><span>{t('Post')}</span><span>{t('Coordinate')}</span><span>{t('Placement')}</span><span>{t('Created')}</span></div>
         <QueryResult failed={postError} isEmpty={posts.length === 0} failure={<p className="emptyState">{t('Post locations could not be loaded.')}</p>} empty={<p className="emptyState">{t('No post locations.')}</p>}>{() => posts.map(post => (
           <div className="dataRow place" key={post.id}>
-            <span><b>{scalarText(post.caption || t('Untitled post'))}</b><small>{post.id} · {String(post.status)}</small></span>
-            <span>{formatLatLng(post.lat, post.lng)}<small>{scalarText(post.geohash ?? '').slice(0, 7) || t('no geohash')}</small></span>
+            <span><b>{canPosts ? scalarText(post.caption || t('Untitled post')) : post.id}</b><small>{canPosts ? `${post.id} · ` : ''}{String(post.status)}</small></span>
+            <span>{canPosts ? formatLatLng(post.lat, post.lng) : coarseLatLng(post.lat, post.lng)}<small>{scalarText(post.geohash ?? '').slice(0, canPosts ? 7 : 5) || t('no geohash')}</small></span>
             <span>{t(scalarText(post.placement_state ?? 'unknown').replaceAll('_', ' '))}</span>
             <span>{new Date(iso(post.created_at)).toLocaleDateString(locale)}</span>
           </div>

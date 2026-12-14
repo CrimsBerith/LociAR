@@ -30,11 +30,18 @@ function blank(index: number, lat: number, lng: number): Step {
     frequency: 'once', hours: 24, budget: '' };
 }
 
-function nextStep(existing: readonly Step[], lat: number, lng: number): Step {
+/** Step ids key per-step stats, budgets and people's progress on the server, so a deleted step's id
+ * is never handed to a new step: every new step gets an id no earlier step can have had. */
+function freshStepId(existing: readonly Step[]): string {
   const ids = new Set(existing.map(step => step.id));
-  let number = 1;
-  while (ids.has(`s${number}`)) number++;
-  return { ...blank(existing.length, lat, lng), id: `s${number}`, requires: existing.at(-1)?.id ?? '' };
+  for (;;) {
+    const id = `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    if (!ids.has(id)) return id;
+  }
+}
+
+function nextStep(existing: readonly Step[], lat: number, lng: number): Step {
+  return { ...blank(existing.length, lat, lng), id: freshStepId(existing), requires: existing.at(-1)?.id ?? '' };
 }
 
 function testCode(step: Step): string {
@@ -139,7 +146,7 @@ export default function JourneyEditor({ campaignId, lat, lng, areaRadius, saved,
     <label>{t('Time zone for schedules')}<input value={tz} onChange={e => setTz(e.target.value)} maxLength={64}/></label>
     {canNotify ? <label>{t('Test phone: LociDrop user ID that receives “Send test” (your own account; it must have Campaigns and offers on)')}
       <input value={recipient} onChange={e => rememberRecipient(e.target.value)} placeholder="00000000-0000-0000-0000-000000000000" maxLength={36}/></label> : null}
-    {steps.map((s, i) => <fieldset key={s.id}><legend>{t('Step')} {i + 1} · {s.id}</legend>
+    {steps.map((s, i) => <fieldset key={s.id}><legend>{t('Step')} {i + 1}</legend>
       <label>{t('When')}<select value={s.trigger} onChange={e => update(i, { trigger: e.target.value as Step['trigger'] })}>
         {Object.entries(TRIGGER_LABELS).map(([k, v]) => <option key={k} value={k}>{t(v)}</option>)}</select></label>
       {s.trigger !== 'leave_usual_place' ? <>
@@ -162,7 +169,7 @@ export default function JourneyEditor({ campaignId, lat, lng, areaRadius, saved,
       </> : <p className="muted">{t('Fires when someone whose usual place lies inside the campaign area leaves it, within about 150 m and usually 1–3 minutes.')}</p>}
       {s.trigger === 'dwell' ? <label>{t('Stay at least (seconds)')}<input type="number" min={10} max={1800} value={s.dwellSeconds} onChange={e => update(i, { dwellSeconds: Number(e.target.value) })}/></label> : null}
       <label>{t('Only after step')}<select value={s.requires} onChange={e => update(i, { requires: e.target.value })}><option value="">{t('— no earlier step needed —')}</option>
-        {steps.filter((_, j) => j !== i).map(o => <option key={o.id} value={o.id}>{o.id}</option>)}</select></label>
+        {steps.slice(0, i).map((o, j) => <option key={o.id} value={o.id}>{t('Step')} {j + 1}</option>)}</select></label>
       {s.requires ? <label>{t('…received within (minutes)')}<input type="number" min={5} max={10080} value={s.withinMinutes} onChange={e => update(i, { withinMinutes: Number(e.target.value) })}/></label> : null}
       <label><input type="checkbox" checked={s.scheduled} onChange={e => update(i, { scheduled: e.target.checked })}/> {t('Only on certain days and hours')}</label>
       {s.scheduled ? <div className="metricForm">

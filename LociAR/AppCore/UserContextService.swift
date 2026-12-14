@@ -30,6 +30,9 @@ final class UserContextService: NSObject, @preconcurrency CLLocationManagerDeleg
     @ObservationIgnored private var lastDeviceUpload = Date.distantPast
     @ObservationIgnored private var lastDeviceSnapshot: Device?
     @ObservationIgnored private var lastLocationUpload = Date.distantPast
+    /// Preferences change only through this screen or another device: read them on foreground, then
+    /// every 15 minutes, and every minute only while a revocation is pending or the last read failed.
+    @ObservationIgnored private var lastPreferencesRead = Date.distantPast
     @ObservationIgnored private var installationID: String
     private static let noticeVersion = "2026-10-11"
 
@@ -96,7 +99,7 @@ final class UserContextService: NSObject, @preconcurrency CLLocationManagerDeleg
             NotificationService.shared.setDeliveryEnabled(notificationsEnabled)
         }
         locationPermissionDenied = false
-        lastDeviceUpload = .distantPast; lastLocationUpload = .distantPast
+        lastDeviceUpload = .distantPast; lastLocationUpload = .distantPast; lastPreferencesRead = .distantPast
         lastDeviceSnapshot = nil
         startLoop()
     }
@@ -104,7 +107,7 @@ final class UserContextService: NSObject, @preconcurrency CLLocationManagerDeleg
     func setForeground(_ active: Bool) {
         CampaignArrivalService.shared.setForeground(active)
         foreground = active
-        if active { startLoop() }
+        if active { lastPreferencesRead = .distantPast; startLoop() }
         else {
             generation += 1
             loop?.cancel(); loop = nil
@@ -119,12 +122,18 @@ final class UserContextService: NSObject, @preconcurrency CLLocationManagerDeleg
         let epoch = generation
         loop = Task { [weak self] in
             while let self, !Task.isCancelled, self.generation == epoch, self.foreground {
-                await self.refresh(epoch: epoch)
+                if self.preferencesDue() { await self.refresh(epoch: epoch) }
                 guard !Task.isCancelled, self.generation == epoch else { return }
                 await self.upload(epoch: epoch)
                 do { try await Task.sleep(for: .seconds(60)) } catch { return }
             }
         }
+    }
+
+    private func preferencesDue(now: Date = Date()) -> Bool {
+        guard let id = userID else { return false }
+        return preferencesRevision.isEmpty || UserDefaults.standard.object(forKey: pendingKey(id)) != nil
+            || now.timeIntervalSince(lastPreferencesRead) >= 15 * 60
     }
 
     private func valid(_ id: UUID, _ epoch: Int) -> Bool {
@@ -166,6 +175,7 @@ final class UserContextService: NSObject, @preconcurrency CLLocationManagerDeleg
             updateLocationService()
             await CampaignArrivalService.shared.synchronizeIfNeeded()
             guard valid(id, epoch), !Task.isCancelled else { return }
+            lastPreferencesRead = Date()
             errorMessage = nil
         } catch {
             guard valid(id, epoch), !Task.isCancelled else { return }
@@ -273,6 +283,8 @@ final class UserContextService: NSObject, @preconcurrency CLLocationManagerDeleg
             if fix != nil { lastLocationUpload = now }
         } catch {
             guard valid(id, epoch) else { return }
+            // Sharing may have changed on another device: read the preferences again on the next pass.
+            lastPreferencesRead = .distantPast
             errorMessage = String(localized: "Veri paylaşımı güncellenemedi. Bağlantını kontrol edip tekrar dene.")
         }
     }

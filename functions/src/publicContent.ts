@@ -27,10 +27,11 @@ export const MAX_NEARBY_SCAN = 5_000;
 const nearbyLimiter = new WindowLimiter(30, 60_000);
 const edgePageLimiter = new WindowLimiter(60, 60_000);
 
-/** Identity blocks work in both directions; an anonymous mute only for the viewer who set it. */
+/** Identity blocks work in both directions; an anonymous mute only for the viewer who set it.
+ * Projected to the one id field each query needs; not cached, so a new block applies to the next read. */
 async function exclusions(luid:string):Promise<BlockSets>{
-  const [blocking,blockedBy,muted]=await Promise.all([db.collection('user_blocks').where('blocker_id','==',luid).get(),
-   db.collection('user_blocks').where('blocked_id','==',luid).get(),db.collection('anonymous_blocks').where('blocker_id','==',luid).get()]);
+  const [blocking,blockedBy,muted]=await Promise.all([db.collection('user_blocks').where('blocker_id','==',luid).select('blocked_id').get(),
+   db.collection('user_blocks').where('blocked_id','==',luid).select('blocker_id').get(),db.collection('anonymous_blocks').where('blocker_id','==',luid).select('blocked_id').get()]);
   return {identity:new Set([...blocking.docs.map(d=>String(d.get('blocked_id'))),...blockedBy.docs.map(d=>String(d.get('blocker_id')))]),
    muted:new Set(muted.docs.map(d=>String(d.get('blocked_id'))))};
 }

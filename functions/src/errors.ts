@@ -33,6 +33,7 @@ export const REASONS = [
   'invalid_caption',
   'content_not_allowed',
   'links_not_allowed',
+  'app_update_required',
 ] as const;
 export type Reason = (typeof REASONS)[number];
 

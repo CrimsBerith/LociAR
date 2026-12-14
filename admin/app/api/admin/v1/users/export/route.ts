@@ -33,7 +33,7 @@ const USER_RECORDS: ReadonlyArray<readonly [collection: string, key: string, fie
   ['place_note_notification_receipts','place_note_notification_receipts','owner_luid'], ['dense_spot_unlocks','dense_spot_unlocks','owner_luid'],
   ['dense_spot_receipts','dense_spot_receipts','owner_luid'], ['map_group_sessions','map_group_sessions','owner_luid'],
   ['admin_notification_jobs','admin_notification_jobs','owner_luid'], ['admin_notification_receipts','admin_notification_receipts','owner_luid'],
-  ['promotion_push_quota','promotion_push_quota','owner_luid'], ['post_quota','post_quota','owner_luid'],
+  ['promotion_push_quota','promotion_push_quota','owner_luid'], ['post_quota','post_quota','owner_luid'], ['profile_fanouts','profile_fanouts','owner_luid'],
   ['anchor_quota','anchor_quota','owner_luid'], ['arcore_token_quota','arcore_token_quota','owner_luid'],
   ['gif_search_quota','gif_search_quota','owner_luid'], ['report_quota','report_quota','owner_luid'],
   ['report_receipts','report_receipts_filed','owner_luid'], ['report_receipts','report_receipts_targeted','target_luid'],

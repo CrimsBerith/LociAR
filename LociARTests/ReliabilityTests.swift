@@ -149,6 +149,15 @@ final class ReliabilityTests: XCTestCase {
         XCTAssertNil(BackendErrorPolicy.map(code: 14, message: "paused", userInfo: paused))
     }
 
+    func testOnlyAnAccountRefusalDropsTheCachedSession() {
+        // gRPC permission denied = 7, unavailable = 14
+        XCTAssertTrue(FirebaseAuthRepository.refusesAccount(BackendCallError.rejected(code: 7, message: "deleted", reason: nil)))
+        XCTAssertTrue(FirebaseAuthRepository.refusesAccount(BackendCallError.rejected(code: 7, message: "deleting", reason: "profile_missing")))
+        XCTAssertFalse(FirebaseAuthRepository.refusesAccount(BackendCallError.rejected(code: 7, message: "changed", reason: "session_changed")))
+        XCTAssertFalse(FirebaseAuthRepository.refusesAccount(BackendCallError.rejected(code: 14, message: "pending", reason: "deletion_pending")))
+        XCTAssertFalse(FirebaseAuthRepository.refusesAccount(URLError(.notConnectedToInternet)))
+    }
+
     func testTransientErrorsHaveReadableMessages() {
         for error in [BackendTransientError.servicePaused, .busy] {
             XCTAssertFalse((error.errorDescription ?? "").isEmpty)
