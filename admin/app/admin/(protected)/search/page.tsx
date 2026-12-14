@@ -16,6 +16,7 @@ export default async function SearchPage({ searchParams }: Readonly<{ searchPara
   // The page itself is a dashboard tool; each result type needs the permission of its own page.
   const canUsers = admin.permissions.has('users.read');
   const canPosts = admin.permissions.has('posts.read');
+  // anchors.read alone finds an anchor by its exact post ID; searching or showing captions needs posts.read.
   const canAnchors = canPosts || admin.permissions.has('anchors.read');
   const { t } = await getI18n();
   const params = await searchParams;
@@ -37,7 +38,7 @@ export default async function SearchPage({ searchParams }: Readonly<{ searchPara
         !canUsers ? Promise.resolve(null) : readDocumentPage(db.collection('profiles').where('handle', '>=', handle).where('handle', '<=', handle + '\uf8ff'), {
           field: 'handle', direction: 'asc', scope: JSON.stringify(['search-users', handle]), cursors: userCursors, size: 25,
         }),
-        !canAnchors ? Promise.resolve(null) : readCaptionPage(db.collection('posts'), { scope: JSON.stringify(['search-posts', needle]), cursors: postCursors, size: 250, needle }),
+        !canPosts ? Promise.resolve(null) : readCaptionPage(db.collection('posts'), { scope: JSON.stringify(['search-posts', needle]), cursors: postCursors, size: 250, needle }),
         canAnchors && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(needle) ? db.collection('posts').doc(needle).get() : Promise.resolve(null),
       ]);
       if (loadedUsers) {
@@ -73,7 +74,7 @@ export default async function SearchPage({ searchParams }: Readonly<{ searchPara
           {canUsers ? <section className="panel"><div className="panelHeader"><h2>{t('Users')}</h2></div><QueryResult failed={failed} isEmpty={users.length === 0} failure={<p className="emptyState">{t('User search failed.')}</p>} empty={<p className="emptyState">{t('No users in this page.')}</p>}>{() => users.map(user => <div className="dataRow" key={user.id}><span><b>@{String(user.handle)}</b><small>{user.id}</small></span><span>{user.suspended ? t('Suspended') : t('Active')}</span></div>)}</QueryResult>{!failed ? <PageNavigation path="/admin/search" parameters={parameters} prefix="users" next={userPage.next} previous={userPage.previous} /> : null}</section> : null}
           {canPosts ? <section className="panel"><div className="panelHeader"><h2>{t('Posts')}</h2></div><QueryResult failed={failed} isEmpty={posts.length === 0} failure={<p className="emptyState">{t('Post search failed.')}</p>} empty={<p className="emptyState">{t('No matching posts in this batch.')}</p>}>{() => posts.map(post => <div className="dataRow" key={post.id}><span><b>{scalarText(post.caption || t('Untitled post'))}</b><small>{post.id}</small></span><span>{post.deleted_at ? t('trash') : t(String(post.status).replaceAll('_', ' '))}</span></div>)}</QueryResult>{!failed ? <PageNavigation path="/admin/search" parameters={parameters} prefix="posts" next={postPage.next} previous={postPage.previous} scan /> : null}</section> : null}
         </div>
-        {canAnchors ? <section className="panel"><div className="panelHeader"><h2>{t('AR anchors')}</h2></div><QueryResult failed={failed} isEmpty={anchors.length === 0} failure={<p className="emptyState">{t('Anchor search failed.')}</p>} empty={<p className="emptyState">{t('No matching anchors in this batch.')}</p>}>{() => anchors.map(anchor => <div className="auditList" key={anchor.id}><article><span className="auditIcon">⌖</span><div><b>{scalarText(anchor.caption || t('Untitled post'))}</b><small>{String(anchor.native_provider)} · {String(anchor.placement_state)} · {t('quality')} {anchor.placement_quality == null ? t('unmeasured') : Number(anchor.placement_quality).toFixed(2)}</small></div></article></div>)}</QueryResult></section> : null}
+        {canAnchors ? <section className="panel"><div className="panelHeader"><h2>{t('AR anchors')}</h2></div><QueryResult failed={failed} isEmpty={anchors.length === 0} failure={<p className="emptyState">{t('Anchor search failed.')}</p>} empty={<p className="emptyState">{t('No matching anchors in this batch.')}</p>}>{() => anchors.map(anchor => <div className="auditList" key={anchor.id}><article><span className="auditIcon">⌖</span><div><b>{canPosts ? scalarText(anchor.caption || t('Untitled post')) : anchor.id}</b><small>{String(anchor.native_provider)} · {String(anchor.placement_state)} · {t('quality')} {anchor.placement_quality == null ? t('unmeasured') : Number(anchor.placement_quality).toFixed(2)}</small></div></article></div>)}</QueryResult></section> : null}
       </section>
     </section>
   );

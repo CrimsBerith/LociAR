@@ -15,7 +15,10 @@ function Metric({ label, value, detail, missing }: Readonly<{ label: string; val
 }
 
 export default async function AdminDashboard() {
-  await requireAdmin({ permission: 'dashboard.read' });
+  const admin = await requireAdmin({ permission: 'dashboard.read' });
+  // Recent posts and audit events each need the permission of their own page.
+  const canPosts = admin.permissions.has('posts.read');
+  const canAudit = admin.permissions.has('audit.read');
   const { t, locale } = await getI18n();
   const missing = t('Not instrumented');
   const db = adminDb();
@@ -26,11 +29,11 @@ export default async function AdminDashboard() {
     posts.where('status', '==', 'active').count().get(),
     posts.where('status', '==', 'removed').count().get(),
     db.collection('moderation_flags').where('status', '==', 'open').count().get(),
-    posts.orderBy('created_at', 'desc').limit(20).get(),
-    db.collection('admin_audit_log').orderBy('created_at', 'desc').limit(8).get(),
+    canPosts ? posts.orderBy('created_at', 'desc').limit(20).get() : Promise.resolve(null),
+    canAudit ? db.collection('admin_audit_log').orderBy('created_at', 'desc').limit(8).get() : Promise.resolve(null),
   ]);
 
-  const postRows = recentPosts.docs
+  const postRows = (recentPosts?.docs ?? [])
     .map(d => ({ id: d.id, ...d.data() }) as Record<string, unknown> & { id: string })
     .filter(p => !p.deleted_at)
     .slice(0, 8);
@@ -53,7 +56,7 @@ export default async function AdminDashboard() {
       </section>
 
       <div className="dashboardGrid">
-        <section className="panel">
+        {canPosts ? <section className="panel">
           <div className="panelHeader"><div><p className="eyebrow">{t('Content')}</p><h2>{t('Recent posts')}</h2></div><a href="/admin/posts">{t('View all')}</a></div>
           <div className="dataTable" role="table">
             <div className="dataRow header" role="row">
@@ -68,9 +71,9 @@ export default async function AdminDashboard() {
               </div>
             ))}
           </div>
-        </section>
+        </section> : null}
 
-        <section className="panel">
+        {audit ? <section className="panel">
           <div className="panelHeader"><div><p className="eyebrow">{t('Accountability')}</p><h2>{t('Recent audit')}</h2></div><a href="/admin/audit">{t('Open log')}</a></div>
           <div className="auditList">
             {audit.empty ? <p className="emptyState">{t('No audit events found.')}</p> : audit.docs.map(doc => {
@@ -84,7 +87,7 @@ export default async function AdminDashboard() {
               );
             })}
           </div>
-        </section>
+        </section> : null}
       </div>
     </section>
   );

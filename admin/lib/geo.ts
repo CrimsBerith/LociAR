@@ -5,6 +5,14 @@ export function formatLatLng(latitude: unknown, longitude: unknown) {
   return 'Unavailable';
 }
 
+/** About 1 km precision, for roles that may see placement data but not where a post exactly stands. */
+export function coarseLatLng(latitude: unknown, longitude: unknown) {
+  if (typeof latitude === 'number' && typeof longitude === 'number') {
+    return `${latitude.toFixed(2)}, ${longitude.toFixed(2)}`;
+  }
+  return 'Unavailable';
+}
+
 export function parseJsonField(value: unknown): unknown {
   if (typeof value !== 'string') return value ?? null;
   try {

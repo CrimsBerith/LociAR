@@ -19,6 +19,15 @@ export function withStableKeys<T>(items: readonly T[], identity: (item: T) => st
  * A `datetime-local` value as an ISO string. Empty means "clear" (iso null); text that is not a
  * real date is reported instead of throwing `RangeError` from `toISOString()`.
  */
+/** An ISO instant as a datetime-local input value in this runtime's time zone (the inverse of
+ * parseLocalDateTime), so a saved time shows and saves back unchanged instead of shifting by the offset. */
+export function localDateTimeInput(iso: string | null | undefined): string {
+  const date = iso ? new Date(iso) : null;
+  if (!date || !Number.isFinite(date.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export function parseLocalDateTime(value: string): { valid: boolean; iso: string | null } {
   const text = value.trim();
   if (!text) return { valid: true, iso: null };
