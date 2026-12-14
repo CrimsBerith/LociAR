@@ -11,6 +11,7 @@ import { getMessaging } from 'firebase-admin/messaging';
 import { deliverPostApprovedPush } from './push';
 import { autoApproveNote, indexNotificationLike } from './noteAutomation';
 import { authorFenced, syncAuthorMapCells } from './mapCells';
+import { claimAvatarFanout, fanOut } from './profileFanout';
 
 /**
  * `stableId` makes repeat actions (unlike → like, follow → unfollow → follow) and trigger
@@ -225,30 +226,6 @@ export const onPostWritten = onDocumentWritten({ document: 'posts/{postId}', ret
   }
 });
 
-const FANOUT_PAGE = 500;
-
-/** Rewrites one denormalised field on every doc of a query, one page at a time (bounded memory). */
-async function fanOut(collection: string, ownerField: string, luid: string, field: string, value: unknown): Promise<number> {
-  let total = 0;
-  let last: FirebaseFirestore.QueryDocumentSnapshot | undefined;
-  for (;;) {
-    let query = db.collection(collection).where(ownerField, '==', luid).orderBy('__name__').limit(FANOUT_PAGE);
-    if (last) query = query.startAfter(last);
-    const page = await query.get();
-    if (page.empty) return total;
-    const batch = db.batch();
-    let changed = 0;
-    page.docs.forEach((d) => {
-      if (collection === 'posts' && d.get('is_anonymous') === true) return;
-      if (d.get(field) !== value) { batch.update(d.ref, { [field]: value }); changed++; }
-    });
-    if (changed) await batch.commit();
-    total += page.size;
-    last = page.docs[page.size - 1];
-    if (page.size < FANOUT_PAGE) return total;
-  }
-}
-
 /**
  * Keeps denormalised handles on posts and comments in sync with profile renames (paged; the
  * 30-day handle cooldown bounds how often this can run per user). Free-text profile fields
@@ -311,7 +288,8 @@ export const onProfileUpdated = onDocumentUpdated({ document: 'profiles/{luid}',
     await fanOut('posts', 'creator_id', luid, 'creator_handle', currentProfile.get('handle'));
     await fanOut('comments', 'user_id', luid, 'username', currentProfile.get('handle'));
   }
-  if (avatarChanged) {
+  // Avatar rewrites are debounced per user (profileFanout.ts); a skipped change is applied by the quarter-hour task.
+  if (avatarChanged && await claimAvatarFanout(luid)) {
     await fanOut('posts', 'creator_id', luid, 'creator_avatar_url', postAvatarURL(currentProfile.data()));
   }
 });

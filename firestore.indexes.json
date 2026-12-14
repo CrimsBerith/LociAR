@@ -563,6 +563,17 @@
       ]
     },
     {
+      "collectionGroup": "profile_fanouts",
+      "fieldPath": "expires_at",
+      "ttl": true,
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        }
+      ]
+    },
+    {
       "collectionGroup": "post_quota",
       "fieldPath": "expires_at",
       "ttl": true,

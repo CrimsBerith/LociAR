@@ -5,6 +5,7 @@ import { drainAvatarDeletions } from './avatar';
 import { cleanupPostMedia, purgeDueRemovedMedia, reconcilePostCounters } from './cleanup';
 import { expireDueNotes, reconcileNoteDensity } from './noteDensity';
 import { reconcileMapCells } from './mapCells';
+import { drainAvatarFanouts } from './profileFanout';
 
 /**
  * Periodic maintenance, run by the three Scheduler jobs (schedules.ts) and on demand from the admin panel
@@ -55,6 +56,9 @@ export const MAINTENANCE_TASKS: readonly MaintenanceTask[] = [
   // Notes with an administrator end date (launch seed retirement removes up to 200 per run).
   { name: 'scheduled_note_ends', job: 'every_fifteen_minutes', leaseMs: 5 * MINUTE, pausable: true, run: () => expireDueNotes(),
     idle: now => nothingDue(db.collection('posts').where('ends_at', '<=', Timestamp.fromMillis(now))) },
+  // Avatar changes that arrived inside a user's 10-minute rewrite cooldown (profileFanout.ts).
+  { name: 'avatar_fanouts', job: 'every_fifteen_minutes', leaseMs: 9 * MINUTE, pausable: true, run: () => drainAvatarFanouts(),
+    idle: () => nothingDue(db.collection('profile_fanouts').where('pending', '==', true)) },
   { name: 'post_media_cleanup', job: 'nightly_maintenance', leaseMs: 9 * MINUTE, pausable: true, run: () => cleanupPostMedia() },
   { name: 'post_counters', job: 'nightly_maintenance', leaseMs: 9 * MINUTE, pausable: true, run: () => reconcilePostCounters() },
   { name: 'note_density', job: 'nightly_maintenance', leaseMs: 9 * MINUTE, pausable: true, run: () => reconcileNoteDensity() },
