@@ -302,6 +302,18 @@ final class BackendAndPolicyTests: XCTestCase {
         XCTAssertEqual(ARPinningEngine.relocalizationTimeoutSeconds, 45)
     }
 
+    func testOfflineFailuresKeepRetryingLongerThanServerFailures() {
+        let offline = URLError(.notConnectedToInternet)
+        XCTAssertTrue(RetryPolicy.isConnectivity(offline))
+        XCTAssertTrue(RetryPolicy.isConnectivity(NSError(domain: NSURLErrorDomain, code: URLError.timedOut.rawValue)))
+        XCTAssertFalse(RetryPolicy.isConnectivity(NSError(domain: "other", code: 1)))
+        XCTAssertFalse(RetryPolicy.shouldDeadLetter(afterAttempt: 5, error: offline))
+        XCTAssertTrue(RetryPolicy.shouldDeadLetter(afterAttempt: RetryPolicy.maximumOfflineAttempts, error: offline))
+        XCTAssertTrue(RetryPolicy.shouldDeadLetter(afterAttempt: 5, error: NSError(domain: "other", code: 1)))
+        XCTAssertEqual(RetryPolicy.jittered(100, unit: 0), 80, accuracy: 0.001)
+        XCTAssertEqual(RetryPolicy.jittered(100, unit: 1), 120, accuracy: 0.001)
+    }
+
     func testCandidateSamplingCanSpanRequiredStabilityWindowAtHighRaycastRate() {
         let start = Date(timeIntervalSince1970: 100)
         XCTAssertTrue(ARPinningEngine.shouldAppendCandidateSample(last: nil, now: start))
