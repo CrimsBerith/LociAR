@@ -113,3 +113,12 @@ test('a map draft is bound to one anchor and every new binding counts against th
  await owner.call('beginWorldMapUpload',{postId,anchorId:b});assert.equal((await claim()).get('anchor_id'),b);assert.equal(await used(),before+2,'a re-pin opens a new slot');
  await assert.rejects(owner.call('beginWorldMapUpload',{postId,anchorId:'not-a-uuid'}),error=>error.code==='functions/invalid-argument');
 });
+test('the anchor-required flag refuses unbound map drafts and leaves bound ones open',async()=>{
+ const owner=await newUser(),flags=adminDb.collection('system').doc('flags');
+ await owner.call('beginWorldMapUpload',{postId:randomUUID()});
+ await flags.set({map_draft_anchor_required:true},{merge:true});
+ try{
+  await assert.rejects(owner.call('beginWorldMapUpload',{postId:randomUUID()}),error=>error.details?.reason==='app_update_required');
+  await owner.call('beginWorldMapUpload',{postId:randomUUID(),anchorId:randomUUID()});
+ }finally{await flags.set({map_draft_anchor_required:false},{merge:true});}
+});
