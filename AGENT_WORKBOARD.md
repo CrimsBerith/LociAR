@@ -1,6 +1,11 @@
 # LociDrop çalışma panosu
 
-Güncelleme: 10 Ekim 2026. Güncel kapsam native iOS + Firebase + Next.js App Hosting'dir.
+Güncelleme: 14 Aralık 2026. Güncel kapsam native iOS + Firebase + Next.js App Hosting'dir.
+
+14 Aralık: dört tarama turunun düzeltmeleri main'de (#98, #99, #100, #102, #103); sürüm 1.0.2 (build 13).
+Sahip adımları açık: Mac'ten `scripts/firebase-deploy.command` ile Functions yayını, 1.0.2'nin App Store'a
+gönderimi, App Check zorunluluğu ve hazır olunca `system/flags.map_draft_anchor_required`.
+Aşağıdaki Ekim kayıtları tarihçedir; güncel kurallar için AGENTS.md esastır.
 Önceki çalışma panosu Git geçmişinde korunur; geçmiş test sonuçları bu adayın yayın onayı değildir.
 
 Tek güncel yayın planı: [docs/release/RELEASE_READINESS.md](docs/release/RELEASE_READINESS.md).
