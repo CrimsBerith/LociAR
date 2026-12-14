@@ -26,6 +26,10 @@ export const MAX_NEARBY_RADIUS_M = 5_000;
 export const MAX_NEARBY_SCAN = 5_000;
 const nearbyLimiter = new WindowLimiter(30, 60_000);
 const edgePageLimiter = new WindowLimiter(60, 60_000);
+/** Profile, single-note and feed reads: each costs the block lists plus up to ~150 documents. Generous for
+ * browsing; checked before any read so a refused call costs nothing. */
+const contentReadLimiter = new WindowLimiter(120, 60_000);
+const CONTENT_READ_MODES = new Set(['profile', 'single', 'discover', 'creator']);
 
 /** Identity blocks work in both directions; an anonymous mute only for the viewer who set it.
  * Projected to the one id field each query needs; not cached, so a new block applies to the next read. */
@@ -85,8 +89,13 @@ function decode(value:unknown,scope:string):{id:string;date:Timestamp}|null{
 export const readPublicContent=onCall({enforceAppCheck:ENFORCE_APP_CHECK,maxInstances:MAP_READ_MAX_INSTANCES,timeoutSeconds:60,memory:READ_MEMORY},async request=>{
  const caller=requireCaller(request);const body=(request.data??{})as Record<string,unknown>,mode=scalarText(body.mode??'discover');
  if (mode === 'own_receipt') return readOwnReceipt(body, caller.luid);
- if (!['eligible_authors', 'profile', 'single', 'search_profiles', 'nearby', 'map_groups', 'map_group', 'saved', 'collection', 'comments', 'discover', 'creator', 'blocked'].includes(mode)) {
+ // eligible_authors and search_profiles were retired on 14 Dec 2026: no app build (1.0.0 build 6 onward)
+ // called them, and each read up to 200 documents per call.
+ if (!['profile', 'single', 'nearby', 'map_groups', 'map_group', 'saved', 'collection', 'comments', 'discover', 'creator', 'blocked'].includes(mode)) {
    throw new HttpsError('invalid-argument', 'Invalid content mode');
+ }
+ if (MEMORY_LIMITS_ENABLED && CONTENT_READ_MODES.has(mode) && !contentReadLimiter.allow(caller.luid)) {
+   throw reasonError('resource-exhausted', 'Too many content requests; try again shortly', 'rate_limited');
  }
  // Read-only fence (no transaction), fetched together with the block lists it gates.
  const active = requireActiveAccountNow(caller.luid);
@@ -97,11 +106,9 @@ export const readPublicContent=onCall({enforceAppCheck:ENFORCE_APP_CHECK,maxInst
  if (lists.status === 'rejected') throw lists.reason;
  const blocked = lists.value;
  switch (mode) {
- case 'eligible_authors': return readEligibleAuthors(body, blocked);
  case 'profile': return readProfile(body, blocked);
  case 'comments': return readComments(body, caller.luid, blocked);
  case 'single': return readSinglePost(body, caller.luid, blocked);
- case 'search_profiles': return searchProfiles(body, blocked);
  case 'nearby': return readNearbyPosts(body, caller.luid, blocked);
  case 'map_groups': return readMapGroups(body, caller.luid, blocked);
  case 'map_group': return readMapGroup(body, caller.luid, blocked);
@@ -121,11 +128,6 @@ const id=scalarText(body.postId??'');if(!/^[0-9a-f-]{36}$/.test(id)){ throw new 
    await requireActiveAccount(tx,luid);const post=await tx.get(db.collection('posts').doc(id));
    return {receipt:post.exists&&post.get('creator_id')===luid?{postID:id,status:post.get('status'),placementState:post.get('placement_state')??null,idempotentReplay:true}:null};
   });
-}
-
-async function readEligibleAuthors(body: Record<string, unknown>, blocked: BlockSets) {
-const ids=body.authorIds;if(!Array.isArray(ids)||ids.length>100||ids.some(id=>typeof id!=='string'||!/^[0-9a-f-]{36}$/.test(id))){ throw new HttpsError('invalid-argument','Invalid author list'); }
-  return {authorIds:[...await visibleAuthors(ids,blocked.identity)]};
 }
 
 /** Upper bound of the caller's own block list served to the Blocked accounts screen. */
@@ -149,7 +151,10 @@ async function readBlockedProfiles(luid: string) {
 }
 
 async function readProfile(body: Record<string, unknown>, blocked: BlockSets) {
-const id=scalarText(body.creatorId??'');if(!(await visibleAuthors([id],blocked.identity)).has(id)){ return{profile:null}; }const p=(await db.collection('profiles').doc(id).get()).data()!;
+const id=scalarText(body.creatorId??'');if(!/^[0-9a-f-]{36}$/.test(id)||blocked.identity.has(id)){ return{profile:null}; }
+  // The same fence as visibleAuthors, with the profile read once.
+  const [doc,deleting]=await db.getAll(db.collection('profiles').doc(id),db.collection('account_deletion_jobs').doc(id));
+  if(!doc.exists||doc.get('deleted_at')||doc.get('suspended')||deleting.exists){ return{profile:null}; }const p=doc.data()!;
   return{profile:json({id,handle:p.handle,avatar_url:p.avatar_url??null,avatar_preset:p.avatar_preset??null,bio:p.bio??null,public_post_count:p.public_post_count??0,follower_count:p.follower_count??0,following_count:p.following_count??0})};
 }
 
@@ -253,12 +258,6 @@ async function readEdgePage(body: Record<string, unknown>, luid: string, collect
   const next = page.size > 15 && last ? Buffer.from(JSON.stringify({ scope, id: last.id,
     ...(collection ? { sort: last.get('sort_order') } : {}) })).toString('base64url') : null;
   return { posts: await rows(readable, luid), next, edgePageVersion: 1 };
-}
-
-async function searchProfiles(body: Record<string, unknown>, blocked: BlockSets) {
-const term=scalarText(body.term??'').trim().toLowerCase().replace(/^@/,'');if(term.length<2||term.length>40){ throw new HttpsError('invalid-argument','Invalid handle prefix'); }
-  const page=await db.collection('profiles').where('handle','>=',term).where('handle','<=',term+'\uf8ff').orderBy('handle').limit(50).get(),visible=await visibleAuthors(page.docs.map(d=>d.id),blocked.identity);
-  return{profiles:page.docs.filter(d=>visible.has(d.id)).map(d=>({id:d.id,handle:String(d.get('handle')),avatar_url:d.get('avatar_url')??null,avatar_preset:d.get('avatar_preset')??null}))};
 }
 
 type SearchArea = { lat: number; lng: number; radius: number };
