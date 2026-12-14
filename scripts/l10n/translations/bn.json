@@ -764,5 +764,8 @@
  "İşleniyor…": "প্রক্রিয়া করা হচ্ছে…",
  "Post yayınlandı.": "পোস্ট প্রকাশিত হয়েছে।",
  "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "পোস্ট প্রকাশ করা যায়নি। প্রোফাইল > আমার পোস্ট থেকে আবার চেষ্টা করো।",
- "Post yayınlanamadı: %@": "পোস্ট প্রকাশ করা যায়নি: %@"
+ "Post yayınlanamadı: %@": "পোস্ট প্রকাশ করা যায়নি: %@",
+ "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.": "আপনি সর্বোচ্চ ২০০টি অ্যাকাউন্ট ব্লক করতে পারেন। নতুন অ্যাকাউন্ট ব্লক করতে আগে কাউকে আনব্লক করুন।",
+ "En fazla 100 koleksiyon oluşturabilirsin.": "আপনি সর্বোচ্চ ১০০টি সংগ্রহ তৈরি করতে পারেন।",
+ "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "আপনার সংগ্রহগুলোতে মোট সর্বোচ্চ ২,০০০টি নোট যোগ করতে পারেন।"
 }

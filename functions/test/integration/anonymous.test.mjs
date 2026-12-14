@@ -124,16 +124,19 @@ test('blocks never reveal who wrote an anonymous note', async () => {
     edit_data_json: JSON.stringify({ version: 1, layers: [] }) });
   const surfaces = async user => ({
     profile: (await user.call('readPublicContent', { mode: 'profile', creatorId: author.luid })).profile?.id ?? null,
-    eligible: (await user.call('readPublicContent', { mode: 'eligible_authors', authorIds: [author.luid] })).authorIds,
-    search: (await user.call('readPublicContent', { mode: 'search_profiles', term: author.handle })).profiles.map(p => p.id),
+    creator: (await user.call('readPublicContent', { mode: 'creator', creatorId: author.luid })).posts.map(p => p.id).sort(),
   });
   const before = await surfaces(viewer);
   assert.equal(before.profile, author.luid);
+  // Retired modes: no app build called them, and they are not another surface to compare.
+  for (const mode of ['eligible_authors', 'search_profiles']) {
+    assert.equal((await expectFailure(viewer.call('readPublicContent', { mode, authorIds: [author.luid], term: author.handle }))).code, 'functions/invalid-argument');
+  }
 
   // Hiding an anonymous author hides only that author's anonymous notes, only for this viewer.
   await viewer.call('blockPostAuthor', { postId: note.id });
   await viewer.call('blockPostAuthor', { postId: note.id }); // idempotent
-  assert.deepEqual(await surfaces(viewer), before, 'profile, eligibility and search must not change after a mute');
+  assert.deepEqual(await surfaces(viewer), before, 'profile and creator feed must not change after a mute');
   assert.equal((await viewer.call('readPublicContent', { mode: 'single', postId: note.id })).posts.length, 0);
   assert.equal((await viewer.call('readPublicContent', { mode: 'single', postId: attributed.id })).posts.length, 1);
   assert.equal((await expectFailure(viewer.call('blockPostAuthor', { postId: attributed.id }))).code, 'functions/invalid-argument');

@@ -14426,6 +14426,83 @@
         }
       }
     },
+    "En fazla 100 koleksiyon oluşturabilirsin." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En fazla 100 koleksiyon oluşturabilirsin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can create up to 100 collections."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst bis zu 100 Sammlungen erstellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes crear hasta 100 colecciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu peux créer jusqu'à 100 collections."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode criar até 100 coleções."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно создать до 100 коллекций."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك إنشاء ما يصل إلى 100 مجموعة."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप अधिकतम 100 संग्रह बना सकते हैं।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনি সর্বোচ্চ ১০০টি সংগ্রহ তৈরি করতে পারেন।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作成できるコレクションは最大100件です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多可以创建 100 个收藏夹。"
+          }
+        }
+      }
+    },
     "En fazla 140 karakter yazabilirsin." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14499,6 +14576,83 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最多 140 个字符。"
+          }
+        }
+      }
+    },
+    "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can block up to 200 accounts. Unblock someone first to block a new account."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst bis zu 200 Konten blockieren. Hebe zuerst eine Blockierung auf, um ein neues Konto zu blockieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes bloquear hasta 200 cuentas. Desbloquea a alguien primero para bloquear una cuenta nueva."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu peux bloquer jusqu'à 200 comptes. Débloque d'abord quelqu'un pour bloquer un nouveau compte."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode bloquear até 200 contas. Desbloqueie alguém primeiro para bloquear uma nova conta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно заблокировать до 200 аккаунтов. Чтобы заблокировать новый, сначала разблокируйте кого-нибудь."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك حظر ما يصل إلى 200 حساب. ألغِ حظر أحد الحسابات أولاً لحظر حساب جديد."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप अधिकतम 200 खाते ब्लॉक कर सकते हैं। नया खाता ब्लॉक करने के लिए पहले किसी को अनब्लॉक करें।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনি সর্বোচ্চ ২০০টি অ্যাকাউন্ট ব্লক করতে পারেন। নতুন অ্যাকাউন্ট ব্লক করতে আগে কাউকে আনব্লক করুন।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブロックできるアカウントは最大200件です。新しいアカウントをブロックするには、先にいずれかのブロックを解除してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多可以屏蔽 200 个账号。要屏蔽新账号，请先解除一个屏蔽。"
           }
         }
       }
@@ -26359,6 +26513,83 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂时无法加载收藏集。"
+          }
+        }
+      }
+    },
+    "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can add up to 2,000 notes to your collections in total."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst deinen Sammlungen insgesamt bis zu 2.000 Notizen hinzufügen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes añadir hasta 2.000 notas en total a tus colecciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu peux ajouter jusqu'à 2 000 notes au total à tes collections."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode adicionar até 2.000 notas no total às suas coleções."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всего в коллекции можно добавить до 2000 заметок."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك إضافة ما يصل إلى 2000 ملاحظة إجمالاً إلى مجموعاتك."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप अपने संग्रहों में कुल मिलाकर अधिकतम 2,000 नोट जोड़ सकते हैं।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার সংগ্রহগুলোতে মোট সর্বোচ্চ ২,০০০টি নোট যোগ করতে পারেন।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コレクションに追加できるノートは合計で最大2,000件です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收藏夹中总共最多可以添加 2,000 条笔记。"
           }
         }
       }

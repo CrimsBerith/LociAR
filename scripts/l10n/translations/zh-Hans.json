@@ -764,5 +764,8 @@
  "İşleniyor…": "正在处理…",
  "Post yayınlandı.": "帖子已发布。",
  "Post yayınlanamadı. Profil > Postlarım’dan tekrar deneyebilirsin.": "帖子未能发布。你可以在“个人资料 > 我的帖子”中重试。",
- "Post yayınlanamadı: %@": "帖子未能发布：%@"
+ "Post yayınlanamadı: %@": "帖子未能发布：%@",
+ "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.": "最多可以屏蔽 200 个账号。要屏蔽新账号，请先解除一个屏蔽。",
+ "En fazla 100 koleksiyon oluşturabilirsin.": "最多可以创建 100 个收藏夹。",
+ "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "收藏夹中总共最多可以添加 2,000 条笔记。"
 }
