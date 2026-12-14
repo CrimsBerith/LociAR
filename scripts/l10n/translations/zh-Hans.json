@@ -767,5 +767,7 @@
  "Post yayınlanamadı: %@": "帖子未能发布：%@",
  "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.": "最多可以屏蔽 200 个账号。要屏蔽新账号，请先解除一个屏蔽。",
  "En fazla 100 koleksiyon oluşturabilirsin.": "最多可以创建 100 个收藏夹。",
- "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "收藏夹中总共最多可以添加 2,000 条笔记。"
+ "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "收藏夹中总共最多可以添加 2,000 条笔记。",
+ "Engel sınırı: %lld / 200": "屏蔽上限：%lld / 200",
+ "Koleksiyon sınırı: %lld / 100": "收藏夹上限：%lld / 100"
 }

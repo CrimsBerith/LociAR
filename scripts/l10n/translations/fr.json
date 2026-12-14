@@ -767,5 +767,7 @@
  "Post yayınlanamadı: %@": "La publication a échoué : %@",
  "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.": "Tu peux bloquer jusqu'à 200 comptes. Débloque d'abord quelqu'un pour bloquer un nouveau compte.",
  "En fazla 100 koleksiyon oluşturabilirsin.": "Tu peux créer jusqu'à 100 collections.",
- "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "Tu peux ajouter jusqu'à 2 000 notes au total à tes collections."
+ "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "Tu peux ajouter jusqu'à 2 000 notes au total à tes collections.",
+ "Engel sınırı: %lld / 200": "Limite de blocages : %lld / 200",
+ "Koleksiyon sınırı: %lld / 100": "Limite de collections : %lld / 100"
 }

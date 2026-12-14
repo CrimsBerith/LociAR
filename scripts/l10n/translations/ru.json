@@ -767,5 +767,7 @@
  "Post yayınlanamadı: %@": "Не удалось опубликовать пост: %@",
  "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.": "Можно заблокировать до 200 аккаунтов. Чтобы заблокировать новый, сначала разблокируйте кого-нибудь.",
  "En fazla 100 koleksiyon oluşturabilirsin.": "Можно создать до 100 коллекций.",
- "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "Всего в коллекции можно добавить до 2000 заметок."
+ "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "Всего в коллекции можно добавить до 2000 заметок.",
+ "Engel sınırı: %lld / 200": "Лимит блокировок: %lld / 200",
+ "Koleksiyon sınırı: %lld / 100": "Лимит коллекций: %lld / 100"
 }

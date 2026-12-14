@@ -767,5 +767,7 @@
  "Post yayınlanamadı: %@": "The post could not be published: %@",
  "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.": "You can block up to 200 accounts. Unblock someone first to block a new account.",
  "En fazla 100 koleksiyon oluşturabilirsin.": "You can create up to 100 collections.",
- "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "You can add up to 2,000 notes to your collections in total."
+ "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "You can add up to 2,000 notes to your collections in total.",
+ "Engel sınırı: %lld / 200": "Block limit: %lld / 200",
+ "Koleksiyon sınırı: %lld / 100": "Collection limit: %lld / 100"
 }
