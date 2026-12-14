@@ -223,6 +223,9 @@ struct ARExperienceView: View {
                                         HStack(spacing: LociTheme.Spacing.m) {
                                             Image(systemName: post.anchorBundle.anchor.pinQuality.isPhysicalSurface ? "viewfinder.circle.fill" : "exclamationmark.triangle.fill")
                                                 .foregroundStyle(post.anchorBundle.anchor.pinQuality.isPhysicalSurface ? LociTheme.accent : LociTheme.warning)
+                                                // The warning is the only sign that a note is approximately placed; VoiceOver reads it.
+                                                .accessibilityLabel(Text("Yaklaşık yerleşim"))
+                                                .accessibilityHidden(post.anchorBundle.anchor.pinQuality.isPhysicalSurface)
                                             VStack(alignment: .leading, spacing: LociTheme.Spacing.xxs) {
                                                 if post.isLocked { Text("Kilitli not").font(.subheadline.weight(.semibold)) }
                                                 else if post.caption.isEmpty { Text("Mekânsal post").font(.subheadline.weight(.semibold)) }
@@ -234,6 +237,7 @@ struct ARExperienceView: View {
                                             Spacer()
                                             Image(systemName: "viewfinder")
                                                 .foregroundStyle(LociTheme.accent)
+                                                .accessibilityHidden(true)
                                         }
                                         .padding(LociTheme.Spacing.m)
                                         .background(LociTheme.rowSurface, in: RoundedRectangle(cornerRadius: LociTheme.Radius.medium, style: .continuous))
