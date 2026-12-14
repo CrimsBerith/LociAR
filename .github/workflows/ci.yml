@@ -15,6 +15,40 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Decides which suites a change needs. A job skipped by its `if` reports success, so required checks never
+  # wait on it. Manual runs, new branches and diffs that cannot be read run everything.
+  changes:
+    name: Changed areas
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    outputs:
+      ios: ${{ steps.areas.outputs.ios }}
+      backend: ${{ steps.areas.outputs.backend }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: areas
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          ios=true backend=true
+          if [[ "$EVENT" != workflow_dispatch && -n "$BASE" && ! "$BASE" =~ ^0+$ ]] && \
+             changed="$(git diff --name-only "$BASE...$HEAD" 2>/dev/null)" && [[ -n "$changed" ]]; then
+            ios_paths='^(LociAR/|LociARTests/|LociARUITests/|LociAR\.xcodeproj/|Config/|project\.yml$|scripts/ci-ios\.sh$|scripts/list-ui-tests\.py$)'
+            grep -qE "$ios_paths|^scripts/l10n/|^\.github/workflows/ci\.yml$" <<<"$changed" || ios=false
+            grep -qvE "$ios_paths" <<<"$changed" || backend=false
+          fi
+          echo "ios=$ios" >> "$GITHUB_OUTPUT"
+          echo "backend=$backend" >> "$GITHUB_OUTPUT"
+          echo "iOS: $ios, backend/admin: $backend"
+
   secrets:
     name: Repository secret scan
     runs-on: ubuntu-latest
@@ -42,6 +76,9 @@ jobs:
 
   functions:
     name: Functions (typecheck + unit tests)
+    needs: changes
+    # If the change check itself fails, run the suite rather than skip it.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.backend == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -66,6 +103,9 @@ jobs:
 
   rules:
     name: Security Rules + callable and admin integration (emulator)
+    needs: changes
+    # If the change check itself fails, run the suite rather than skip it.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.backend == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -103,6 +143,9 @@ jobs:
 
   admin:
     name: Admin (typecheck + tests)
+    needs: changes
+    # If the change check itself fails, run the suite rather than skip it.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.backend == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -133,6 +176,9 @@ jobs:
 
   admin-browser:
     name: Admin public security (desktop + mobile Chromium)
+    needs: changes
+    # If the change check itself fails, run the suite rather than skip it.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.backend == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -164,45 +210,27 @@ jobs:
 
   ios:
     name: iOS simulator (Swift 6 + native tests + English/RTL UI)
+    needs: changes
+    # If the change check itself fails, run the suite rather than skip it.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.ios == 'true') }}
     runs-on: macos-26
     permissions:
       contents: read
-    # Native + 52 UI tests take 52-71 minutes on hosted macOS runners (Nov-Dec 2026); 50 cancelled green runs.
+    # Full run (native + 57 UI tests) takes 52-71 minutes on hosted macOS runners (Nov-Dec 2026); 50 cancelled green runs.
     # The headroom also covers a one-off iOS platform download when the image lacks a usable simulator.
     timeout-minutes: 90
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      # Pull requests run the UI smoke set (scripts/list-ui-tests.py --smoke); main and manual runs run every UI test.
+      LOCIAR_IOS_UI_SCOPE: ${{ github.event_name == 'pull_request' && 'smoke' || 'full' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
-      # Backend-, admin- or docs-only changes skip the hour-long simulator run. The job still runs and
-      # reports success, so a required "iOS simulator" check is never left waiting. Manual runs, new
-      # branches and anything the diff cannot be read for run in full.
-      - id: changes
-        name: Decide whether iOS files changed
-        shell: bash
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
-          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
-        run: |
-          ios=true
-          if [[ "$EVENT" != workflow_dispatch && -n "$BASE" && ! "$BASE" =~ ^0+$ ]] && \
-             changed="$(git diff --name-only "$BASE...$HEAD" 2>/dev/null)"; then
-            if ! grep -qE '^(LociAR/|LociARTests/|LociARUITests/|LociAR\.xcodeproj/|Config/|project\.yml$|scripts/ci-ios\.sh$|scripts/list-ui-tests\.py$|scripts/l10n/|\.github/workflows/ci\.yml$)' <<<"$changed"; then
-              ios=false
-            fi
-          fi
-          echo "ios=$ios" >> "$GITHUB_OUTPUT"
-          echo "iOS files changed: $ios"
-      - if: steps.changes.outputs.ios == 'true'
-        run: bash scripts/ci-ios.sh
+      - run: bash scripts/ci-ios.sh
       # Release-only code paths (#if !DEBUG, Release entitlements, symbol phase) never run in the Debug tests.
       # `shell: bash` adds pipefail, so a failed xcodebuild is not hidden behind tee's success.
-      - if: steps.changes.outputs.ios == 'true'
-        shell: bash
+      - shell: bash
         run: >-
           xcodebuild -project LociAR.xcodeproj -scheme LociAR -configuration Release
           -destination 'generic/platform=iOS' -derivedDataPath build/ci-ios/ReleaseDerivedData
@@ -210,7 +238,7 @@ jobs:
           -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile
           CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build/ci-ios/release-build.log
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always() && steps.changes.outputs.ios != 'false'
+        if: always()
         with:
           name: ios-simulator-results
           path: |

@@ -55,11 +55,15 @@ xcrun simctl terminate "$simulator_id" com.khankartal.lociar >/dev/null 2>&1 || 
 # Text-validation UI tests need a granted foreground location permission. Denial
 # behavior is covered separately by UITEST_LOCATION_DENIED and the real SDK suite.
 xcrun simctl privacy "$simulator_id" grant location com.khankartal.lociar
-# Keep every simulator-safe UI test in CI. Physical/live/emulator suites are separate.
+# Every simulator-safe UI test runs on main; pull requests run the smoke set (LOCIAR_IOS_UI_SCOPE=smoke).
+# Physical/live/emulator suites are separate.
+ui_scope=()
+[[ "${LOCIAR_IOS_UI_SCOPE:-full}" == smoke ]] && ui_scope=(--smoke)
+ui_list="$(python3 scripts/list-ui-tests.py ${ui_scope[@]+"${ui_scope[@]}"})"
 ui_tests=()
 while IFS= read -r target; do
-  ui_tests+=("-only-testing:LociARUITests/$target")
-done < <(python3 scripts/list-ui-tests.py)
+  [[ -n "$target" ]] && ui_tests+=("-only-testing:LociARUITests/$target")
+done <<< "$ui_list"
 if [[ "${#ui_tests[@]}" -eq 0 ]]; then
   echo 'No simulator UI tests selected.' >&2
   exit 2

@@ -31,6 +31,7 @@ Node 22, Java 21 ve iki Node projesinde `npm ci` gerekir.
 | Saha kanıtı | `node scripts/qa-field-evidence.mjs /absolute/private/field-evidence.json` | İki cihaz/23 koşu, ölçüm, resolver, zaman, log/video yapısı; içerikler QA tarafından ayrıca incelenir |
 
 CI `ios` işi macOS 26 / Xcode 26.6 kullanır; Linux'taki sonuçlar bu işin geçtiğini göstermez.
+PR'larda `ios` işi native testlerin yanında UI duman setini (`scripts/list-ui-tests.py --smoke`) çalıştırır; main'e her push ve elle başlatılan koşu tüm UI testlerini çalıştırır. `Changed areas` işi yalnız iOS dosyası değişince backend/admin işlerini, iOS dosyası değişmeyince `ios` işini atlar.
 Admin emülatöründeki MFA claim fixture'ı gerçek TOTP challenge/üretim JWT imzası doğrulaması değildir.
 Public tarayıcı testi ayrıcalıklı canlı oturumun kanıtı değildir; bu iki canlı kapı yayın planında açık tutulur.
 Xcode betiklerinin mock testleri native derleme veya fiziksel cihaz testi olarak sayılmaz.
