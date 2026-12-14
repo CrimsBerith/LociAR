@@ -720,9 +720,12 @@ final class ARPinningEngine: NSObject {
             originalNativeAnchorId: anchor.id,
             hostedAt: Date()
         )
+        // The user may re-pin while the map is captured: never attach this map to another anchor.
+        guard currentAnchor?.id == anchor.id else { throw ARPinningError.mapUnavailable }
         let local = try await Task.detached(priority: .utility) {
             try Self.writeLocalPackage(mapData: mapData, referenceData: nil, anchorID: anchor.id)
         }.value
+        guard currentAnchor?.id == anchor.id else { throw ARPinningError.mapUnavailable }
         persistence.assetURI = local.mapURL.absoluteString
         persistence.referenceImageURI = nil
         currentAnchor?.persistence = persistence
