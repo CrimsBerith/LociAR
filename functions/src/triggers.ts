@@ -12,6 +12,7 @@ import { deliverPostApprovedPush } from './push';
 import { autoApproveNote, indexNotificationLike } from './noteAutomation';
 import { authorFenced, syncAuthorMapCells } from './mapCells';
 import { claimAvatarFanout, fanOut } from './profileFanout';
+import { MEMORY_LIMITS_ENABLED, WindowLimiter } from './memoryLimits';
 
 /**
  * `stableId` makes repeat actions (unlike → like, follow → unfollow → follow) and trigger
@@ -60,9 +61,21 @@ async function postCreator(postId: string): Promise<string | null> {
   return typeof creator === 'string' ? creator : null;
 }
 
+/**
+ * Likes, saves and follows are client writes that rules cannot rate-limit, and each delivery recounts
+ * and may notify. A user toggling faster than this on one instance has the extra deliveries skipped:
+ * no write is spent on the guard, and the next delivery or the nightly counter repair recounts.
+ */
+const socialEdgeLimiter = new WindowLimiter(60, 60_000, 50_000);
+function socialBurst(luid: unknown, kind: string): boolean {
+  if (!MEMORY_LIMITS_ENABLED || typeof luid !== 'string' || socialEdgeLimiter.allow(luid)) return false;
+  logger.warn('social_edge_burst', { kind });
+  return true;
+}
+
 export const onLikeCreated = onDocumentCreated({ document: 'likes/{id}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
   const like = event.data?.data();
-  if (!like) return;
+  if (!like || socialBurst(like.user_id, 'like')) return;
   await applyCountersOnce(event.id, [{ path: `posts/${like.post_id}`, fields: ['likes_count'] }]);
   const post = await db.collection('posts').doc(like.post_id).get();
   if (post.get('note_kind') === 'location' && (post.get('push_state') ?? 'none') === 'none' && isPublicActive(post.data())) {
@@ -77,7 +90,7 @@ export const onLikeCreated = onDocumentCreated({ document: 'likes/{id}', retry: 
 
 export const onLikeDeleted = onDocumentDeleted({ document: 'likes/{id}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
   const like = event.data?.data();
-  if (!like) return;
+  if (!like || socialBurst(like.user_id, 'unlike')) return;
   await applyCountersOnce(event.id, [{ path: `posts/${like.post_id}`, fields: ['likes_count'] }]);
 });
 
@@ -146,17 +159,17 @@ export const onCommentDeleted = onDocumentDeleted({ document: 'comments/{id}', r
 
 export const onSaveCreated = onDocumentCreated({ document: 'post_saves/{id}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
   const save = event.data?.data();
-  if (save) await applyCountersOnce(event.id, [{ path: `posts/${save.post_id}`, fields: ['saves_count'] }]);
+  if (save && !socialBurst(save.user_id, 'save')) await applyCountersOnce(event.id, [{ path: `posts/${save.post_id}`, fields: ['saves_count'] }]);
 });
 
 export const onSaveDeleted = onDocumentDeleted({ document: 'post_saves/{id}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
   const save = event.data?.data();
-  if (save) await applyCountersOnce(event.id, [{ path: `posts/${save.post_id}`, fields: ['saves_count'] }]);
+  if (save && !socialBurst(save.user_id, 'unsave')) await applyCountersOnce(event.id, [{ path: `posts/${save.post_id}`, fields: ['saves_count'] }]);
 });
 
 export const onFollowCreated = onDocumentCreated({ document: 'follows/{id}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
   const follow = event.data?.data();
-  if (!follow) return;
+  if (!follow || socialBurst(follow.follower_id, 'follow')) return;
   await applyCountersOnce(event.id, [
     { path: `profiles/${follow.follower_id}`, fields: ['following_count'] },
     { path: `profiles/${follow.following_id}`, fields: ['follower_count'] },
@@ -166,7 +179,7 @@ export const onFollowCreated = onDocumentCreated({ document: 'follows/{id}', ret
 
 export const onFollowDeleted = onDocumentDeleted({ document: 'follows/{id}', retry: true, maxInstances: TRIGGER_MAX_INSTANCES }, async (event) => {
   const follow = event.data?.data();
-  if (!follow) return;
+  if (!follow || socialBurst(follow.follower_id, 'unfollow')) return;
   await applyCountersOnce(event.id, [
     { path: `profiles/${follow.follower_id}`, fields: ['following_count'] },
     { path: `profiles/${follow.following_id}`, fields: ['follower_count'] },
