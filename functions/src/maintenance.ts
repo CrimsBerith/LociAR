@@ -6,6 +6,7 @@ import { cleanupPostMedia, purgeDueRemovedMedia, reconcilePostCounters } from '.
 import { expireDueNotes, reconcileNoteDensity } from './noteDensity';
 import { reconcileMapCells } from './mapCells';
 import { drainAvatarFanouts } from './profileFanout';
+import { publicAdminFieldQueries, stripPublicAdminFields } from './adminProvenance';
 
 /**
  * Periodic maintenance, run by the three Scheduler jobs (schedules.ts) and on demand from the admin panel
@@ -64,6 +65,9 @@ export const MAINTENANCE_TASKS: readonly MaintenanceTask[] = [
   { name: 'note_density', job: 'nightly_maintenance', leaseMs: 9 * MINUTE, pausable: true, run: () => reconcileNoteDensity() },
   // Map cell index repair; its first complete pass switches map reads to the index (mapCells.ts).
   { name: 'map_cells', job: 'nightly_maintenance', leaseMs: 15 * MINUTE, pausable: true, run: () => reconcileMapCells() },
+  // Moves admin ids off documents signed-in users can read (adminProvenance.ts); idle once none are left.
+  { name: 'admin_fields', job: 'nightly_maintenance', leaseMs: 5 * MINUTE, pausable: true, run: () => stripPublicAdminFields(),
+    idle: async () => (await Promise.all(publicAdminFieldQueries().map(nothingDue))).every(Boolean) },
 ];
 
 export const maintenanceTask = (name: unknown) => MAINTENANCE_TASKS.find(task => task.name === name);

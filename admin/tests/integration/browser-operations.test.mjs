@@ -400,7 +400,7 @@ test('Chromium creates a managed author, publishes a styled post at chosen coord
   await createForm.getByLabel('Comment text').fill('Browser-created comment');await createForm.getByLabel('Comment reason').fill(reason);
   await createForm.getByRole('button',{name:'Create comment',exact:true}).click();
   await expect.poll(async()=> (await db.collection('comments').where('post_id','==',id).get()).size).toBe(1);
-  const comment=(await db.collection('comments').where('post_id','==',id).get()).docs[0];assert.equal(comment.get('user_id'),author.id);assert.equal(comment.get('created_by_admin'),admin.uid);
+  const comment=(await db.collection('comments').where('post_id','==',id).get()).docs[0];assert.equal(comment.get('user_id'),author.id);assert.equal(comment.get('created_by_admin'),undefined);
   const editor=page.locator('article .commentEditor');await expect(editor).toBeVisible();
   await editor.getByLabel('Comment text').fill('Browser-edited comment');await editor.getByLabel('Comment reason').fill(reason);
   await editor.getByRole('button',{name:'Save comment',exact:true}).click();await expect.poll(async()=> (await comment.ref.get()).get('text')).toBe('Browser-edited comment');

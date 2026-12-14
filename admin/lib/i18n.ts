@@ -1019,6 +1019,8 @@ const TR: Record<string, string> = {
   "Profile photo updates on posts": "Gönderilerde profil fotoğrafı güncellemesi",
   "Shows a new profile photo on posts when it was changed again within 10 minutes.": "10 dakika içinde yeniden değiştirilen profil fotoğrafını gönderilere işler.",
   "Map index repair": "Harita dizini onarımı",
+  "Admin ids on public documents": "Herkese açık belgelerdeki admin kimlikleri",
+  "Moves admin ids off profiles and comments that users can read, 200 each per night.": "Kullanıcıların okuyabildiği profil ve yorumlardan admin kimliklerini kaldırır, her gece 200'er tane.",
   "Checks the map index, 1,000 posts per night. Its first full pass switches map opening to the index; run it now after a deploy.": "Harita dizinini her gece 1.000 gönderi olmak üzere denetler. İlk tam tur harita açılışını dizine geçirir; dağıtımdan sonra hemen çalıştır.",
   "Every 5 minutes": "5 dakikada bir",
   "Every 15 minutes": "15 dakikada bir",

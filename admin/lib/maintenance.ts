@@ -30,6 +30,8 @@ export const MAINTENANCE_TASKS = [
     description: 'Recounts the map heat layer and note spots, 500 posts per night.' },
   { name: 'map_cells', label: 'Map index repair', schedule: 'Every night 03:17', pausable: true,
     description: 'Checks the map index, 1,000 posts per night. Its first full pass switches map opening to the index; run it now after a deploy.' },
+  { name: 'admin_fields', label: 'Admin ids on public documents', schedule: 'Every night 03:17', pausable: true,
+    description: 'Moves admin ids off profiles and comments that users can read, 200 each per night.' },
 ] as const;
 
 export type MaintenanceTaskName = (typeof MAINTENANCE_TASKS)[number]['name'];
