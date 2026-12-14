@@ -61,7 +61,7 @@ test('editing a post rewrites only its first text layer; GIF layers and the canv
 test('comments can be created, edited and removed as selected users with independent actor audit',async()=>{
  const{actor,author}=await fixture(),post=await saveAdminPost(input(author),actor,reason,randomUUID()),key=randomUUID();
  const comment=await saveAdminComment(post.id,author,'Panel comment',actor,reason,key);assert.deepEqual(await saveAdminComment(post.id,author,'Panel comment',actor,reason,key),comment);
- let doc=await db.collection('comments').doc(comment.id).get();assert.equal(doc.get('user_id'),author);assert.equal(doc.get('created_by_admin'),actor);
+ let doc=await db.collection('comments').doc(comment.id).get();assert.equal(doc.get('user_id'),author);assert.equal(doc.get('created_by_admin'),undefined);assert.equal(doc.get('updated_by_admin'),undefined);assert.equal((await db.collection('admin_audit_log').doc(key).get()).get('actor_id'),actor);
  await assert.rejects(saveAdminComment(post.id,author,'Other body',actor,reason,key),/idempotency_key_reused/);
  await saveAdminComment(post.id,author,'Edited panel comment',actor,reason,randomUUID(),comment.id);assert.equal((await doc.ref.get()).get('text'),'Edited panel comment');
  const deletion=randomUUID();await removeAdminComment(post.id,comment.id,actor,reason,deletion);await removeAdminComment(post.id,comment.id,actor,reason,deletion);assert.equal((await doc.ref.get()).exists,false);
@@ -75,7 +75,8 @@ test('revoked roles, deleted authors and bidirectional blocks reject delegated c
 test('managed users have unique handles, disabled unverified Auth identities and no administrative grants',async()=>{
  const{actor}=await fixture(),key=randomUUID(),body={handle:'managed_'+randomUUID().slice(0,8),displayName:'Panel user',email:''};
  const[first,retry]=await Promise.all([createManagedUser(body,actor,reason,key),createManagedUser(body,actor,reason,key)]);assert.deepEqual(first,retry);
- const privateRow=await db.collection('users_private').doc(first.id).get(),user=await getAuth().getUser(privateRow.get('uid'));assert.equal(user.disabled,true);assert.equal(user.emailVerified,false);assert.equal(user.customClaims.luid,first.id);
+ assert.equal((await db.collection('profiles').doc(first.id).get()).get('created_by_admin'),undefined);
+ const privateRow=await db.collection('users_private').doc(first.id).get();assert.equal(privateRow.get('created_by_admin'),actor);const user=await getAuth().getUser(privateRow.get('uid'));assert.equal(user.disabled,true);assert.equal(user.emailVerified,false);assert.equal(user.customClaims.luid,first.id);
  assert.equal((await db.collection('handles').doc(body.handle).get()).get('luid'),first.id);assert.equal((await db.collection('admin_role_assignments').where('user_id','==',user.uid).get()).size,0);
  await assert.rejects(createManagedUser({...body,displayName:'Changed'},actor,reason,key),/idempotency_key_reused/);await assert.rejects(createManagedUser(body,actor,reason,randomUUID()),/handle_taken/);
 });

@@ -226,8 +226,9 @@ export async function saveAdminComment(postId: string, authorId: string, text: s
     const [blockA,blockB]=await tx.getAll(db.collection('user_blocks').doc(`${authorId}_${post.get('creator_id')}`),db.collection('user_blocks').doc(`${post.get('creator_id')}_${authorId}`));
     if(blockA.exists||blockB.exists) throw new ConflictError('users_blocked');
     if(editingId && (!comment.exists||comment.get('post_id')!==postId||comment.get('user_id')!==authorId)) throw new ConflictError('comment_target_changed');
-    const data={post_id:postId,user_id:authorId,text,username:String(author.get('handle')),admin_restored:true,updated_by_admin:actorId,updated_at:FieldValue.serverTimestamp()};
-    if(editingId) tx.update(comment.ref,data); else tx.create(comment.ref,{...data,id,created_at:FieldValue.serverTimestamp(),created_by_admin:actorId});
+    // Signed-in users can read a comment document, so the acting admin is kept in the audit log only.
+    const data={post_id:postId,user_id:authorId,text,username:String(author.get('handle')),admin_restored:true,updated_at:FieldValue.serverTimestamp()};
+    if(editingId) tx.update(comment.ref,{...data,updated_by_admin:FieldValue.delete(),created_by_admin:FieldValue.delete()}); else tx.create(comment.ref,{...data,id,created_at:FieldValue.serverTimestamp()});
     writeAudit(tx,key,{requestHash:hash,actorId,action:editingId?'comment_edit':'comment_create',resourceType:'comment',resourceId:id,before:comment.data(),after:data,reason,permissionKey:'comments.write',riskLevel:'sensitive'});
     return {id};
   });
@@ -373,9 +374,10 @@ export async function createManagedUser(input:{handle:string;displayName:string;
     if(deletion.exists||reservation.get('luid')!==luid)throw new ConflictError('identity_reservation_changed');
     if(profile.exists)throw new ConflictError('profile_already_exists');
     const data={id:luid,handle,display_name:displayName,avatar_url:null,avatar_preset:avatarPreset,bio,follower_count:0,following_count:0,public_post_count:0,
-      suspended:false,deleted_at:null,admin_managed:true,created_by_admin:actorId,created_at:FieldValue.serverTimestamp(),updated_at:FieldValue.serverTimestamp()};
+      suspended:false,deleted_at:null,admin_managed:true,created_at:FieldValue.serverTimestamp(),updated_at:FieldValue.serverTimestamp()};
     tx.create(profile.ref,data);tx.set(db.collection('account_access').doc(luid),{state:'active'});
-    tx.set(db.collection('users_private').doc(luid),{uid,email:email||null,auth_provider:'admin_managed',identity_verified:false});
+    // Profiles are readable by every signed-in user; which admin made the identity stays server-only.
+    tx.set(db.collection('users_private').doc(luid),{uid,email:email||null,auth_provider:'admin_managed',identity_verified:false,created_by_admin:actorId});
     tx.update(job,{status:'completed'});
     writeAudit(tx,key,{requestHash:hash,actorId,action:'managed_user_create',resourceType:'user',resourceId:luid,after:{handle,admin_managed:true},reason,permissionKey:'users.create',riskLevel:'critical'});
   });
