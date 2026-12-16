@@ -257,7 +257,7 @@ test('a visit sends the most-liked unseen note once, then the next one; never th
   const first = await f.visit();
   assert.equal(first.postId, popular.created.post.id); assert.equal(first.likes, 9); assert.equal(first.total, 2);
   assert.equal(first.body, 'Ask for the window table.', 'the confirmed on-site notification may show the note');
-  assert.equal((await f.visitor.call('readActivity')).items.find(i => i.id === first.activityId).body, '', 'activity reveals no note text without a fresh on-site read');
+  assert.equal((await f.visitor.call('readActivity')).items.find(i => i.id === first.activityId).body, 'Ask for the window table.', 'approved note text is readable remotely in activity');
   const second = await f.visit();
   assert.equal(second.postId, f.n.created.post.id); assert.equal(second.total, 1);
   assert.equal((await f.visit()).reason, 'nothing_new');
@@ -649,13 +649,13 @@ test('entering a dense spot sends one text-free alert, and the region list adver
   assert.equal((await s.visitor.call('readPlaceNoteRegions', { location: fix(s.centre.lat, s.centre.lng, 30) })).regions.some(r => r.spot === s.spotId), false);
 });
 
-test('an approved note inside a locked dense spot is announced without its text, and stays closed in activity', async () => {
+test('an approved note inside a dense spot includes its text in the notification and activity', async () => {
   const s = await denseSpot(30);
   await s.n.ref.update({ push_state: 'approved' });
   const r = await s.visitor.call('recordPlaceNoteVisit', { location: fix(s.centre.lat, s.centre.lng, 8), confirmationStartedAt: Date.now() - 11_000 });
-  assert.equal(r.notify, true); assert.equal(r.kind, 'dense_spot'); assert.equal(r.body, undefined); assert.equal(r.total, 30);
+  assert.equal(r.notify, true); assert.equal(r.kind, undefined); assert.equal(r.body, 'Note 0/0'); assert.equal(r.postId, s.n.created.post.id); assert.equal(r.total, 1);
   const item = (await s.visitor.call('readActivity')).items.find(i => i.id === r.activityId);
-  assert.equal(item.body, '', 'activity keeps the note closed');
+  assert.equal(item.body, 'Note 0/0', 'remote activity reading includes the approved note');
 });
 
 test('likes from established accounts approve a note for notifications; reports from distinct users hide it', async () => {

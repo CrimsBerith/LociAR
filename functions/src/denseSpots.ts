@@ -14,8 +14,9 @@ import {
 
 /**
  * Spots are server-only clusters of public posts within 6 m of a fixed centre.
- * A spot holding at least `dense_threshold` posts is dense: its text opens
- * only on site. A server-only membership record survives deletion until the count is settled.
+ * A spot holding at least `dense_threshold` posts is dense: the threshold drives crowded-spot
+ * alerts, while public location-note text remains readable remotely. Membership survives deletion
+ * until the count is settled.
  */
 export type SpotSettings = { denseThreshold: number; unlockRadius: number };
 
@@ -273,8 +274,8 @@ export async function splitLegacySpot(spotId: string, options: { apply?: boolean
 
 export type SpotLock = { spot: string; count: number; lat: number; lng: number; unlockRadius: number; groupId?: string };
 
-/** Every location note needs a fresh on-site fix, including single notes and small groups.
- * Existing AR dense spots retain their separate, time-limited unlock policy. */
+/** Checks whether a fresh on-site fix can create a location-note interaction receipt; it does not
+ * gate public note text. Existing AR dense spots retain their separate, time-limited unlock policy. */
 export async function denseLocks(docs: FirebaseFirestore.DocumentSnapshot[], viewer: string, fix?: Fix, readArea?: SpotDoc): Promise<Map<string, SpotLock>> {
   const locks = new Map<string, SpotLock>();
   const candidates = docs.filter(d => d.get('creator_id') !== viewer

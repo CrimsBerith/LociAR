@@ -46,14 +46,9 @@ const receiptRef = (luid: string, postId: string) => db.collection('place_note_n
 const deliveryRef = (luid: string, id: string) => db.collection('place_note_notification_receipts').doc(`delivery_${luid}_${id}`);
 
 // Rebuild from live content on every retry; never cache a caption across moderation or opt-out.
-async function noteNotification(tx: FirebaseFirestore.Transaction, top: FirebaseFirestore.DocumentSnapshot, luid: string, now: number, total: number) {
-  const activityId = `place_note_${luid}_${top.id}`, spotId = top.get('spot_id');
-  const spot = typeof spotId === 'string' ? await tx.get(db.collection('note_spots').doc(spotId)) : null;
-  const settings = spot?.exists ? await spotSettings(tx) : null;
-  const unlock = spot?.exists ? await tx.get(db.collection('dense_spot_unlocks').doc(`${luid}_${spot.id}`)) : null;
-  const locked = !!spot?.exists && Number(spot.get('count') ?? 0) >= settings!.denseThreshold
-    && !(unlock?.exists && unlock.get('expires_at') instanceof Timestamp && unlock.get('expires_at').toMillis() > now);
-  if (locked) return { notify: true, kind: 'dense_spot', total: Number(spot!.get('count')), spotLat: spot!.get('lat'), spotLng: spot!.get('lng'), activityId, recipientId: luid };
+function noteNotification(top: FirebaseFirestore.DocumentSnapshot, luid: string, total: number) {
+  const activityId = `place_note_${luid}_${top.id}`;
+  // Dense thresholds control crowd alerts, not whether an approved note's text is readable.
   return { notify: true, body: top.get('caption'), postId: top.id, activityId, recipientId: luid, likes: Number(top.get('likes_count') ?? 0), total };
 }
 
@@ -166,7 +161,7 @@ async function recordPlaceNoteVisitHandler(request: CallableRequest) {
     const top = eligible[0];
     if (!top) return await denseSpotNotification(tx, caller.luid, f, now, deliveryId);
     const activityId = `place_note_${caller.luid}_${top.id}`;
-    const notification = await noteNotification(tx, top, caller.luid, now, eligible.length);
+    const notification = noteNotification(top, caller.luid, eligible.length);
     // No expiry: the same note is never sent to the same person again.
     tx.create(receiptRef(caller.luid, top.id), { owner_luid: caller.luid, post_id: top.id, created_at: Timestamp.fromMillis(now),
       ...(deliveryId ? { delivery_id: deliveryId, delivery_state: 'pending', retry_until: Timestamp.fromMillis(now + DELIVERY_RETRY_WINDOW_MS) } : {}) });
@@ -200,7 +195,7 @@ async function retryNoteDelivery(tx: FirebaseFirestore.Transaction, previous: Fi
   if (typeof postId === 'string') {
     const post = await tx.get(db.collection('posts').doc(postId));
     if (!(await readableNoteIds(tx, [post], luid)).has(post.id) || !fixInsideNote(f, post.get('lat'), post.get('lng'), clampNotifyRadius(post.get('notify_radius_m')))) return { notify: false, reason: 'delivery_unavailable' };
-    return { ...await noteNotification(tx, post, luid, now, Number(previous.get('total') ?? 1)), deliveryId };
+    return { ...noteNotification(post, luid, Number(previous.get('total') ?? 1)), deliveryId };
   }
   const spot = await tx.get(db.collection('note_spots').doc(previous.get('spot'))), settings = await spotSettings(tx);
   if (!spot.exists || Number(spot.get('count')) < settings.denseThreshold

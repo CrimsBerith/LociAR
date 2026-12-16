@@ -9669,83 +9669,6 @@
         }
       }
     },
-    "Bulunduğun yere not bırak" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bulunduğun yere not bırak"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leave a note where you are"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hinterlasse eine Notiz an deinem Standort"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deja una nota donde estás"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laissez une note là où vous êtes"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deixe uma nota onde você está"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оставьте заметку там, где вы находитесь"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اترك ملاحظة حيث أنت"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "जहाँ आप हैं वहाँ एक नोट छोड़ें"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "আপনি যেখানে আছেন সেখানে নোট রাখুন"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今いる場所にノートを残す"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在你所在的地方留下笔记"
-          }
-        }
-      }
-    },
     "Bulunduğun yere yaz" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -30906,6 +30829,160 @@
         }
       }
     },
+    "Mekân notu · örnek" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mekân notu · örnek"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LOCAL NOTE · EXAMPLE"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ORTSNOTIZ · BEISPIEL"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOTA DEL LUGAR · EJEMPLO"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOTE DU LIEU · EXEMPLE"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOTA DO LOCAL · EXEMPLO"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ЗАМЕТКА О МЕСТЕ · ПРИМЕР"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملاحظة مكان · مثال"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जगह का नोट · उदाहरण"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জায়গার নোট · উদাহরণ"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "場所のノート · 例"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地点便签 · 示例"
+          }
+        }
+      }
+    },
+    "Mekândaki küçük ipucu, işini çözer." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mekândaki küçük ipucu, işini çözer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A small local tip can solve a big hassle."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein kleiner Hinweis vor Ort kann viel erleichtern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un pequeño dato del lugar puede sacarte de un apuro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit renseignement sur place peut bien dépanner."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma dica do local pode resolver um aperto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Небольшая подсказка на месте может выручить."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قد تحلّ معلومة صغيرة في المكان مشكلة كبيرة."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जगह की एक छोटी जानकारी बड़ी मदद कर सकती है।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জায়গার একটি ছোট তথ্যও বড় কাজে লাগতে পারে।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その場所の小さなヒントが、困りごとを解決します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当地的一条小提示，也许就能帮上大忙。"
+          }
+        }
+      }
+    },
     "Mekânsal post" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -33909,83 +33986,6 @@
         }
       }
     },
-    "Notların varsayılan olarak anonimdir. İstersen kullanıcı adını gösterebilirsin." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notların varsayılan olarak anonimdir. İstersen kullanıcı adını gösterebilirsin."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your notes are anonymous by default. You can choose to show your username."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Notizen sind standardmäßig anonym. Du kannst deinen Benutzernamen anzeigen lassen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus notas son anónimas por defecto. Puedes elegir mostrar tu nombre de usuario."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos notes sont anonymes par défaut. Vous pouvez choisir d’afficher votre nom d’utilisateur."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suas notas são anônimas por padrão. Você pode escolher mostrar seu nome de usuário."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "По умолчанию заметки анонимны. При желании можно показывать имя пользователя."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تكون ملاحظاتك مجهولة افتراضيًا. يمكنك اختيار إظهار اسم المستخدم."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपके नोट डिफ़ॉल्ट रूप से गुमनाम हैं। आप अपना उपयोगकर्ता नाम दिखाना चुन सकते हैं।"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "আপনার নোট সাধারণভাবে নাম গোপন রেখে প্রকাশিত হয়। চাইলে ব্যবহারকারীর নাম দেখাতে পারেন।"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ノートは標準で匿名です。ユーザー名を表示することもできます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "笔记默认匿名发布。你可以选择显示用户名。"
-          }
-        }
-      }
-    },
     "Notların ve sosyal verilerin sunucudan silinir. Bu işlem geri alınamaz." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -34140,6 +34140,83 @@
         }
       }
     },
+    "Notların ölçülen konumunda yayınlanır. Üyeliğinle gir; notlar anonim başlar, istersen kullanıcı adını göster." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notların ölçülen konumunda yayınlanır. Üyeliğinle gir; notlar anonim başlar, istersen kullanıcı adını göster."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes are published at your measured location. Sign in as a member; posts start anonymous, and you can show your username."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen werden an deinem gemessenen Standort veröffentlicht. Melde dich an; Beiträge sind zunächst anonym, auf Wunsch zeigst du deinen Nutzernamen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notas se publican en la ubicación medida. Inicia sesión como miembro; empiezan anónimas, pero puedes mostrar tu nombre de usuario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notes sont publiées à la position mesurée. Connecte-toi comme membre ; elles sont anonymes par défaut, mais tu peux afficher ton nom d’utilisateur."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notas são publicadas na localização medida. Entre como membro; elas começam anônimas, mas você pode exibir seu nome de usuário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметки публикуются по измеренной геопозиции. Войдите в аккаунт: сначала автор анонимен, но можно показать имя пользователя."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُنشر الملاحظات في موقعك المقاس. سجّل الدخول كعضو؛ تبدأ الملاحظات مجهولة، ويمكنك إظهار اسم المستخدم."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट आपके मापे गए स्थान पर प्रकाशित होते हैं। सदस्य खाते से साइन इन करें; नोट पहले अनाम रहते हैं, चाहें तो उपयोगकर्ता नाम दिखाएँ।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মাপা অবস্থানেই নোট প্রকাশিত হয়। সদস্য হিসেবে সাইন ইন করুন; নোট শুরুতে পরিচয়হীন থাকে, চাইলে ব্যবহারকারীর নাম দেখাতে পারেন।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノートは測定した位置に投稿されます。メンバーとしてサインインしてください。投稿は匿名で始まり、希望すればユーザー名を表示できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "便签会发布在测得的位置。登录会员账号后即可发布；便签默认匿名，也可以选择显示用户名。"
+          }
+        }
+      }
+    },
     "Notların şu anda yüklenemiyor." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -34213,6 +34290,83 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您的笔记现在无法加载。"
+          }
+        }
+      }
+    },
+    "Notu bulunduğun yere bırak; kimliğini sen seç." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notu bulunduğun yere bırak; kimliğini sen seç."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave a note where you are. Choose how you appear."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinterlasse eine Notiz an deinem Standort. Du entscheidest, wie du erscheinst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja la nota donde estás. Elige cómo aparecer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laisse une note où tu te trouves. Choisis comment tu apparais."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixe a nota onde você está. Escolha como aparecer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставь заметку там, где находишься. Выбери, как показывать автора."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اترك ملاحظة في موقعك واختر كيف تظهر هويتك."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जहाँ हो वहीं नोट छोड़ें। दिखने वाली पहचान आप चुनें।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যেখানে আছেন সেখানেই নোট রাখুন। কীভাবে পরিচিত হবেন, তা আপনি বেছে নিন।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今いる場所にノートを残そう。表示する名前は自分で選べます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你所在的位置留下便签，选择如何显示身份。"
           }
         }
       }
@@ -43229,6 +43383,83 @@
         }
       }
     },
+    "Wi-Fi şifresi kasada yazıyor." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi şifresi kasada yazıyor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Wi-Fi password is at the counter."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das WLAN-Passwort steht an der Kasse."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña del Wi-Fi está en la caja."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mot de passe Wi-Fi est à la caisse."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A senha do Wi-Fi fica no caixa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароль Wi-Fi указан у кассы."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كلمة مرور Wi‑Fi عند الصندوق."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi पासवर्ड काउंटर पर है।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi পাসওয়ার্ড কাউন্টারে আছে।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fiのパスワードはレジにあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi 密码写在收银台。"
+          }
+        }
+      }
+    },
     "World map boş veya 50 MB sınırını aşıyor." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -45077,6 +45308,83 @@
         }
       }
     },
+    "Yakındaki not bildirimi için Bildirimler ve Yakındaki notlar’ı aç. Konum ve bildirim izinlerini Ayarlar’dan seç; yalnız uygun, onaylanmış notlar haber verir." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakındaki not bildirimi için Bildirimler ve Yakındaki notlar’ı aç. Konum ve bildirim izinlerini Ayarlar’dan seç; yalnız uygun, onaylanmış notlar haber verir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To get nearby note alerts, enable Notifications and Nearby Notes. Choose location and notification permissions in Settings; only eligible, approved notes trigger an alert."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiviere „Mitteilungen“ und „Notizen in der Nähe“ für Hinweise zu Notizen vor Ort. Lege Standort- und Mitteilungszugriff in den Einstellungen fest; nur passende, bestätigte Notizen lösen einen Hinweis aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa «Notificaciones» y «Notas cercanas» para recibir avisos. Elige los permisos de ubicación y notificaciones en Ajustes; solo se avisa de notas aprobadas que cumplan los requisitos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active Notifications et Notes à proximité pour recevoir des alertes. Choisis les autorisations de localisation et de notifications dans Réglages ; seules les notes approuvées et pertinentes déclenchent une alerte."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative Notificações e Notas próximas para receber avisos. Escolha as permissões de localização e notificações nos Ajustes; só notas aprovadas e adequadas geram um aviso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите «Уведомления» и «Заметки поблизости», чтобы получать оповещения. Выберите доступ к геопозиции и уведомлениям в настройках; оповещения приходят только о подходящих одобренных заметках."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فعّل «الإشعارات» و«الملاحظات القريبة» لتلقي التنبيهات. اختر أذونات الموقع والإشعارات من الإعدادات؛ لا تنبّهك إلا الملاحظات المناسبة والمعتمدة."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पास की नोटों के अलर्ट के लिए नोटिफ़िकेशन और पास की नोटें चालू करें। सेटिंग्ज़ में लोकेशन और नोटिफ़िकेशन अनुमतियाँ चुनें; केवल उपयुक्त, स्वीकृत नोट पर अलर्ट मिलेगा।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কাছের নোটের বিজ্ঞপ্তি পেতে বিজ্ঞপ্তি ও কাছের নোট চালু করুন। সেটিংস থেকে অবস্থান ও বিজ্ঞপ্তির অনুমতি বেছে নিন; শুধু উপযুক্ত, অনুমোদিত নোটের জন্যই জানানো হবে।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近くのノート通知を受け取るには、「通知」と「近くのノート」を有効にしてください。設定で位置情報と通知の許可を選べます。条件を満たす承認済みノートのみ通知します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启“通知”和“附近便签”以接收提醒。在设置中选择定位和通知权限；只有符合条件的已批准便签才会触发提醒。"
+          }
+        }
+      }
+    },
     "Yakındaki notlar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -45381,6 +45689,160 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "收起附近笔记"
+          }
+        }
+      }
+    },
+    "Yakınında bir not var" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakınında bir not var"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A note is nearby"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Notiz ist in der Nähe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay una nota cerca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une note est à proximité"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Há uma nota por perto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поблизости есть заметка"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توجد ملاحظة بالقرب منك"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पास में एक नोट है"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কাছাকাছি একটি নোট আছে"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近くにノートがあります"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附近有一条便签"
+          }
+        }
+      }
+    },
+    "Yakınındaki notu kaçırma." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakınındaki notu kaçırma."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don’t miss a nearby note."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verpasse keine Notiz in deiner Nähe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que no se te escape una nota cercana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne manque aucune note à proximité."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não perca uma nota por perto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не пропусти заметку поблизости."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تفوّت ملاحظة قريبة."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पास की कोई नोट छूटने न दें।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কাছের কোনো নোট যেন বাদ না যায়।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近くのノートを見逃さないで。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "别错过附近的便签。"
           }
         }
       }
@@ -55395,6 +55857,160 @@
         }
       }
     },
+    "Örnek" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Örnek"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispiel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejemplo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemple"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemplo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пример"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مثال"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उदाहरण"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "উদাহরণ"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "示例"
+          }
+        }
+      }
+    },
+    "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example note: “The Wi-Fi password is at the counter.” Read notes on Map and Discover from anywhere."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispielnotiz: „Das WLAN-Passwort steht an der Kasse.“ Lies Notizen auf Karte und Entdecken von überall."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota de ejemplo: «La contraseña del Wi-Fi está en la caja». Lee notas en Mapa y Descubrir desde cualquier lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemple de note : « Le mot de passe Wi-Fi est à la caisse. » Lis les notes sur Carte et Découvrir, où que tu sois."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota de exemplo: “A senha do Wi-Fi fica no caixa.” Leia notas no Mapa e em Descobrir de qualquer lugar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пример заметки: «Пароль Wi-Fi указан у кассы». Читайте заметки на карте и в разделе «Открытия» откуда угодно."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مثال على ملاحظة: «كلمة مرور Wi‑Fi عند الصندوق». اقرأ الملاحظات على الخريطة وفي الاستكشاف من أي مكان."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उदाहरण नोट: “Wi-Fi पासवर्ड काउंटर पर है।” कहीं से भी मैप और डिस्कवर में नोट पढ़ें।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "উদাহরণ নোট: “Wi-Fi পাসওয়ার্ড কাউন্টারে আছে।” যেকোনো জায়গা থেকে মানচিত্র ও আবিষ্কারে নোট পড়ুন।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノートの例：「Wi-Fiのパスワードはレジにあります。」マップや見つけるから、どこからでもノートを読めます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "示例便签：“Wi-Fi 密码写在收银台。”无论身在何处，都能在地图和发现中阅读便签。"
+          }
+        }
+      }
+    },
     "Özel koleksiyon" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -55468,83 +56084,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "私人收藏集"
-          }
-        }
-      }
-    },
-    "Üyeliğinle gir, nasıl paylaşacağını seç" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Üyeliğinle gir, nasıl paylaşacağını seç"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in and choose how to share"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Melde dich an und wähle, wie du teilst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inicia sesión y elige cómo compartir"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectez-vous et choisissez comment partager"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entre e escolha como compartilhar"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Войдите и выберите, как делиться"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سجّل الدخول واختر كيفية المشاركة"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "साइन इन करें और साझा करने का तरीका चुनें"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "সাইন ইন করে শেয়ার করার ধরন বেছে নিন"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サインインして共有方法を選ぶ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登录并选择分享方式"
           }
         }
       }
@@ -56161,83 +56700,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消"
-          }
-        }
-      }
-    },
-    "İstersen AR ile bir yüzeye sabitle." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İstersen AR ile bir yüzeye sabitle."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can pin it to a surface with AR."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kannst sie mit AR an einer Oberfläche befestigen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puedes fijarla a una superficie con AR."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous pouvez la fixer à une surface avec l’AR."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você pode fixá-la em uma superfície com AR."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Можно закрепить её на поверхности с помощью AR."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يمكنك تثبيتها على سطح بالواقع المعزز."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आप इसे AR से किसी सतह पर पिन कर सकते हैं।"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AR দিয়ে কোনো পৃষ্ঠে পিন করতে পারেন।"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ARで表面に固定することもできます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你也可以用 AR 将其固定在表面上。"
           }
         }
       }

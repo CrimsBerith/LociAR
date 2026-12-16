@@ -14,16 +14,23 @@ struct OnboardingView: View {
         let accentColor: Color
         let preview: Preview
 
-        enum Preview { case write, explore, privacy }
+        enum Preview { case tip, notification, explore, writePrivacy }
     }
 
     private let steps: [OnboardingStep] = [
         OnboardingStep(
-            title: String(localized: "Bulunduğun yere not bırak"),
-            description: String(localized: "İstersen AR ile bir yüzeye sabitle."),
-            symbol: "location.viewfinder",
+            title: String(localized: "Mekândaki küçük ipucu, işini çözer."),
+            description: String(localized: "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku."),
+            symbol: "wifi",
             accentColor: LociTheme.accent,
-            preview: .write
+            preview: .tip
+        ),
+        OnboardingStep(
+            title: String(localized: "Yakınındaki notu kaçırma."),
+            description: String(localized: "Yakındaki not bildirimi için Bildirimler ve Yakındaki notlar’ı aç. Konum ve bildirim izinlerini Ayarlar’dan seç; yalnız uygun, onaylanmış notlar haber verir."),
+            symbol: "bell.badge.fill",
+            accentColor: LociTheme.discoveryAccent,
+            preview: .notification
         ),
         OnboardingStep(
             title: String(localized: "Notları her yerden keşfet."),
@@ -33,11 +40,11 @@ struct OnboardingView: View {
             preview: .explore
         ),
         OnboardingStep(
-            title: String(localized: "Üyeliğinle gir, nasıl paylaşacağını seç"),
-            description: String(localized: "Notların varsayılan olarak anonimdir. İstersen kullanıcı adını gösterebilirsin."),
+            title: String(localized: "Notu bulunduğun yere bırak; kimliğini sen seç."),
+            description: String(localized: "Notların ölçülen konumunda yayınlanır. Üyeliğinle gir; notlar anonim başlar, istersen kullanıcı adını göster."),
             symbol: "shield.checkered",
             accentColor: LociTheme.identityAccent,
-            preview: .privacy
+            preview: .writePrivacy
         )
     ]
 
@@ -122,22 +129,52 @@ struct OnboardingView: View {
             RoundedRectangle(cornerRadius: LociTheme.Radius.large, style: .continuous)
                 .fill(LociTheme.surface)
             switch step.preview {
-            case .write:
+            case .tip:
                 mapBackdrop(accent: step.accentColor)
-                    .overlay(alignment: .bottomLeading) {
-                        HStack(spacing: LociTheme.Spacing.s) {
-                            Image(systemName: "mappin.and.ellipse")
+                    .overlay {
+                        VStack(alignment: .leading, spacing: LociTheme.Spacing.s) {
+                            Label("Mekân notu · örnek", systemImage: "mappin.and.ellipse")
+                                .font(.caption2.weight(.bold))
                                 .foregroundStyle(step.accentColor)
-                            Text("Konum notu")
-                                .font(.caption.weight(.semibold))
+                            Text("Wi-Fi şifresi kasada yazıyor.")
+                                .font(.body.weight(.semibold))
                                 .foregroundStyle(LociTheme.textPrimary)
-                            Spacer()
-                            Image(systemName: "arrow.up.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(LociTheme.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        .padding(.horizontal, LociTheme.Spacing.l)
-                        .frame(height: 48)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(LociTheme.Spacing.l)
+                        .background(LociTheme.surface, in: RoundedRectangle(cornerRadius: LociTheme.Radius.medium, style: .continuous))
+                        .padding(LociTheme.Spacing.m)
+                    }
+            case .notification:
+                mapBackdrop(accent: step.accentColor)
+                    .overlay {
+                        HStack(alignment: .top, spacing: LociTheme.Spacing.m) {
+                            Image(systemName: "bell.badge.fill")
+                                .font(.title3)
+                                .foregroundStyle(step.accentColor)
+                                .frame(width: 30)
+                            VStack(alignment: .leading, spacing: LociTheme.Spacing.xs) {
+                                HStack {
+                                    Text("LociDrop")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(LociTheme.textPrimary)
+                                    Spacer()
+                                    Text("Örnek")
+                                        .font(.caption2)
+                                        .foregroundStyle(LociTheme.tertiaryText)
+                                }
+                                Text("Yakınında bir not var")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(LociTheme.textPrimary)
+                                Text("Wi-Fi şifresi kasada yazıyor.")
+                                    .font(.caption)
+                                    .foregroundStyle(LociTheme.secondaryText)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .padding(LociTheme.Spacing.l)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .background(LociTheme.surface, in: RoundedRectangle(cornerRadius: LociTheme.Radius.medium, style: .continuous))
                         .padding(LociTheme.Spacing.m)
                     }
@@ -173,7 +210,7 @@ struct OnboardingView: View {
                         .background(LociTheme.surface, in: RoundedRectangle(cornerRadius: LociTheme.Radius.medium, style: .continuous))
                         .padding(LociTheme.Spacing.m)
                     }
-            case .privacy:
+            case .writePrivacy:
                 VStack(alignment: .leading, spacing: LociTheme.Spacing.m) {
                     Label("Anonim paylaş", systemImage: "eye.slash.fill")
                         .font(.subheadline.weight(.semibold))
