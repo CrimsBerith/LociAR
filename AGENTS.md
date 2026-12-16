@@ -137,6 +137,19 @@ Open `LociAR.xcodeproj` at the repo root. After `project.yml` edits: `xcodegen g
   8 Nov 2026) and deletes any that are live; only `supportStripeWebhook` and `supportCheckoutReturn` stay deployed.
   Re-enable only at the owner's explicit request, with a live provider and updated terms, privacy, App Privacy
   (Purchases) and App Review notes. Go-live checklist: `docs/release/APP_STORE_GO_LIVE_2026-10-26.md`.
+- **Per-user limits** (`functions/src/quotas.ts`, 14 Dec 2026): blocks 200, collections 100, collection items 2,000
+  (a create past the limit is removed by its trigger; only documents ranked past the limit by `created_at`, id go, so
+  writes that land together keep the earliest). Comments: 10 a minute and 200 a day (UTC) counted in the server-only
+  ledger `comment_quota/{luid}` (owner `get` only, TTL), never decremented, so deleting and rewriting still counts.
+  The app checks the same numbers first and says why (`SocialLimitError`; keep `social-limits.test.mjs` passing).
+  Deleting a collection (owner, rules) removes its items through `onCollectionDeleted`.
+- **Minimum app version** (16 Dec 2026): `app_config/ios.min_version`, set on the admin System page (audited,
+  `system.kill_switch`), readable before sign-in. Builds from 1.0.2 on show only an update screen when older
+  (`AppVersionGate` in `RootView.swift`); a failed read never blocks. Raise it before server changes old builds would
+  not understand (e.g. `system/flags.map_draft_anchor_required`).
+- **Sign in with Apple and existing email accounts:** Firebase Auth links accounts that use the same email, so an Apple
+  sign-in whose email already has a password account is refused (17012). The app keeps the Apple credential, asks for
+  that account's password and links Apple after it signs in (`FirebaseAuthRepository.signInKeepingApple`).
 - **Crash reporting:** Firebase Crashlytics enabled.
 - **Store availability:** all territories except China mainland (owner decision, 2 Dec 2026: App Store Connect blocks submission without a China security assessment and AIGC filing, and the app depends on Google services blocked there).
 - **Media model:** Text and/or one KLIPY GIF (no photos, videos, drawings, links, or other GIF hosts). Social media links and drawings removed 9 Oct 2026.

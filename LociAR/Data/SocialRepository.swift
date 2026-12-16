@@ -146,6 +146,9 @@ protocol SocialRepository: Sendable {
     func setBlocked(_ blocked: Bool, targetID: UUID, userID: UUID) async throws
     func collections(for userID: UUID) async throws -> [LociCollection]
     func createCollection(title: String, userID: UUID) async throws -> LociCollection
+    func renameCollection(_ collectionID: UUID, title: String) async throws
+    /// Deletes the collection; the server then removes its items (the saved notes themselves stay).
+    func deleteCollection(_ collectionID: UUID) async throws
     func add(postID: UUID, to collectionID: UUID) async throws
     func postIDs(in collectionID: UUID) async throws -> [UUID]
     func collectionPostsPage(in collectionID: UUID, userID: UUID, cursor: String?) async throws -> PostPage
@@ -433,6 +436,17 @@ final class FirestoreSocialRepository: SocialRepository, @unchecked Sendable {
         return LociCollection(id: id, ownerID: userID, title: title, description: nil, visibility: .private, createdAt: now, updatedAt: now)
     }
 
+    func renameCollection(_ collectionID: UUID, title: String) async throws {
+        try await db.collection("collections").document(key(collectionID)).updateData([
+            "title": title,
+            "updated_at": FieldValue.serverTimestamp(),
+        ])
+    }
+
+    func deleteCollection(_ collectionID: UUID) async throws {
+        try await db.collection("collections").document(key(collectionID)).delete()
+    }
+
     func add(postID: UUID, to collectionID: UUID) async throws {
         guard let me = FirebaseIdentity.currentLUID() else { throw AuthFlowError.notSignedIn }
         let ref = db.collection("collection_items").document("\(key(collectionID))_\(key(postID))")
@@ -480,6 +494,7 @@ final class FirestoreSocialRepository: SocialRepository, @unchecked Sendable {
     }
 
     func addComment(postID: UUID, user: LociUser, text: String) async throws -> LociComment {
+        try await ensureCommentAllowed(userID: user.id)
         let id = UUID()
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         try await db.collection("comments").document(key(id)).setData([
@@ -502,6 +517,14 @@ final class FirestoreSocialRepository: SocialRepository, @unchecked Sendable {
 
     func reportUser(targetID: UUID, userID: UUID, reason: String) async throws {
         try await fileReport(kind: "user", targetID: targetID, userID: userID, reason: reason)
+    }
+
+    /// The server removes a comment past its author's minute or daily limit (functions/src/quotas.ts) and
+    /// keeps the count in `comment_quota/{luid}`, which only its owner may read: check it first and say why.
+    /// A failed read does not block the comment; the server still enforces the limit.
+    private func ensureCommentAllowed(userID: UUID) async throws {
+        guard let snapshot = try? await db.collection("comment_quota").document(key(userID)).getDocument(source: .server) else { return }
+        if let limit = SocialLimitError.commentLimit(ledger: snapshot.data(), now: Date()) { throw limit }
     }
 
     /// Allowed by rules for the comment's author and for the owner of the post it is on.
@@ -550,6 +573,8 @@ actor PreviewSocialRepository: SocialRepository {
     func createCollection(title: String, userID: UUID) async throws -> LociCollection {
         LociCollection(id: UUID(), ownerID: userID, title: title, description: nil, visibility: .private, createdAt: Date(), updatedAt: Date())
     }
+    func renameCollection(_ collectionID: UUID, title: String) async throws {}
+    func deleteCollection(_ collectionID: UUID) async throws { collectionItems[collectionID] = nil }
     func add(postID: UUID, to collectionID: UUID) async throws {
         collectionItems[collectionID, default: []].append(postID)
     }
@@ -589,16 +614,36 @@ enum SocialLimitError: LocalizedError, Equatable, Sendable {
     static let maxBlocks = 200
     static let maxCollections = 100
     static let maxCollectionItems = 2_000
+    static let maxCommentsPerMinute = 10
+    static let maxCommentsPerDay = 200
 
     case blocks
     case collections
     case collectionItems
+    case commentsPerMinute
+    case commentsPerDay
+
+    /// Mirrors the server ledger's fixed windows (`floor(now / window)`, UTC); nil when a comment may go out.
+    static func commentLimit(ledger: [String: Any]?, now: Date) -> SocialLimitError? {
+        let nowMs = now.timeIntervalSince1970 * 1000
+        func full(_ field: String, windowMs: Double, max: Int) -> Bool {
+            guard let state = ledger?[field] as? [String: Any],
+                  let window = (state["window"] as? NSNumber)?.int64Value,
+                  let count = (state["count"] as? NSNumber)?.intValue else { return false }
+            return window == Int64((nowMs / windowMs).rounded(.down)) && count >= max
+        }
+        if full("day", windowMs: 86_400_000, max: maxCommentsPerDay) { return .commentsPerDay }
+        if full("minute", windowMs: 60_000, max: maxCommentsPerMinute) { return .commentsPerMinute }
+        return nil
+    }
 
     var errorDescription: String? {
         switch self {
         case .blocks: String(localized: "En fazla 200 hesabı engelleyebilirsin. Yeni birini engellemek için önce bir engeli kaldır.")
         case .collections: String(localized: "En fazla 100 koleksiyon oluşturabilirsin.")
         case .collectionItems: String(localized: "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.")
+        case .commentsPerMinute: String(localized: "Bir dakikada en fazla 10 yorum yazabilirsin. Biraz bekleyip tekrar dene.")
+        case .commentsPerDay: String(localized: "Günlük 200 yorum sınırına ulaştın. Daha sonra tekrar dene.")
         }
     }
 }

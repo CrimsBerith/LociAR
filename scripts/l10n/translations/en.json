@@ -769,5 +769,19 @@
  "En fazla 100 koleksiyon oluşturabilirsin.": "You can create up to 100 collections.",
  "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "You can add up to 2,000 notes to your collections in total.",
  "Engel sınırı: %lld / 200": "Block limit: %lld / 200",
- "Koleksiyon sınırı: %lld / 100": "Collection limit: %lld / 100"
+ "Koleksiyon sınırı: %lld / 100": "Collection limit: %lld / 100",
+ "App Store'da güncelle": "Update on the App Store",
+ "Bir dakikada en fazla 10 yorum yazabilirsin. Biraz bekleyip tekrar dene.": "You can post up to 10 comments a minute. Wait a moment and try again.",
+ "Güncelleme gerekli": "Update required",
+ "Günlük 200 yorum sınırına ulaştın. Daha sonra tekrar dene.": "You've reached the daily limit of 200 comments. Try again later.",
+ "Koleksiyon adı değiştirilemedi. Biraz sonra tekrar dene.": "Couldn't rename the collection. Try again in a moment.",
+ "Koleksiyon silinemedi. Biraz sonra tekrar dene.": "Couldn't delete the collection. Try again in a moment.",
+ "Koleksiyonu sil": "Delete collection",
+ "Koleksiyonu yeniden adlandır": "Rename collection",
+ "Yeniden adlandır": "Rename",
+ "“%@” silinsin mi?": "Delete “%@”?",
+ "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "The notes inside aren't deleted; they're only removed from this collection. This can't be undone.",
+ "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "This version of LociDrop is no longer supported. Update from the App Store to continue.",
+ "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "You already have an account with %@. Sign in with your email and password; Sign in with Apple will be linked to it.",
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "You already have an account with this Apple ID's email. Sign in with your email and password; Sign in with Apple will be linked to it."
 }

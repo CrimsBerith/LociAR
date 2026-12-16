@@ -1028,4 +1028,8 @@ const TR: Record<string, string> = {
   "maintenance run requested": "bakım işi elle başlatıldı",
   "maintenance paused": "bakım işi duraklatıldı",
   "maintenance resumed": "bakım işi sürdürüldü",
+  "Minimum iOS version": "En düşük iOS sürümü",
+  "Not set": "Ayarlı değil",
+  "Older builds show only an update screen with an App Store button. Builds before 1.0.2 do not check it. Leave empty to remove the requirement.": "Daha eski sürümler yalnızca App Store düğmeli bir güncelleme ekranı gösterir. 1.0.2'den önceki sürümler bunu denetlemez. Zorunluluğu kaldırmak için boş bırak.",
+  "Save": "Kaydet",
 };

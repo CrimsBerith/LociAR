@@ -44,6 +44,7 @@ export const FUNCTION_MODULES: Readonly<Record<string, string>> = {
   onUserBlockCreated: './quotas',
   onCollectionCreated: './quotas',
   onCollectionItemCreated: './quotas',
+  onCollectionDeleted: './quotas',
   beginAvatarUpload: './avatar',
   screenAvatar: './avatar',
   everyFiveMinutes: './schedules',

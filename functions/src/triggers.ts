@@ -13,7 +13,7 @@ import { autoApproveNote, indexNotificationLike } from './noteAutomation';
 import { authorFenced, syncAuthorMapCells } from './mapCells';
 import { claimAvatarFanout, fanOut } from './profileFanout';
 import { MEMORY_LIMITS_ENABLED, WindowLimiter } from './memoryLimits';
-import { commentRateExceeded } from './quotas';
+import { admitComment } from './quotas';
 
 /**
  * `stableId` makes repeat actions (unlike → like, follow → unfollow → follow) and trigger
@@ -101,16 +101,7 @@ export const onCommentCreated = onDocumentCreated({ document: 'comments/{id}', r
   if (!snap || !comment) return;
   // Rules cannot rate-limit comments: an author past the minute or daily limit has the new comment
   // removed before any counter, activity or moderation work. Managed content identities are exempt.
-  if (comment.admin_restored !== true && await commentRateExceeded(comment.user_id)) {
-    const removed = await db.runTransaction(async (tx) => {
-      const [current, profile] = await Promise.all([tx.get(snap.ref), tx.get(db.collection('profiles').doc(String(comment.user_id)))]);
-      if (!current.exists || current.get('admin_restored') === true || profile.get('admin_managed') === true
-        || (snap.createTime && !snap.createTime.isEqual(current.createTime!))) return false;
-      tx.delete(snap.ref);
-      return true;
-    });
-    if (removed) { logger.warn('comment_rate_limited'); return; }
-  }
+  if (!await admitComment(snap, comment)) return;
   if (comment.admin_restored !== true && containsBlockedTerm(String(comment.text ?? ''))) {
     // Fixed ids keep redelivered events from writing a second flag or analytics event.
     const flagRef = db.collection('moderation_flags').doc(`comment_${snap.id}`);

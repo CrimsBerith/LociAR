@@ -769,5 +769,19 @@
  "En fazla 100 koleksiyon oluşturabilirsin.": "Можно создать до 100 коллекций.",
  "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "Всего в коллекции можно добавить до 2000 заметок.",
  "Engel sınırı: %lld / 200": "Лимит блокировок: %lld / 200",
- "Koleksiyon sınırı: %lld / 100": "Лимит коллекций: %lld / 100"
+ "Koleksiyon sınırı: %lld / 100": "Лимит коллекций: %lld / 100",
+ "App Store'da güncelle": "Обновить в App Store",
+ "Bir dakikada en fazla 10 yorum yazabilirsin. Biraz bekleyip tekrar dene.": "Можно публиковать до 10 комментариев в минуту. Подожди немного и попробуй снова.",
+ "Güncelleme gerekli": "Требуется обновление",
+ "Günlük 200 yorum sınırına ulaştın. Daha sonra tekrar dene.": "Ты достиг дневного лимита в 200 комментариев. Попробуй позже.",
+ "Koleksiyon adı değiştirilemedi. Biraz sonra tekrar dene.": "Не удалось переименовать подборку. Попробуй ещё раз чуть позже.",
+ "Koleksiyon silinemedi. Biraz sonra tekrar dene.": "Не удалось удалить подборку. Попробуй ещё раз чуть позже.",
+ "Koleksiyonu sil": "Удалить подборку",
+ "Koleksiyonu yeniden adlandır": "Переименовать подборку",
+ "Yeniden adlandır": "Переименовать",
+ "“%@” silinsin mi?": "Удалить «%@»?",
+ "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "Заметки в ней не удаляются, а только убираются из этой подборки. Это действие нельзя отменить.",
+ "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "Эта версия LociDrop больше не поддерживается. Обнови её в App Store, чтобы продолжить.",
+ "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "У тебя уже есть аккаунт с адресом %@. Войди по почте и паролю — вход через Apple будет привязан к нему.",
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "У тебя уже есть аккаунт с почтой этого Apple ID. Войди по почте и паролю — вход через Apple будет привязан к нему."
 }

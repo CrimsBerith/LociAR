@@ -12,6 +12,10 @@ struct CollectionsView: View {
     @State private var isCreating = false
     @State private var message: String?
     @State private var isLoading = true
+    @State private var renaming: LociCollection?
+    @State private var renameTitle = ""
+    @State private var deleting: LociCollection?
+    @State private var isMutating = false
 
     var body: some View {
         Group {
@@ -53,6 +57,16 @@ struct CollectionsView: View {
                         }
                     }
                     .listRowBackground(Color.clear)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button("Sil", systemImage: "trash", role: .destructive) { deleting = collection }
+                        Button("Yeniden adlandır", systemImage: "pencil") { beginRename(collection) }
+                            .tint(LociTheme.identityAccent)
+                    }
+                    .contextMenu {
+                        Button("Yeniden adlandır", systemImage: "pencil") { beginRename(collection) }
+                        Button("Sil", systemImage: "trash", role: .destructive) { deleting = collection }
+                    }
+                    .disabled(isMutating)
                     }
                 }
                 .lociListStyle()
@@ -69,7 +83,61 @@ struct CollectionsView: View {
             // Cancellation performs no write; the next "Yeni" starts with an empty title.
             Button("Vazgeç", role: .cancel) { title = "" }
         }
+        .alert("Koleksiyonu yeniden adlandır", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField("Başlık", text: $renameTitle)
+            Button("Kaydet") { if let collection = renaming { Task { await rename(collection) } } }
+                .disabled(isMutating || renameTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            Button("Vazgeç", role: .cancel) { renaming = nil }
+        }
+        .confirmationDialog(
+            deleting.map { String(localized: "“\($0.title)” silinsin mi?") } ?? "",
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            titleVisibility: .visible,
+            presenting: deleting
+        ) { collection in
+            Button("Koleksiyonu sil", role: .destructive) { Task { await delete(collection) } }
+            Button("Vazgeç", role: .cancel) { deleting = nil }
+        } message: { _ in
+            Text("İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.")
+        }
         .task { await load() }
+    }
+
+    private func beginRename(_ collection: LociCollection) {
+        renameTitle = collection.title
+        renaming = collection
+    }
+
+    private func rename(_ collection: LociCollection) async {
+        guard !isMutating, canUseCollections else { return }
+        let cleanTitle = renameTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        renaming = nil
+        guard !cleanTitle.isEmpty, cleanTitle != collection.title else { return }
+        guard cleanTitle.count <= 80 else { message = String(localized: "Koleksiyon başlığı en fazla 80 karakter olabilir."); return }
+        isMutating = true
+        defer { isMutating = false }
+        message = nil
+        do {
+            try await container.social.renameCollection(collection.id, title: cleanTitle)
+            if let index = collections.firstIndex(where: { $0.id == collection.id }) {
+                let old = collections.remove(at: index)
+                // The list is ordered by last change, as the server returns it.
+                collections.insert(LociCollection(id: old.id, ownerID: old.ownerID, title: cleanTitle, description: old.description,
+                                                  visibility: old.visibility, createdAt: old.createdAt, updatedAt: Date()), at: 0)
+            }
+        } catch { message = String(localized: "Koleksiyon adı değiştirilemedi. Biraz sonra tekrar dene.") }
+    }
+
+    private func delete(_ collection: LociCollection) async {
+        deleting = nil
+        guard !isMutating, canUseCollections else { return }
+        isMutating = true
+        defer { isMutating = false }
+        message = nil
+        do {
+            try await container.social.deleteCollection(collection.id)
+            withAnimation { collections.removeAll { $0.id == collection.id } }
+        } catch { message = String(localized: "Koleksiyon silinemedi. Biraz sonra tekrar dene.") }
     }
 
     /// UI-test fixture sessions (Debug only) use the in-memory social repository even when the build
@@ -115,7 +183,10 @@ struct CollectionsView: View {
             collections.insert(created, at: 0)
             title = ""
             message = nil
-        } catch { message = String(localized: "Koleksiyon oluşturulamadı. Biraz sonra tekrar dene.") }
+        } catch {
+            message = (error as? SocialLimitError)?.errorDescription
+                ?? String(localized: "Koleksiyon oluşturulamadı. Biraz sonra tekrar dene.")
+        }
     }
 }
 

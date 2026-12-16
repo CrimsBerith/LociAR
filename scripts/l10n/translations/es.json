@@ -769,5 +769,19 @@
  "En fazla 100 koleksiyon oluşturabilirsin.": "Puedes crear hasta 100 colecciones.",
  "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "Puedes añadir hasta 2.000 notas en total a tus colecciones.",
  "Engel sınırı: %lld / 200": "Límite de bloqueos: %lld / 200",
- "Koleksiyon sınırı: %lld / 100": "Límite de colecciones: %lld / 100"
+ "Koleksiyon sınırı: %lld / 100": "Límite de colecciones: %lld / 100",
+ "App Store'da güncelle": "Actualizar en el App Store",
+ "Bir dakikada en fazla 10 yorum yazabilirsin. Biraz bekleyip tekrar dene.": "Puedes publicar hasta 10 comentarios por minuto. Espera un momento y vuelve a intentarlo.",
+ "Güncelleme gerekli": "Actualización necesaria",
+ "Günlük 200 yorum sınırına ulaştın. Daha sonra tekrar dene.": "Has alcanzado el límite diario de 200 comentarios. Inténtalo más tarde.",
+ "Koleksiyon adı değiştirilemedi. Biraz sonra tekrar dene.": "No se pudo cambiar el nombre de la colección. Inténtalo de nuevo en un momento.",
+ "Koleksiyon silinemedi. Biraz sonra tekrar dene.": "No se pudo eliminar la colección. Inténtalo de nuevo en un momento.",
+ "Koleksiyonu sil": "Eliminar colección",
+ "Koleksiyonu yeniden adlandır": "Cambiar nombre de la colección",
+ "Yeniden adlandır": "Cambiar nombre",
+ "“%@” silinsin mi?": "¿Eliminar «%@»?",
+ "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "Las notas que contiene no se eliminan; solo se quitan de esta colección. Esta acción no se puede deshacer.",
+ "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "Esta versión de LociDrop ya no es compatible. Actualízala desde el App Store para continuar.",
+ "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Ya tienes una cuenta con %@. Inicia sesión con tu correo y contraseña; Iniciar sesión con Apple quedará vinculado a ella.",
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Ya tienes una cuenta con el correo de este Apple ID. Inicia sesión con tu correo y contraseña; Iniciar sesión con Apple quedará vinculado a ella."
 }

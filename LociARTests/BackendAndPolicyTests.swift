@@ -1435,3 +1435,30 @@ final class PostTextPolicyTests: XCTestCase {
         XCTAssertEqual(CreatePostView.backgroundNotice(for: .queued(.backendUnavailable))?.isSuccess, false)
     }
 }
+
+final class AppVersionGateTests: XCTestCase {
+    func testMinimumVersionComparesNumbersAndFailsOpen() {
+        XCTAssertTrue(AppVersionGate.isOutdated(current: "1.0.1", minimum: "1.0.2"))
+        XCTAssertFalse(AppVersionGate.isOutdated(current: "1.0.2", minimum: "1.0.2"))
+        XCTAssertFalse(AppVersionGate.isOutdated(current: "1.0.10", minimum: "1.0.9"))
+        XCTAssertTrue(AppVersionGate.isOutdated(current: "1.0", minimum: "1.0.1"))
+        XCTAssertFalse(AppVersionGate.isOutdated(current: "1.1", minimum: "1.1.0"))
+        XCTAssertFalse(AppVersionGate.isOutdated(current: "1.0.0", minimum: nil))
+        XCTAssertFalse(AppVersionGate.isOutdated(current: "1.0.0", minimum: "garbage"))
+        XCTAssertFalse(AppVersionGate.isOutdated(current: "1.0.0", minimum: ""))
+        XCTAssertFalse(AppVersionGate.isOutdated(current: "unknown", minimum: "9.0"))
+    }
+}
+
+final class CommentLimitTests: XCTestCase {
+    func testCommentLedgerWindowsMatchTheServer() {
+        let now = Date(timeIntervalSince1970: 5 * 86_400 + 30)
+        let day = Int64(5), minute = Int64((now.timeIntervalSince1970 / 60).rounded(.down))
+        XCTAssertNil(SocialLimitError.commentLimit(ledger: nil, now: now))
+        XCTAssertEqual(SocialLimitError.commentLimit(ledger: ["minute": ["window": minute, "count": 10]], now: now), .commentsPerMinute)
+        XCTAssertNil(SocialLimitError.commentLimit(ledger: ["minute": ["window": minute - 1, "count": 10]], now: now), "an old minute is over")
+        XCTAssertEqual(SocialLimitError.commentLimit(ledger: ["day": ["window": day, "count": 200], "minute": ["window": minute, "count": 1]], now: now), .commentsPerDay)
+        XCTAssertNil(SocialLimitError.commentLimit(ledger: ["day": ["window": day - 1, "count": 200]], now: now), "yesterday does not count")
+        XCTAssertNil(SocialLimitError.commentLimit(ledger: ["day": ["window": day, "count": 199]], now: now))
+    }
+}

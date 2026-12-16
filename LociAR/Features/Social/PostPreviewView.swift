@@ -692,7 +692,7 @@ struct PostPreviewView: View {
             commentsFailed = false
         } catch {
             guard !Task.isCancelled, commentViewerID == user.id else { return }
-            message = String(localized: "Yorum gönderilemedi.")
+            message = (error as? SocialLimitError)?.errorDescription ?? String(localized: "Yorum gönderilemedi.")
         }
     }
     private func report(_ target: ReportTarget, reason: ReportReason) async {

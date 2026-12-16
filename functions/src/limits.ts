@@ -34,3 +34,22 @@ export function isRecentAuth(authTimeSeconds: unknown, nowMs: number, maxAgeSeco
   // A sign-in time in the future (beyond small clock skew) is not "recent".
   return age >= -60 && age <= maxAgeSeconds;
 }
+
+/** Comments per author: a burst window and a daily ceiling (fixed windows, UTC). */
+export const COMMENT_LIMITS = {
+  minute: { windowMs: 60_000, max: 10 },
+  day: { windowMs: 86_400_000, max: 200 },
+} as const;
+
+export type CommentQuota = { minute?: Partial<WindowState>; day?: Partial<WindowState> };
+
+/** Both windows must allow the comment; a refused comment changes neither count. */
+export function nextCommentQuota(state: CommentQuota | undefined, nowMs: number): { allowed: boolean; next: { minute: WindowState; day: WindowState } } {
+  const minute = bumpWindow(state?.minute, nowMs, COMMENT_LIMITS.minute.windowMs, COMMENT_LIMITS.minute.max);
+  const day = bumpWindow(state?.day, nowMs, COMMENT_LIMITS.day.windowMs, COMMENT_LIMITS.day.max);
+  if (minute.allowed && day.allowed) return { allowed: true, next: { minute: minute.next, day: day.next } };
+  // Undo the window that did allow: a refused comment is not counted anywhere.
+  const unchanged = (step: { allowed: boolean; next: WindowState }) =>
+    step.allowed ? { window: step.next.window, count: step.next.count - 1 } : step.next;
+  return { allowed: false, next: { minute: unchanged(minute), day: unchanged(day) } };
+}

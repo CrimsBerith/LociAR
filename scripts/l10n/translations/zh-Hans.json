@@ -769,5 +769,19 @@
  "En fazla 100 koleksiyon oluşturabilirsin.": "最多可以创建 100 个收藏夹。",
  "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "收藏夹中总共最多可以添加 2,000 条笔记。",
  "Engel sınırı: %lld / 200": "屏蔽上限：%lld / 200",
- "Koleksiyon sınırı: %lld / 100": "收藏夹上限：%lld / 100"
+ "Koleksiyon sınırı: %lld / 100": "收藏夹上限：%lld / 100",
+ "App Store'da güncelle": "在 App Store 更新",
+ "Bir dakikada en fazla 10 yorum yazabilirsin. Biraz bekleyip tekrar dene.": "每分钟最多可发布 10 条评论。请稍等片刻后重试。",
+ "Güncelleme gerekli": "需要更新",
+ "Günlük 200 yorum sınırına ulaştın. Daha sonra tekrar dene.": "你已达到每日 200 条评论的上限。请稍后再试。",
+ "Koleksiyon adı değiştirilemedi. Biraz sonra tekrar dene.": "无法重命名收藏集。请稍后重试。",
+ "Koleksiyon silinemedi. Biraz sonra tekrar dene.": "无法删除收藏集。请稍后重试。",
+ "Koleksiyonu sil": "删除收藏集",
+ "Koleksiyonu yeniden adlandır": "重命名收藏集",
+ "Yeniden adlandır": "重命名",
+ "“%@” silinsin mi?": "要删除“%@”吗？",
+ "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "其中的笔记不会被删除，只会从此收藏集中移除。此操作无法撤销。",
+ "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "此版本的 LociDrop 已不再受支持。请前往 App Store 更新后继续。",
+ "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "你已有使用 %@ 的账户。请用邮箱和密码登录，通过 Apple 登录将关联到该账户。",
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "你已有使用此 Apple ID 邮箱的账户。请用邮箱和密码登录，通过 Apple 登录将关联到该账户。"
 }

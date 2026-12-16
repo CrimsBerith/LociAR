@@ -70,6 +70,9 @@
     "minimatch": "^11.0.3",
     "re2js": "^2.9.1",
     "@hono/node-server@^2.0.0": "2.1.8",
-    "tar": "^8.1.5"
+    "tar": "^8.1.5",
+    "semver-diff": {
+      "semver": "^6.3.2"
+    }
   }
 }

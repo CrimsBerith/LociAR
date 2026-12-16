@@ -413,6 +413,17 @@ struct AuthView: View {
         defer { isWorking = false }
         do {
             try await session.acceptAppleCredential(identityToken: token, nonce: nonce, fullName: fullName)
+        } catch let error as AuthFlowError {
+            guard case let .appleAccountExists(existingEmail) = error else {
+                message = error.errorDescription
+                return
+            }
+            Self.logger.error("apple_sign_in_failed:account_exists")
+            // Same email already has a password account: sign in to it once and the Apple login is linked.
+            mode = .signIn
+            if let existingEmail { email = existingEmail }
+            password = ""
+            message = error.errorDescription
         } catch {
             let failure = AppleSignInFailure.classify(error)
             Self.logger.error("apple_sign_in_failed:\(failure.code, privacy: .public)")

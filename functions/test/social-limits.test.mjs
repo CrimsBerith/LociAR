@@ -17,3 +17,30 @@ test('the app and the server use the same social limits', () => {
     assert.equal(number(swift, new RegExp(`static let ${sw} = ([\\d_]+)`)), number(server, new RegExp(`export const ${ts} = ([\\d_]+)`)), ts);
   }
 });
+
+test('the app checks the same comment limits as the server ledger', async () => {
+  const limits = readFileSync(new URL('../src/limits.ts', import.meta.url), 'utf8');
+  assert.equal(number(swift, /static let maxCommentsPerMinute = ([\d_]+)/), number(limits, /minute: \{ windowMs: 60_000, max: ([\d_]+) \}/));
+  assert.equal(number(swift, /static let maxCommentsPerDay = ([\d_]+)/), number(limits, /day: \{ windowMs: 86_400_000, max: ([\d_]+) \}/));
+});
+
+test('a comment ledger refuses past either window without counting the refusal', async () => {
+  const { nextCommentQuota, COMMENT_LIMITS } = await import('../lib/limits.js');
+  const now = 5 * 86_400_000 + 30_000;
+  let state;
+  for (let i = 0; i < COMMENT_LIMITS.minute.max; i += 1) {
+    const step = nextCommentQuota(state, now);
+    assert.equal(step.allowed, true);
+    state = step.next;
+  }
+  const refused = nextCommentQuota(state, now);
+  assert.equal(refused.allowed, false);
+  assert.equal(refused.next.day.count, COMMENT_LIMITS.minute.max, 'a refused comment adds nothing to the day');
+  // The next minute opens again; the day keeps counting.
+  const nextMinute = nextCommentQuota(state, now + 60_000);
+  assert.equal(nextMinute.allowed, true);
+  assert.equal(nextMinute.next.day.count, COMMENT_LIMITS.minute.max + 1);
+  const full = { minute: { window: 0, count: 0 }, day: { window: Math.floor(now / 86_400_000), count: COMMENT_LIMITS.day.max } };
+  assert.equal(nextCommentQuota(full, now).allowed, false);
+  assert.equal(nextCommentQuota(full, now + 86_400_000).allowed, true);
+});

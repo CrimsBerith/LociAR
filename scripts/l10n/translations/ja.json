@@ -769,5 +769,19 @@
  "En fazla 100 koleksiyon oluşturabilirsin.": "作成できるコレクションは最大100件です。",
  "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "コレクションに追加できるノートは合計で最大2,000件です。",
  "Engel sınırı: %lld / 200": "ブロック上限: %lld / 200",
- "Koleksiyon sınırı: %lld / 100": "コレクション上限: %lld / 100"
+ "Koleksiyon sınırı: %lld / 100": "コレクション上限: %lld / 100",
+ "App Store'da güncelle": "App Storeでアップデート",
+ "Bir dakikada en fazla 10 yorum yazabilirsin. Biraz bekleyip tekrar dene.": "コメントは1分間に10件まで投稿できます。少し待ってからもう一度お試しください。",
+ "Güncelleme gerekli": "アップデートが必要です",
+ "Günlük 200 yorum sınırına ulaştın. Daha sonra tekrar dene.": "1日のコメント上限（200件）に達しました。後でもう一度お試しください。",
+ "Koleksiyon adı değiştirilemedi. Biraz sonra tekrar dene.": "コレクション名を変更できませんでした。しばらくしてからもう一度お試しください。",
+ "Koleksiyon silinemedi. Biraz sonra tekrar dene.": "コレクションを削除できませんでした。しばらくしてからもう一度お試しください。",
+ "Koleksiyonu sil": "コレクションを削除",
+ "Koleksiyonu yeniden adlandır": "コレクション名を変更",
+ "Yeniden adlandır": "名前を変更",
+ "“%@” silinsin mi?": "「%@」を削除しますか？",
+ "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "中のノートは削除されず、このコレクションから外れるだけです。この操作は取り消せません。",
+ "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "このバージョンのLociDropはサポートが終了しました。続けるにはApp Storeでアップデートしてください。",
+ "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "%@ のアカウントがすでにあります。メールアドレスとパスワードでサインインすると、Appleでサインインがそのアカウントに連携されます。",
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "このApple IDのメールアドレスのアカウントがすでにあります。メールアドレスとパスワードでサインインすると、Appleでサインインがそのアカウントに連携されます。"
 }

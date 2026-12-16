@@ -557,6 +557,30 @@ export async function setServicePaused(enabled: boolean, actorId: string, reason
   });
 }
 
+/** `1`, `1.0`, `1.0.2` or `1.0.2.1`; each part 0–999. */
+export const APP_VERSION_PATTERN = /^\d{1,3}(\.\d{1,3}){0,3}$/;
+
+/**
+ * Sets (or clears, with null) the lowest iOS version allowed to run: older builds show only an update
+ * screen (`app_config/ios.min_version`, read by RootView's AppVersionGate). Builds before 1.0.2 do not read it.
+ */
+export async function setMinimumAppVersion(version: string | null, actorId: string, reason: string, idempotencyKey: string) {
+  if (version !== null && !APP_VERSION_PATTERN.test(version)) throw new ValidationError('invalid_app_version');
+  const db = adminDb();
+  const ref = db.collection('app_config').doc('ios');
+  const hash = mutationHash(actorId, 'min_app_version', 'ios', { version, reason });
+  return await db.runTransaction(async tx => {
+    await requireActorPermission(tx, actorId, 'system.kill_switch');
+    const [audit, before] = await Promise.all([tx.get(db.collection('admin_audit_log').doc(idempotencyKey)), tx.get(ref)]);
+    if (checkReceipt(audit, hash)) return audit.get('after_state');
+    const after = { min_version: version };
+    tx.set(ref, { ...after, updated_by: actorId, updated_at: FieldValue.serverTimestamp() }, { merge: true });
+    writeAudit(tx, idempotencyKey, { requestHash: hash, actorId, action: 'min_app_version_set', resourceType: 'app_config',
+      resourceId: 'ios', before: before.data(), after, reason, permissionKey: 'system.kill_switch', riskLevel: 'critical' });
+    return after;
+  });
+}
+
 export async function revokeAdminRole(assignmentId: string, actorId: string, reason: string, idempotencyKey: string) {
   const db = adminDb();
   const ref = db.collection('admin_role_assignments').doc(assignmentId);

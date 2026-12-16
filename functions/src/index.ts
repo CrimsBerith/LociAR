@@ -19,7 +19,7 @@ export {
   onFollowCreated, onFollowDeleted, onPostWritten, onProfileUpdated,
 } from './triggers';
 export { beginAvatarUpload, screenAvatar } from './avatar';
-export { onUserBlockCreated, onCollectionCreated, onCollectionItemCreated } from './quotas';
+export { onUserBlockCreated, onCollectionCreated, onCollectionItemCreated, onCollectionDeleted } from './quotas';
 // The only scheduled functions: three Cloud Scheduler jobs, the free tier (schedules.ts).
 export { everyFiveMinutes, everyFifteenMinutes, nightlyMaintenance } from './schedules';
 export { onMaintenanceRequested } from './maintenance';

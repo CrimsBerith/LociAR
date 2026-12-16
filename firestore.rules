@@ -207,6 +207,20 @@ service cloud.firestore {
         && (resource.data.user_id == me() || post(resource.data.post_id).creator_id == me());
     }
 
+    // Minimum app version (`min_version`), written from the admin System page. Builds read it before
+    // sign-in to show an update screen, so it is readable without an account (App Check still applies).
+    match /app_config/{platform} {
+      allow get: if platform == 'ios';
+      allow list, write: if false;
+    }
+
+    // Server-only comment ledger (functions/src/quotas.ts). Its owner may read it so the app can say
+    // why a comment would be refused before writing it.
+    match /comment_quota/{luid} {
+      allow get: if signedIn() && luid == me();
+      allow list, write: if false;
+    }
+
     match /collections/{collectionId} {
       allow read: if signedIn() && resource.data.owner_id == me();
       allow create: if mayWrite()

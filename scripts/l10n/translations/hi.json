@@ -769,5 +769,19 @@
  "En fazla 100 koleksiyon oluşturabilirsin.": "आप अधिकतम 100 संग्रह बना सकते हैं।",
  "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "आप अपने संग्रहों में कुल मिलाकर अधिकतम 2,000 नोट जोड़ सकते हैं।",
  "Engel sınırı: %lld / 200": "ब्लॉक सीमा: %lld / 200",
- "Koleksiyon sınırı: %lld / 100": "संग्रह सीमा: %lld / 100"
+ "Koleksiyon sınırı: %lld / 100": "संग्रह सीमा: %lld / 100",
+ "App Store'da güncelle": "App Store पर अपडेट करें",
+ "Bir dakikada en fazla 10 yorum yazabilirsin. Biraz bekleyip tekrar dene.": "आप एक मिनट में अधिकतम 10 टिप्पणियाँ कर सकते हैं। थोड़ा रुककर फिर से कोशिश करें।",
+ "Güncelleme gerekli": "अपडेट ज़रूरी है",
+ "Günlük 200 yorum sınırına ulaştın. Daha sonra tekrar dene.": "आप 200 टिप्पणियों की दैनिक सीमा तक पहुँच गए हैं। बाद में फिर से कोशिश करें।",
+ "Koleksiyon adı değiştirilemedi. Biraz sonra tekrar dene.": "संग्रह का नाम नहीं बदला जा सका। थोड़ी देर बाद फिर से कोशिश करें।",
+ "Koleksiyon silinemedi. Biraz sonra tekrar dene.": "संग्रह हटाया नहीं जा सका। थोड़ी देर बाद फिर से कोशिश करें।",
+ "Koleksiyonu sil": "संग्रह हटाएँ",
+ "Koleksiyonu yeniden adlandır": "संग्रह का नाम बदलें",
+ "Yeniden adlandır": "नाम बदलें",
+ "“%@” silinsin mi?": "“%@” हटाएँ?",
+ "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "इसके अंदर के नोट नहीं हटेंगे; वे केवल इस संग्रह से निकल जाएँगे। इसे पूर्ववत नहीं किया जा सकता।",
+ "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "LociDrop का यह संस्करण अब समर्थित नहीं है। जारी रखने के लिए App Store से अपडेट करें।",
+ "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "%@ से आपका पहले से एक खाता है। ईमेल और पासवर्ड से साइन इन करें; Apple से साइन इन इस खाते से जुड़ जाएगा।",
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "इस Apple ID के ईमेल से आपका पहले से एक खाता है। ईमेल और पासवर्ड से साइन इन करें; Apple से साइन इन इस खाते से जुड़ जाएगा।"
 }

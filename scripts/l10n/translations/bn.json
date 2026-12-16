@@ -769,5 +769,19 @@
  "En fazla 100 koleksiyon oluşturabilirsin.": "আপনি সর্বোচ্চ ১০০টি সংগ্রহ তৈরি করতে পারেন।",
  "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "আপনার সংগ্রহগুলোতে মোট সর্বোচ্চ ২,০০০টি নোট যোগ করতে পারেন।",
  "Engel sınırı: %lld / 200": "ব্লক সীমা: %lld / 200",
- "Koleksiyon sınırı: %lld / 100": "সংগ্রহ সীমা: %lld / 100"
+ "Koleksiyon sınırı: %lld / 100": "সংগ্রহ সীমা: %lld / 100",
+ "App Store'da güncelle": "App Store-এ আপডেট করুন",
+ "Bir dakikada en fazla 10 yorum yazabilirsin. Biraz bekleyip tekrar dene.": "আপনি এক মিনিটে সর্বোচ্চ ১০টি মন্তব্য করতে পারেন। একটু অপেক্ষা করে আবার চেষ্টা করুন।",
+ "Güncelleme gerekli": "আপডেট প্রয়োজন",
+ "Günlük 200 yorum sınırına ulaştın. Daha sonra tekrar dene.": "আপনি দৈনিক ২০০টি মন্তব্যের সীমায় পৌঁছেছেন। পরে আবার চেষ্টা করুন।",
+ "Koleksiyon adı değiştirilemedi. Biraz sonra tekrar dene.": "সংগ্রহের নাম পরিবর্তন করা যায়নি। একটু পরে আবার চেষ্টা করুন।",
+ "Koleksiyon silinemedi. Biraz sonra tekrar dene.": "সংগ্রহ মুছে ফেলা যায়নি। একটু পরে আবার চেষ্টা করুন।",
+ "Koleksiyonu sil": "সংগ্রহ মুছুন",
+ "Koleksiyonu yeniden adlandır": "সংগ্রহের নাম পরিবর্তন করুন",
+ "Yeniden adlandır": "নাম পরিবর্তন",
+ "“%@” silinsin mi?": "“%@” মুছবেন?",
+ "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "এর ভেতরের নোটগুলো মুছে যাবে না; শুধু এই সংগ্রহ থেকে সরানো হবে। এটি আর ফেরানো যাবে না।",
+ "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "LociDrop-এর এই সংস্করণ আর সমর্থিত নয়। চালিয়ে যেতে App Store থেকে আপডেট করুন।",
+ "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "%@ দিয়ে আপনার আগে থেকেই একটি অ্যাকাউন্ট আছে। ইমেল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন; Apple দিয়ে সাইন ইন এই অ্যাকাউন্টের সাথে যুক্ত হবে।",
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "এই Apple ID-এর ইমেল দিয়ে আপনার আগে থেকেই একটি অ্যাকাউন্ট আছে। ইমেল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন; Apple দিয়ে সাইন ইন এই অ্যাকাউন্টের সাথে যুক্ত হবে।"
 }

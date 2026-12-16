@@ -539,6 +539,35 @@ test('report receipts and quotas are server-only even for their owner', async ()
 });
 
 
+test('the minimum app version is readable before sign-in and never writable by clients', async () => {
+  await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'app_config', 'ios'), { min_version: '1.0.2' }));
+  await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), 'app_config', 'ios')));
+  await assertSucceeds(getDoc(doc(as(ALICE), 'app_config', 'ios')));
+  await assertFails(getDoc(doc(as(ALICE), 'app_config', 'android')));
+  await assertFails(getDocs(collection(as(ALICE), 'app_config')));
+  await assertFails(setDoc(doc(as(ALICE), 'app_config', 'ios'), { min_version: '0' }));
+});
+
+test('the comment ledger is readable by its owner only and written by the server only', async () => {
+  await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'comment_quota', ALICE), { owner_luid: ALICE, day: { window: 1, count: 1 } }));
+  await assertSucceeds(getDoc(doc(as(ALICE), 'comment_quota', ALICE)));
+  await assertFails(getDoc(doc(as(BOB), 'comment_quota', ALICE)));
+  await assertFails(getDocs(query(collection(as(ALICE), 'comment_quota'), where('owner_luid', '==', ALICE))));
+  await assertFails(setDoc(doc(as(ALICE), 'comment_quota', ALICE), { owner_luid: ALICE, day: { window: 1, count: 0 } }));
+  await assertFails(deleteDoc(doc(as(ALICE), 'comment_quota', ALICE)));
+});
+
+test('owners rename and delete their collections; others cannot', async () => {
+  const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'collections', id), {
+    id, owner_id: ALICE, title: 'Old', description: null, visibility: 'private', created_at: Timestamp.now(), updated_at: Timestamp.now() }));
+  await assertFails(updateDoc(doc(as(BOB), 'collections', id), { title: 'Bob', updated_at: serverTimestamp() }));
+  await assertFails(updateDoc(doc(as(ALICE), 'collections', id), { title: '', updated_at: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(as(ALICE), 'collections', id), { title: 'New', updated_at: serverTimestamp() }));
+  await assertFails(deleteDoc(doc(as(BOB), 'collections', id)));
+  await assertSucceeds(deleteDoc(doc(as(ALICE), 'collections', id)));
+});
+
 test('identity blocks fence comment authors and profiles while raw comment lists stay server-only', async () => {
   const id = 'third-party-comment';
   await env.withSecurityRulesDisabled(async ctx => {

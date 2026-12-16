@@ -1,6 +1,7 @@
 import AuthenticationServices
 import CryptoKit
 import Foundation
+import OSLog
 @preconcurrency import FirebaseAuth
 @preconcurrency import FirebaseFirestore
 @preconcurrency import FirebaseFunctions
@@ -85,6 +86,9 @@ enum AuthFlowError: LocalizedError, Sendable {
     case reauthenticationCancelled
     case deletionPending
     case bioTooLong
+    /// Apple returned an email that already belongs to an email/password account ("link accounts that use
+    /// the same email" in Firebase Auth). The Apple credential is kept; signing in with the password links it.
+    case appleAccountExists(email: String?)
 
     var errorDescription: String? {
         switch self {
@@ -122,6 +126,9 @@ enum AuthFlowError: LocalizedError, Sendable {
             String(localized: "Silme isteğiniz alındı. İşlem arka planda tamamlanacak.")
         case .bioTooLong:
             String(localized: "Hakkında metni çok uzun. Kısaltıp tekrar dene.")
+        case .appleAccountExists(let email):
+            email.map { String(localized: "\($0) adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.") }
+                ?? String(localized: "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.")
         }
     }
 }
@@ -129,11 +136,15 @@ enum AuthFlowError: LocalizedError, Sendable {
 /// Firebase Authentication. A Firebase session whose email is not verified yet is kept
 /// (so verification mail can be re-sent) but is never surfaced to the app as signed in.
 final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
+    private static let logger = Logger(subsystem: "com.khankartal.lociar", category: "auth")
     private let callables: CallableClient
     private let userCacheLock = NSLock()
     private var hydratedUsers: [String: LociUser] = [:]
     private var hydratedAt: [String: TimeInterval] = [:]
     private var hydratedTerms: [String: String] = [:]
+    /// Apple credential refused because its email already has a password account; linked after that
+    /// account signs in with the same email (memory only, this launch).
+    private var pendingAppleLink: (credential: AuthCredential, email: String?)?
 
     init(functionsRegion: String) {
         callables = CallableClient(region: functionsRegion)
@@ -301,7 +312,19 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
             try? await user.sendEmailVerification()
             throw AuthFlowError.emailNotVerified
         }
+        await linkPendingApple(to: user)
         return try await establish(user)
+    }
+
+    /// Links the Apple credential kept from a refused Apple sign-in when the account that just signed in
+    /// has the same email. A failure only means the next Apple sign-in asks for the password again.
+    private func linkPendingApple(to user: User) async {
+        guard let pending = userCacheLock.withLock({ pendingAppleLink }) else { return }
+        userCacheLock.withLock { pendingAppleLink = nil }
+        guard let pendingEmail = pending.email?.lowercased(), pendingEmail == user.email?.lowercased(),
+              !user.providerData.contains(where: { $0.providerID == "apple.com" }) else { return }
+        do { _ = try await user.link(with: pending.credential) }
+        catch { Self.logger.error("apple_link_failed:\((error as NSError).code, privacy: .public)") }
     }
 
     func signInAnonymously() async throws -> LociUser {
@@ -430,15 +453,28 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
                 // the device): sign in to that account instead of failing. Firebase hands back a fresh
                 // credential, because the Apple token was consumed by the link attempt.
                 let existing = error.userInfo[AuthErrors.userInfoUpdatedCredentialKey] as? AuthCredential ?? credential
-                result = try await Auth.auth().signIn(with: existing)
+                result = try await signInKeepingApple(existing)
             }
-        } else { result = try await Auth.auth().signIn(with: credential) }
+        } else { result = try await signInKeepingApple(credential) }
         let name = fullName?.trimmingCharacters(in: .whitespacesAndNewlines)
         return try await establish(result.user, displayName: (name?.isEmpty ?? true) ? nil : name)
     }
 
+    /// Firebase refuses an Apple sign-in whose email already belongs to a password account (17012). Keep the
+    /// credential it hands back and ask for that account's password; `signIn(email:password:)` links it.
+    private func signInKeepingApple(_ credential: AuthCredential) async throws -> AuthDataResult {
+        do { return try await Auth.auth().signIn(with: credential) }
+        catch let error as NSError where AppleSignInFailure.isAccountExists(error) {
+            let email = error.userInfo[AuthErrors.userInfoEmailKey] as? String
+            if let updated = error.userInfo[AuthErrors.userInfoUpdatedCredentialKey] as? AuthCredential {
+                userCacheLock.withLock { pendingAppleLink = (updated, email) }
+            }
+            throw AuthFlowError.appleAccountExists(email: email)
+        }
+    }
+
     func signOut() async {
-        userCacheLock.withLock { hydratedUsers.removeAll(); hydratedAt.removeAll(); hydratedTerms.removeAll() }
+        userCacheLock.withLock { hydratedUsers.removeAll(); hydratedAt.removeAll(); hydratedTerms.removeAll(); pendingAppleLink = nil }
         UserDefaults.standard.removeObject(forKey: Self.establishedUIDKey)
         try? Auth.auth().signOut()
     }
@@ -683,6 +719,11 @@ enum AppleSignInFailure: Equatable, Sendable {
 
     nonisolated static func isCredentialAlreadyInUse(_ error: NSError) -> Bool {
         error.domain == authErrorDomain && error.code == 17025
+    }
+
+    /// accountExistsWithDifferentCredential: the Apple email already has a password account.
+    nonisolated static func isAccountExists(_ error: NSError) -> Bool {
+        error.domain == authErrorDomain && error.code == 17012
     }
 
     nonisolated static func classify(_ error: Error) -> AppleSignInFailure {

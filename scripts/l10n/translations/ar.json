@@ -769,5 +769,19 @@
  "En fazla 100 koleksiyon oluşturabilirsin.": "يمكنك إنشاء ما يصل إلى 100 مجموعة.",
  "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "يمكنك إضافة ما يصل إلى 2000 ملاحظة إجمالاً إلى مجموعاتك.",
  "Engel sınırı: %lld / 200": "حد الحظر: %lld / 200",
- "Koleksiyon sınırı: %lld / 100": "حد المجموعات: %lld / 100"
+ "Koleksiyon sınırı: %lld / 100": "حد المجموعات: %lld / 100",
+ "App Store'da güncelle": "التحديث من App Store",
+ "Bir dakikada en fazla 10 yorum yazabilirsin. Biraz bekleyip tekrar dene.": "يمكنك نشر ما يصل إلى 10 تعليقات في الدقيقة. انتظر قليلًا ثم حاول مجددًا.",
+ "Güncelleme gerekli": "التحديث مطلوب",
+ "Günlük 200 yorum sınırına ulaştın. Daha sonra tekrar dene.": "لقد بلغت الحد اليومي البالغ 200 تعليق. حاول لاحقًا.",
+ "Koleksiyon adı değiştirilemedi. Biraz sonra tekrar dene.": "تعذّرت إعادة تسمية المجموعة. حاول مجددًا بعد قليل.",
+ "Koleksiyon silinemedi. Biraz sonra tekrar dene.": "تعذّر حذف المجموعة. حاول مجددًا بعد قليل.",
+ "Koleksiyonu sil": "حذف المجموعة",
+ "Koleksiyonu yeniden adlandır": "إعادة تسمية المجموعة",
+ "Yeniden adlandır": "إعادة تسمية",
+ "“%@” silinsin mi?": "هل تريد حذف “%@”؟",
+ "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "لن تُحذف الملاحظات الموجودة فيها، بل تُزال من هذه المجموعة فقط. لا يمكن التراجع عن هذا الإجراء.",
+ "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "لم يعد هذا الإصدار من LociDrop مدعومًا. حدّثه من App Store للمتابعة.",
+ "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "لديك حساب بالفعل بالبريد %@. سجّل الدخول بالبريد الإلكتروني وكلمة المرور، وسيُربط تسجيل الدخول باستخدام Apple بهذا الحساب.",
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "لديك حساب بالفعل ببريد معرّف Apple هذا. سجّل الدخول بالبريد الإلكتروني وكلمة المرور، وسيُربط تسجيل الدخول باستخدام Apple بهذا الحساب."
 }

@@ -2,7 +2,8 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { adminDb, closeClients } from './_harness.mjs';
-import { onUserBlockCreated, onCollectionCreated, MAX_USER_BLOCKS, MAX_COLLECTIONS, COMMENT_LIMITS } from '../../lib/quotas.js';
+import { Timestamp } from 'firebase-admin/firestore';
+import { onUserBlockCreated, onCollectionCreated, MAX_USER_BLOCKS, MAX_COLLECTIONS, COMMENT_LIMITS, deleteCollectionItems } from '../../lib/quotas.js';
 import { onCommentCreated } from '../../lib/triggers.js';
 import { stripPublicAdminFields } from '../../lib/adminProvenance.js';
 
@@ -44,7 +45,7 @@ test('a collection past the per-user limit is removed', async () => {
 });
 
 test('comments past the minute limit are removed; managed identities are exempt', async () => {
-  const burst = COMMENT_LIMITS[0].max + 1;
+  const burst = COMMENT_LIMITS.minute.max + 1;
   const post = adminDb.collection('posts').doc(randomUUID());
   await post.set({ creator_id: randomUUID(), status: 'active', visibility: 'public', likes_count: 0, comments_count: 0, saves_count: 0 });
   const spammer = randomUUID(), managed = randomUUID();
@@ -52,11 +53,55 @@ test('comments past the minute limit are removed; managed identities are exempt'
   const row = user => id => ({ id, post_id: post.id, user_id: user, text: 'Allowed comment', created_at: new Date() });
   const spam = await writeMany('comments', burst, row(spammer));
   for (const ref of spam) if ((await ref.get()).exists) await onCommentCreated.run({ id: `quota-${randomUUID()}`, data: await ref.get() });
-  assert.ok(await ownedCount('comments', 'user_id', spammer) <= COMMENT_LIMITS[0].max);
+  assert.equal(await ownedCount('comments', 'user_id', spammer), COMMENT_LIMITS.minute.max);
 
   const guide = await writeMany('comments', burst, row(managed));
   for (const ref of guide) await onCommentCreated.run({ id: `quota-${randomUUID()}`, data: await ref.get() });
   assert.equal(await ownedCount('comments', 'user_id', managed), burst);
+});
+
+test('collections that land together at the limit keep the earliest ones', async () => {
+  const owner = randomUUID();
+  const at = Timestamp.fromMillis(Date.now() - 60_000);
+  await writeMany('collections', MAX_COLLECTIONS - 1, id => ({ id, owner_id: owner, title: 'List', visibility: 'private', created_at: at }));
+  const later = Timestamp.fromMillis(at.toMillis() + 1_000);
+  const racing = await writeMany('collections', 3, id => ({ id, owner_id: owner, title: 'Race', visibility: 'private', created_at: later }));
+  // Every trigger sees MAX + 2 before any removal: only the ones ranked past the limit go.
+  await Promise.all(racing.map(ref => run(onCollectionCreated, ref)));
+  assert.equal(await ownedCount('collections', 'owner_id', owner), MAX_COLLECTIONS);
+  const kept = racing.map(ref => ref.id).sort()[0];
+  assert.ok((await adminDb.collection('collections').doc(kept).get()).exists, 'lowest id at the shared time stays');
+});
+
+test('a deleted and rewritten comment still counts; redelivery counts once', async () => {
+  const post = adminDb.collection('posts').doc(randomUUID());
+  await post.set({ creator_id: randomUUID(), status: 'active', visibility: 'public', likes_count: 0, comments_count: 0, saves_count: 0 });
+  const author = randomUUID();
+  const write = async () => {
+    const ref = adminDb.collection('comments').doc(randomUUID());
+    await ref.set({ id: ref.id, post_id: post.id, user_id: author, text: 'Hello', created_at: new Date() });
+    return ref;
+  };
+  const first = await write();
+  const event = { id: `quota-${randomUUID()}`, data: await first.get() };
+  await onCommentCreated.run(event);
+  await onCommentCreated.run(event);
+  assert.equal((await adminDb.collection('comment_quota').doc(author).get()).get('minute.count'), 1);
+  for (let i = 1; i < COMMENT_LIMITS.minute.max; i += 1) {
+    const ref = await write();
+    await onCommentCreated.run({ id: `quota-${randomUUID()}`, data: await ref.get() });
+    await ref.delete();
+  }
+  const over = await write();
+  await onCommentCreated.run({ id: `quota-${randomUUID()}`, data: await over.get() });
+  assert.equal((await over.get()).exists, false, 'deleting earlier comments does not free the limit');
+});
+
+test('deleting a collection removes its items', async () => {
+  const owner = randomUUID(), collectionId = randomUUID();
+  await writeMany('collection_items', 450, id => ({ collection_id: collectionId, post_id: id, owner_id: owner, sort_order: 1, created_at: new Date() }));
+  assert.equal(await deleteCollectionItems(collectionId, owner), 450);
+  assert.equal(await ownedCount('collection_items', 'owner_id', owner), 0);
 });
 
 test('admin ids move off readable profiles and comments', async () => {

@@ -1,6 +1,7 @@
 import { requireAdmin } from '../../../../lib/admin';
 import { adminAuth, adminBucket, adminDb, projectId } from '../../../../lib/firebase-admin';
 import AdminDecision from '../AdminDecision';
+import MinVersionForm from './MinVersionForm';
 import { getI18n } from '../../../../lib/i18n-server';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,11 @@ export default async function SystemPage({ searchParams }: Readonly<{ searchPara
   // Live Cloud Function probes wake (cold start) each function; run them only when asked.
   const probeFunctions = (await searchParams).probe === 'functions';
   const { t } = await getI18n();
-  const flagSnapshot = await adminDb().collection('system').doc('flags').get().catch(() => null);
+  const [flagSnapshot, appConfig] = await Promise.all([
+    adminDb().collection('system').doc('flags').get().catch(() => null),
+    adminDb().collection('app_config').doc('ios').get().catch(() => null),
+  ]);
+  const minVersion = typeof appConfig?.get('min_version') === 'string' ? String(appConfig.get('min_version')) : '';
   const flagsAvailable = flagSnapshot !== null;
   const flags = flagSnapshot?.data() ?? {};
   const killSwitchOn = flags.kill_switch === true;
@@ -61,6 +66,16 @@ export default async function SystemPage({ searchParams }: Readonly<{ searchPara
               : [{ label: 'Turn on', body: { enabled: true }, className: 'dangerButton' }]}
           />
         ) : <p className="muted">{flagsAvailable ? t('Requires the system.kill_switch permission.') : t('Retry after service configuration becomes available.')}</p>}
+      </section>
+      <section className="panel">
+        <h2>{t('Minimum iOS version')}</h2>
+        <p className="healthState">{minVersion || t('Not set')}</p>
+        <p className="muted">
+          {t('Older builds show only an update screen with an App Store button. Builds before 1.0.2 do not check it. Leave empty to remove the requirement.')}
+        </p>
+        {canToggle && appConfig
+          ? <MinVersionForm current={minVersion} />
+          : <p className="muted">{appConfig ? t('Requires the system.kill_switch permission.') : t('Retry after service configuration becomes available.')}</p>}
       </section>
       <p>{probeFunctions
         ? <a href="/admin/system">{t('Hide Cloud Function checks')}</a>

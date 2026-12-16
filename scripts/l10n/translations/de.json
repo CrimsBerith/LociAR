@@ -769,5 +769,19 @@
  "En fazla 100 koleksiyon oluşturabilirsin.": "Du kannst bis zu 100 Sammlungen erstellen.",
  "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "Du kannst deinen Sammlungen insgesamt bis zu 2.000 Notizen hinzufügen.",
  "Engel sınırı: %lld / 200": "Blockierlimit: %lld / 200",
- "Koleksiyon sınırı: %lld / 100": "Sammlungslimit: %lld / 100"
+ "Koleksiyon sınırı: %lld / 100": "Sammlungslimit: %lld / 100",
+ "App Store'da güncelle": "Im App Store aktualisieren",
+ "Bir dakikada en fazla 10 yorum yazabilirsin. Biraz bekleyip tekrar dene.": "Du kannst bis zu 10 Kommentare pro Minute schreiben. Warte kurz und versuche es erneut.",
+ "Güncelleme gerekli": "Update erforderlich",
+ "Günlük 200 yorum sınırına ulaştın. Daha sonra tekrar dene.": "Du hast das Tageslimit von 200 Kommentaren erreicht. Versuche es später erneut.",
+ "Koleksiyon adı değiştirilemedi. Biraz sonra tekrar dene.": "Die Sammlung konnte nicht umbenannt werden. Versuche es gleich noch einmal.",
+ "Koleksiyon silinemedi. Biraz sonra tekrar dene.": "Die Sammlung konnte nicht gelöscht werden. Versuche es gleich noch einmal.",
+ "Koleksiyonu sil": "Sammlung löschen",
+ "Koleksiyonu yeniden adlandır": "Sammlung umbenennen",
+ "Yeniden adlandır": "Umbenennen",
+ "“%@” silinsin mi?": "„%@“ löschen?",
+ "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "Die Notizen darin werden nicht gelöscht, nur aus dieser Sammlung entfernt. Das kann nicht rückgängig gemacht werden.",
+ "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "Diese Version von LociDrop wird nicht mehr unterstützt. Aktualisiere sie im App Store, um fortzufahren.",
+ "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Mit %@ gibt es bereits ein Konto. Melde dich mit E-Mail und Passwort an; „Mit Apple anmelden“ wird dann damit verknüpft.",
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Mit der E-Mail dieser Apple-ID gibt es bereits ein Konto. Melde dich mit E-Mail und Passwort an; „Mit Apple anmelden“ wird dann damit verknüpft."
 }

@@ -769,5 +769,19 @@
  "En fazla 100 koleksiyon oluşturabilirsin.": "Você pode criar até 100 coleções.",
  "Koleksiyonlarına toplam en fazla 2.000 not ekleyebilirsin.": "Você pode adicionar até 2.000 notas no total às suas coleções.",
  "Engel sınırı: %lld / 200": "Limite de bloqueios: %lld / 200",
- "Koleksiyon sınırı: %lld / 100": "Limite de coleções: %lld / 100"
+ "Koleksiyon sınırı: %lld / 100": "Limite de coleções: %lld / 100",
+ "App Store'da güncelle": "Atualizar na App Store",
+ "Bir dakikada en fazla 10 yorum yazabilirsin. Biraz bekleyip tekrar dene.": "Você pode publicar até 10 comentários por minuto. Aguarde um pouco e tente novamente.",
+ "Güncelleme gerekli": "Atualização necessária",
+ "Günlük 200 yorum sınırına ulaştın. Daha sonra tekrar dene.": "Você atingiu o limite diário de 200 comentários. Tente novamente mais tarde.",
+ "Koleksiyon adı değiştirilemedi. Biraz sonra tekrar dene.": "Não foi possível renomear a coleção. Tente novamente em instantes.",
+ "Koleksiyon silinemedi. Biraz sonra tekrar dene.": "Não foi possível excluir a coleção. Tente novamente em instantes.",
+ "Koleksiyonu sil": "Excluir coleção",
+ "Koleksiyonu yeniden adlandır": "Renomear coleção",
+ "Yeniden adlandır": "Renomear",
+ "“%@” silinsin mi?": "Excluir “%@”?",
+ "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "As notas dentro dela não são excluídas, apenas removidas desta coleção. Esta ação não pode ser desfeita.",
+ "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "Esta versão do LociDrop não é mais compatível. Atualize pela App Store para continuar.",
+ "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Você já tem uma conta com %@. Entre com seu e-mail e senha; Iniciar sessão com a Apple será vinculado a ela.",
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Você já tem uma conta com o e-mail deste Apple ID. Entre com seu e-mail e senha; Iniciar sessão com a Apple será vinculado a ela."
 }
