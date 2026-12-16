@@ -401,6 +401,8 @@ struct AuthView: View {
         do {
             try await session.resendVerificationEmail(email: targetEmail)
             message = String(localized: "Doğrulama bağlantısı tekrar gönderildi.")
+        } catch AuthFlowError.emailRateLimited {
+            message = AuthFlowError.emailRateLimited.localizedDescription
         } catch {
             message = String(localized: "E-posta gönderilemedi. Lütfen biraz sonra tekrar deneyin.")
         }
@@ -612,6 +614,8 @@ private struct ForgotPasswordView: View {
         do {
             try await session.requestPasswordReset(email: email.trimmingCharacters(in: .whitespacesAndNewlines))
             sent = true
+        } catch AuthFlowError.emailRateLimited {
+            message = AuthFlowError.emailRateLimited.localizedDescription
         } catch { message = String(localized: "Bağlantı gönderilemedi. E-posta adresini ve bağlantını kontrol et.") }
     }
 }

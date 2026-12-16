@@ -31753,6 +31753,83 @@
         }
       }
     },
+    "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many emails were requested in a short time. Try again a little later."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In kurzer Zeit wurden zu viele E-Mails angefordert. Versuche es etwas später erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se pidieron demasiados correos en poco tiempo. Vuelve a intentarlo un poco más tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop d'e-mails ont été demandés en peu de temps. Réessaie un peu plus tard."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muitos e-mails foram pedidos em pouco tempo. Tente novamente um pouco mais tarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишком много писем запрошено за короткое время. Попробуй чуть позже."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طُلبت رسائل كثيرة جدًا في وقت قصير. حاول مجددًا بعد قليل."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कम समय में बहुत ज़्यादा ईमेल माँगे गए। थोड़ी देर बाद फिर कोशिश करें।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অল্প সময়ে অনেক বেশি ইমেল চাওয়া হয়েছে। একটু পরে আবার চেষ্টা করুন।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短時間にメールのリクエストが多すぎます。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短时间内请求的邮件过多。请稍后再试。"
+          }
+        }
+      }
+    },
     "LociAR.%@" : {
       "extractionState" : "manual",
       "localizations" : {

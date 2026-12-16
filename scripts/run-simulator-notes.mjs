@@ -6,6 +6,8 @@ import { createConnection } from 'node:net';
 import { mkdirSync, mkdtempSync, cpSync, copyFileSync, symlinkSync, readFileSync, writeFileSync, openSync, closeSync, readdirSync, rmSync, constants } from 'node:fs';
 import { resolve, join, relative } from 'node:path';
 import { randomBytes, generateKeyPairSync, createHash } from 'node:crypto';
+// Placeholder for the emulator only; sendAccountEmail never reaches Resend there.
+const EMULATOR_EMAIL_SENDER = 'emulatorResendKey0123456789abcdefABCD';
 
 assert.equal(Number(process.versions.node.split('.')[0]), 22, 'Select Node 22 in PATH.');
 const root = resolve(import.meta.dirname, '..'); process.chdir(root);
@@ -131,7 +133,7 @@ try {
   symlinkSync(resolve('functions/node_modules'), join(frozen, 'node_modules'));
   const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1', privateKeyEncoding: { type: 'pkcs8', format: 'pem' }, publicKeyEncoding: { type: 'spki', format: 'pem' } });
   secretFiles.push(join(frozen, '.secret.local'));
-  writeFileSync(join(frozen, '.secret.local'), Object.entries({ APPLE_PRIVATE_KEY: privateKey, KLIPY_APP_KEY: 'emulatorKlipyKey0123456789abcdefABCDEF' })
+  writeFileSync(join(frozen, '.secret.local'), Object.entries({ APPLE_PRIVATE_KEY: privateKey, KLIPY_APP_KEY: 'emulatorKlipyKey0123456789abcdefABCDEF', ADMIN_EMAIL_API_KEY: EMULATOR_EMAIL_SENDER })
     .map(([name, value]) => name + '=' + JSON.stringify(value)).join('\n') + '\n', { mode: 0o600 });
   writeFileSync(join(frozen, '.env.demo-lociar'), 'APPLE_TEAM_ID=EMULATOR\nAPPLE_KEY_ID=EMULATOR\nAPPLE_CLIENT_ID=com.khankartal.lociar\nAPPLE_AUTH_BASE_URL=http://127.0.0.1:1\n', { mode: 0o600 });
   const config = JSON.parse(readFileSync('firebase.json'));

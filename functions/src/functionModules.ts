@@ -60,6 +60,7 @@ export const FUNCTION_MODULES: Readonly<Record<string, string>> = {
   createInvites: './invites',
   redeemInvite: './invites',
   getGifConfig: './gifConfig',
+  sendAccountEmail: './accountEmail',
   readPublicContent: './publicContent',
   onWorldMapFinalized: './mapStorageFinalize',
   beginApplePostSupport: './supportApple',

@@ -150,6 +150,13 @@ Open `LociAR.xcodeproj` at the repo root. After `project.yml` edits: `xcodegen g
 - **Sign in with Apple and existing email accounts:** Firebase Auth links accounts that use the same email, so an Apple
   sign-in whose email already has a password account is refused (17012). The app keeps the Apple credential, asks for
   that account's password and links Apple after it signs in (`FirebaseAuthRepository.signInKeepingApple`).
+- **Account emails** (16 Dec 2026): password reset and email verification are LociDrop's own emails
+  (`sendAccountEmail`, `functions/src/accountEmail*.ts`): Resend from `no-reply@locidrop.com` with the
+  `ADMIN_EMAIL_API_KEY` secret, 12 languages, links to `https://locidrop.com/account/` (static page in
+  `../locidrop-web/public_html/account/`, its own Identity Toolkit key limited to locidrop.com). Reset never reveals
+  whether an address has an account; limits per address and IP (`account_email_quota`, TTL). The app falls back to
+  Firebase's own email only when the callable cannot answer. Firebase refuses template changes for this project, so
+  builds before 1.0.2 still get Firebase's template and firebaseapp.com page.
 - **Crash reporting:** Firebase Crashlytics enabled.
 - **Store availability:** all territories except China mainland (owner decision, 2 Dec 2026: App Store Connect blocks submission without a China security assessment and AIGC filing, and the app depends on Google services blocked there).
 - **Media model:** Text and/or one KLIPY GIF (no photos, videos, drawings, links, or other GIF hosts). Social media links and drawings removed 9 Oct 2026.

@@ -790,6 +790,12 @@
       "indexes": []
     },
     {
+      "collectionGroup": "account_email_quota",
+      "fieldPath": "expires_at",
+      "ttl": true,
+      "indexes": []
+    },
+    {
       "collectionGroup": "invite_attempts",
       "fieldPath": "expires_at",
       "ttl": true,

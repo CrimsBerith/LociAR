@@ -783,5 +783,6 @@
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "Die Notizen darin werden nicht gelöscht, nur aus dieser Sammlung entfernt. Das kann nicht rückgängig gemacht werden.",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "Diese Version von LociDrop wird nicht mehr unterstützt. Aktualisiere sie im App Store, um fortzufahren.",
  "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Mit %@ gibt es bereits ein Konto. Melde dich mit E-Mail und Passwort an; „Mit Apple anmelden“ wird dann damit verknüpft.",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Mit der E-Mail dieser Apple-ID gibt es bereits ein Konto. Melde dich mit E-Mail und Passwort an; „Mit Apple anmelden“ wird dann damit verknüpft."
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Mit der E-Mail dieser Apple-ID gibt es bereits ein Konto. Melde dich mit E-Mail und Passwort an; „Mit Apple anmelden“ wird dann damit verknüpft.",
+ "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "In kurzer Zeit wurden zu viele E-Mails angefordert. Versuche es etwas später erneut."
 }

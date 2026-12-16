@@ -783,5 +783,6 @@
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "এর ভেতরের নোটগুলো মুছে যাবে না; শুধু এই সংগ্রহ থেকে সরানো হবে। এটি আর ফেরানো যাবে না।",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "LociDrop-এর এই সংস্করণ আর সমর্থিত নয়। চালিয়ে যেতে App Store থেকে আপডেট করুন।",
  "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "%@ দিয়ে আপনার আগে থেকেই একটি অ্যাকাউন্ট আছে। ইমেল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন; Apple দিয়ে সাইন ইন এই অ্যাকাউন্টের সাথে যুক্ত হবে।",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "এই Apple ID-এর ইমেল দিয়ে আপনার আগে থেকেই একটি অ্যাকাউন্ট আছে। ইমেল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন; Apple দিয়ে সাইন ইন এই অ্যাকাউন্টের সাথে যুক্ত হবে।"
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "এই Apple ID-এর ইমেল দিয়ে আপনার আগে থেকেই একটি অ্যাকাউন্ট আছে। ইমেল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন; Apple দিয়ে সাইন ইন এই অ্যাকাউন্টের সাথে যুক্ত হবে।",
+ "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "অল্প সময়ে অনেক বেশি ইমেল চাওয়া হয়েছে। একটু পরে আবার চেষ্টা করুন।"
 }

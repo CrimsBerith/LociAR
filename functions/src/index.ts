@@ -29,6 +29,7 @@ export { registerPushToken, unregisterPushToken, onActivityCreated } from './pus
 export { markActivityRead } from './activity';
 export { createInvites, redeemInvite } from './invites';
 export { getGifConfig } from './gifConfig';
+export { sendAccountEmail } from './accountEmail';
 export { readPublicContent } from './publicContent';
 export { onWorldMapFinalized } from './mapStorageFinalize';
 export { beginApplePostSupport, confirmApplePostSupport, supportAppleNotifications } from './supportApple';

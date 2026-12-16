@@ -89,6 +89,7 @@ enum AuthFlowError: LocalizedError, Sendable {
     /// Apple returned an email that already belongs to an email/password account ("link accounts that use
     /// the same email" in Firebase Auth). The Apple credential is kept; signing in with the password links it.
     case appleAccountExists(email: String?)
+    case emailRateLimited
 
     var errorDescription: String? {
         switch self {
@@ -126,6 +127,8 @@ enum AuthFlowError: LocalizedError, Sendable {
             String(localized: "Silme isteğiniz alındı. İşlem arka planda tamamlanacak.")
         case .bioTooLong:
             String(localized: "Hakkında metni çok uzun. Kısaltıp tekrar dene.")
+        case .emailRateLimited:
+            String(localized: "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.")
         case .appleAccountExists(let email):
             email.map { String(localized: "\($0) adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.") }
                 ?? String(localized: "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.")
@@ -309,7 +312,7 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
         let result = try await Auth.auth().signIn(withEmail: email, password: password)
         let user = result.user
         guard Self.isVerified(user) else {
-            try? await user.sendEmailVerification()
+            try? await sendVerificationEmail(to: user)
             throw AuthFlowError.emailNotVerified
         }
         await linkPendingApple(to: user)
@@ -339,13 +342,39 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
         } else {
             result = try await Auth.auth().createUser(withEmail: email, password: password)
         }
-        try await result.user.sendEmailVerification()
+        // The account exists now; a refused email is re-sent from the verification notice.
+        try? await sendVerificationEmail(to: result.user)
         return AuthSignUpResult(user: Self.domainUser(result.user), requiresEmailConfirmation: true)
     }
 
     func requestPasswordReset(email: String, redirectTo: URL) async throws {
-        _ = redirectTo // Firebase's hosted page lets the user choose a new password.
-        try await Auth.auth().sendPasswordReset(withEmail: email)
+        _ = redirectTo // The link opens locidrop.com/account, where the user chooses a new password.
+        struct Payload: Encodable { let kind = "password_reset"; let email: String; let lang: String }
+        do {
+            let _: AccountEmailResponse = try await callables.call("sendAccountEmail", payload: Payload(email: email, lang: Self.emailLanguage))
+        } catch let error as BackendCallError where error.reason == "rate_limited" {
+            throw AuthFlowError.emailRateLimited
+        } catch {
+            // A server without sendAccountEmail yet, or one that cannot send: Firebase's own email still arrives.
+            try await Auth.auth().sendPasswordReset(withEmail: email)
+        }
+    }
+
+    private struct AccountEmailResponse: Decodable { let ok: Bool }
+
+    /// The app language decides the language of LociDrop's own account emails (functions/src/accountEmailTemplate.ts).
+    nonisolated private static var emailLanguage: String { Bundle.main.preferredLocalizations.first ?? "en" }
+
+    /// LociDrop's branded verification email (sendAccountEmail); Firebase's own email if the server cannot send it.
+    private func sendVerificationEmail(to user: User) async throws {
+        struct Payload: Encodable { let kind = "verify_email"; let lang: String }
+        do {
+            let _: AccountEmailResponse = try await callables.call("sendAccountEmail", payload: Payload(lang: Self.emailLanguage))
+        } catch let error as BackendCallError where error.reason == "rate_limited" {
+            throw AuthFlowError.emailRateLimited
+        } catch {
+            try await user.sendEmailVerification()
+        }
     }
 
     func updatePassword(_ password: String) async throws -> LociUser {
@@ -430,7 +459,7 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
     func resendVerificationEmail(email: String) async throws {
         guard let user = Auth.auth().currentUser,
               user.email?.caseInsensitiveCompare(email) == .orderedSame else { throw AuthFlowError.notSignedIn }
-        try await user.sendEmailVerification()
+        try await sendVerificationEmail(to: user)
     }
 
     func sendMagicLink(email: String, redirectTo: URL) async throws { throw AuthFlowError.unsupported }

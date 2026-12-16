@@ -783,5 +783,6 @@
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "Las notas que contiene no se eliminan; solo se quitan de esta colección. Esta acción no se puede deshacer.",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "Esta versión de LociDrop ya no es compatible. Actualízala desde el App Store para continuar.",
  "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Ya tienes una cuenta con %@. Inicia sesión con tu correo y contraseña; Iniciar sesión con Apple quedará vinculado a ella.",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Ya tienes una cuenta con el correo de este Apple ID. Inicia sesión con tu correo y contraseña; Iniciar sesión con Apple quedará vinculado a ella."
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Ya tienes una cuenta con el correo de este Apple ID. Inicia sesión con tu correo y contraseña; Iniciar sesión con Apple quedará vinculado a ella.",
+ "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "Se pidieron demasiados correos en poco tiempo. Vuelve a intentarlo un poco más tarde."
 }

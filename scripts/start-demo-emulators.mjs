@@ -2,6 +2,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, existsSync, cpSync, copyFileSync, symlinkSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
 import { generateKeyPairSync } from 'node:crypto';
+// Placeholder for the emulator only; sendAccountEmail never reaches Resend there.
+const EMULATOR_EMAIL_SENDER = 'emulatorResendKey0123456789abcdefABCD';
 
 const root = resolve(import.meta.dirname, '..');
 process.chdir(root);
@@ -49,7 +51,7 @@ const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1',
 // key screen recording). It is written only to the disposable demo folder and never printed.
 const demoKlipyKey = /^[A-Za-z0-9]{16,128}$/.test(process.env.LOCIAR_DEMO_KLIPY_KEY ?? '') ? process.env.LOCIAR_DEMO_KLIPY_KEY : 'emulatorKlipyKey0123456789abcdefABCDEF';
 delete env.LOCIAR_DEMO_KLIPY_KEY;
-const demoSecrets = { APPLE_PRIVATE_KEY: privateKey, KLIPY_APP_KEY: demoKlipyKey };
+const demoSecrets = { APPLE_PRIVATE_KEY: privateKey, KLIPY_APP_KEY: demoKlipyKey, ADMIN_EMAIL_API_KEY: EMULATOR_EMAIL_SENDER };
 writeFileSync(join(frozen, '.secret.local'), Object.entries(demoSecrets)
   .map(([name, value]) => name + '=' + JSON.stringify(value)).join('\n') + '\n', { mode: 0o600 });
 writeFileSync(join(frozen, '.env.demo-lociar'), 'APPLE_TEAM_ID=EMULATOR\nAPPLE_KEY_ID=EMULATOR\nAPPLE_CLIENT_ID=com.khankartal.lociar\nAPPLE_AUTH_BASE_URL=http://127.0.0.1:1\n', { mode: 0o600 });

@@ -34,6 +34,7 @@ export const REASONS = [
   'content_not_allowed',
   'links_not_allowed',
   'app_update_required',
+  'email_unavailable',
 ] as const;
 export type Reason = (typeof REASONS)[number];
 

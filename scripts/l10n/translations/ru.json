@@ -783,5 +783,6 @@
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "Заметки в ней не удаляются, а только убираются из этой подборки. Это действие нельзя отменить.",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "Эта версия LociDrop больше не поддерживается. Обнови её в App Store, чтобы продолжить.",
  "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "У тебя уже есть аккаунт с адресом %@. Войди по почте и паролю — вход через Apple будет привязан к нему.",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "У тебя уже есть аккаунт с почтой этого Apple ID. Войди по почте и паролю — вход через Apple будет привязан к нему."
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "У тебя уже есть аккаунт с почтой этого Apple ID. Войди по почте и паролю — вход через Apple будет привязан к нему.",
+ "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "Слишком много писем запрошено за короткое время. Попробуй чуть позже."
 }

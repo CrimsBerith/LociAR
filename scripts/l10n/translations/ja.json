@@ -783,5 +783,6 @@
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "中のノートは削除されず、このコレクションから外れるだけです。この操作は取り消せません。",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "このバージョンのLociDropはサポートが終了しました。続けるにはApp Storeでアップデートしてください。",
  "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "%@ のアカウントがすでにあります。メールアドレスとパスワードでサインインすると、Appleでサインインがそのアカウントに連携されます。",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "このApple IDのメールアドレスのアカウントがすでにあります。メールアドレスとパスワードでサインインすると、Appleでサインインがそのアカウントに連携されます。"
+ "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "このApple IDのメールアドレスのアカウントがすでにあります。メールアドレスとパスワードでサインインすると、Appleでサインインがそのアカウントに連携されます。",
+ "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "短時間にメールのリクエストが多すぎます。しばらくしてからもう一度お試しください。"
 }
