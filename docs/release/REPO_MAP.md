@@ -104,6 +104,6 @@ loci/LociAR/
        └─► [ Google ARCore API ]      (Keyless Anchor Management)
 ```
 
-1. **Client Read Model**: Read-only access to Firestore public collections (`map_cells`, `posts`, `location_notes`) governed by strict `firestore.rules` where remote sensitive text is redacted until on-site location is attested.
+1. **Client Read Model**: Strict Firestore rules keep note documents closed to direct client reads. Authenticated `readPublicContent` callables return public note text at any distance after account, visibility and block checks; map summaries remain text-free until a group is opened.
 2. **Client Write Model**: Strictly server-authoritative. The client **never** executes direct writes to `posts`, counters, user profiles, or moderation records. Every write is mediated by Cloud Functions (`createPost`, `ensureProfile`, `placeNote`, `recordPostView`, `likeNote`, `reportPost`, `deleteAccount`).
 3. **Admin Console Model**: Next.js console authenticated with short-lived session cookies, static RBAC, and AAL2 step-up verification for personal/location data access. Deployed via Firebase App Hosting.

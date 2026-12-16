@@ -213,11 +213,6 @@ struct MapNoteGroup: Decodable, Identifiable, Hashable, Sendable {
         groups.first { $0.postIDs.contains(postID) } ?? groups.first { $0.id == groupID }
     }
 
-    func isNear(_ fix: LocationSample?, unlockRadius: Double, now: Date = Date()) -> Bool {
-        guard let fix, fix.isUsable(at: now, maxAge: LocationNotePolicy.maxFixAge), fix.accuracy <= LocationNotePolicy.maxEntryAccuracy else { return false }
-        return max(0, fix.location.distance(from: CLLocation(latitude: lat, longitude: lng)) - radius)
-            <= unlockRadius + min(fix.accuracy, 5)
-    }
 }
 
 /// Screen-space collision grouping. A combined badge zooms in; a single real place opens its sheet.
@@ -261,17 +256,16 @@ struct MapNoteCluster: Identifiable {
     }
 }
 
-/// A group is only a map summary until its contents are returned for a fresh nearby fix.
+/// A map group is a summary until opened; public note text does not require nearby GPS.
 struct MapNoteGroupSheet: View {
     let group: MapNoteGroup
-    let unlockRadius: Double
+    /// Optional fresh fix can establish the separate on-site interaction receipt; it never gates reading.
     let initialFix: LocationSample?
     /// The map's kind filter: true = location notes only, false = AR notes only, nil = all.
     var locationNotesOnly: Bool? = nil
     @Environment(AppContainer.self) private var container
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
-    @State private var location = LocationController(tracksHeading: false)
     @State private var posts: [LociPost] = []
     @State private var nextOffset: Int?
     @State private var pageToken: String?
@@ -280,27 +274,16 @@ struct MapNoteGroupSheet: View {
     @State private var totalCount: Int?
     @State private var isLoading = false
     @State private var message: String?
-    @State private var clock = Date()
     @State private var readGeneration = 0
     @State private var reloadAfterCurrentRead = false
     @State private var isVisible = true
-    /// Under the AR / location filter a server page may hold only the other kind; fetch a few more pages
-    /// automatically so the sheet does not open empty while matching notes exist further down.
+    /// A kind filter can skip mismatched rows; page a few times so matching rows appear promptly.
     @State private var filteredAutoPages = 0
     @State private var continueFilteredPaging = false
-
     // The server total counts every kind; under a filter the map group already carries the filtered count.
     private var noteCount: Int { locationNotesOnly == nil ? totalCount ?? group.count : group.count }
-    private var bestFix: LocationSample? {
-        guard location.authorizationStatus != .denied, location.authorizationStatus != .restricted else { return nil }
-        let live = DenseSpotClient.bestFix(gps: location.freshLocation(at: clock), camera: container.arcore.cameraFix, now: clock)
-        let seed = initialFix.flatMap { $0.isUsable(at: clock, maxAge: LocationNotePolicy.maxFixAge) ? $0 : nil }
-        return live ?? seed
-    }
     private var resolvedGroup: MapNoteGroup { currentGroup ?? group }
-    private var isNear: Bool { resolvedGroup.isNear(bestFix, unlockRadius: unlockRadius, now: clock) }
     private var readablePosts: [LociPost] {
-        guard isNear else { return [] }
         return posts.filter { post in
             !post.isLocked && (locationNotesOnly.map { wanted in post.isLocationNote == wanted } ?? true)
         }
@@ -312,10 +295,6 @@ struct MapNoteGroupSheet: View {
                 LazyVStack(alignment: .leading, spacing: LociTheme.Spacing.l) {
                     Text("En çok beğenilenler")
                         .font(.subheadline).foregroundStyle(LociTheme.secondaryText)
-                    if !isNear || posts.contains(where: \.isLocked) {
-                        Label("Bu notlar konumunda açılır.", systemImage: "lock.fill")
-                            .font(.callout).foregroundStyle(LociTheme.secondaryText)
-                    }
                     if let message { Text(message).font(.caption).foregroundStyle(LociTheme.secondaryText) }
                     if isLoading && posts.isEmpty { ProgressView().frame(maxWidth: .infinity) }
                     ForEach(readablePosts) { post in
@@ -349,13 +328,7 @@ struct MapNoteGroupSheet: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("map-group-post-\(post.id)")
                     }
-                    if totalCount != 0 && (!isNear || readablePosts.isEmpty) {
-                        Button { Task { await load(reset: true, waitForFix: true) } } label: {
-                            Label(isLoading ? String(localized: "Konum doğrulanıyor…") : String(localized: "Notları aç"), systemImage: "lock.open")
-                        }
-                        .buttonStyle(LociPrimaryButtonStyle()).disabled(isLoading)
-                        .accessibilityIdentifier("map-group-open-here")
-                    } else if nextOffset != nil {
+                    if nextOffset != nil {
                         Button("Daha fazla göster") { Task { await load(reset: false) } }
                             .buttonStyle(LociSecondaryButtonStyle()).disabled(isLoading)
                     }
@@ -368,37 +341,24 @@ struct MapNoteGroupSheet: View {
             .navigationDestination(for: LociPost.self) { PostPreviewView(post: $0) }
             .refreshable { await load(reset: true) }
         }
-        // The location monitor belongs to the stack, so pushing a note detail does not stop
-        // it. Leaving the place pops that detail and discards the loaded bodies immediately.
-        .task {
-            location.start()
-            clock = Date()
-            await load(reset: true, waitForFix: bestFix == nil)
-        }
-        .task {
-            while !Task.isCancelled {
-                do { try await Task.sleep(for: .seconds(1)) } catch { return }
-                clock = Date()
-                if !isNear { revokeReads() }
-            }
-        }
+        .task { await load(reset: true) }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { revokeReads() }
         }
         .onChange(of: container.mapRequests.accessRevision) { _, _ in
             revokeReads()
-            if scenePhase == .active, isNear {
+            if scenePhase == .active {
                 if isLoading { reloadAfterCurrentRead = true }
                 else { Task { await load(reset: true) } }
             }
         }
         .onAppear { isVisible = true }
-        .onDisappear { isVisible = false; location.stop(); revokeReads() }
+        .onDisappear { isVisible = false; revokeReads() }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }
 
-    @MainActor private func load(reset: Bool, waitForFix: Bool = false) async {
+    @MainActor private func load(reset: Bool) async {
         guard !isLoading, isVisible, !Task.isCancelled else { return }
         isLoading = true; message = nil
         if reset { filteredAutoPages = 0 }
@@ -407,52 +367,36 @@ struct MapNoteGroupSheet: View {
             if reloadAfterCurrentRead {
                 reloadAfterCurrentRead = false
                 continueFilteredPaging = false
-                if isVisible, scenePhase == .active, isNear { Task { await load(reset: true) } }
+                if isVisible, scenePhase == .active { Task { await load(reset: true) } }
             } else if continueFilteredPaging {
                 continueFilteredPaging = false
-                if isVisible, scenePhase == .active, isNear { Task { await load(reset: false) } }
-            }
-        }
-        if waitForFix {
-            for _ in 0..<6 {
-                clock = Date()
-                if isNear { break }
-                do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+                if isVisible, scenePhase == .active { Task { await load(reset: false) } }
             }
         }
         let generation = readGeneration
         do {
-            clock = Date()
-            let fix = bestFix
-            if let error = location.errorMessage { message = error }
-            else if fix.map({ $0.accuracy > LocationNotePolicy.maxEntryAccuracy }) ?? true {
-                message = String(localized: "Konum henüz netleşmedi. İç mekânda biraz bekleyip tekrar dene veya Ayarlar’dan konum iznini kontrol et.")
-            }
-            guard isVisible, isNear, scenePhase == .active,
+            guard isVisible, scenePhase == .active,
                   case let .signedIn(viewer) = container.session.phase else { return }
             let page = try await NoteDensityClient.shared.posts(in: resolvedGroup, offset: reset ? 0 : nextOffset ?? 0,
-                                                               pageToken: reset ? nil : pageToken, fix: fix)
+                                                               pageToken: reset ? nil : pageToken, fix: initialFix)
             guard !Task.isCancelled, generation == readGeneration,
                   case let .signedIn(currentViewer) = container.session.phase,
                   currentViewer.id == viewer.id else { return }
-            clock = Date()
             currentGroup = page.group ?? currentGroup
             let received = page.posts.map { $0.domainPost() }
             totalCount = page.total
-            if isNear && scenePhase == .active {
-                posts = reset ? received : posts + received.filter { incoming in !posts.contains { $0.id == incoming.id } }
-                nextOffset = page.nextOffset
-                pageToken = page.pageToken
-                if let wanted = locationNotesOnly {
-                    let matched = received.contains { $0.isLocationNote == wanted }
-                    if matched { filteredAutoPages = 0 }
-                    else if page.nextOffset != nil, filteredAutoPages < 5 {
-                        filteredAutoPages += 1
-                        continueFilteredPaging = true
-                    }
+            posts = reset ? received : posts + received.filter { incoming in !posts.contains { $0.id == incoming.id } }
+            nextOffset = page.nextOffset
+            pageToken = page.pageToken
+            if let wanted = locationNotesOnly {
+                let matched = received.contains { $0.isLocationNote == wanted }
+                if matched { filteredAutoPages = 0 }
+                else if page.nextOffset != nil, filteredAutoPages < 5 {
+                    filteredAutoPages += 1
+                    continueFilteredPaging = true
                 }
-            } else { revokeReads() }
-            if page.total == 0 { message = String(localized: "Yakında görünür post bulunamadı.") }
+            }
+            if page.total == 0 { message = String(localized: "Henüz not yok") }
         } catch is CancellationError {
             return
         } catch {

@@ -12,6 +12,9 @@ struct OnboardingView: View {
         let description: String
         let symbol: String
         let accentColor: Color
+        let preview: Preview
+
+        enum Preview { case write, explore, privacy }
     }
 
     private let steps: [OnboardingStep] = [
@@ -19,19 +22,22 @@ struct OnboardingView: View {
             title: String(localized: "Bulunduğun yere not bırak"),
             description: String(localized: "İstersen AR ile bir yüzeye sabitle."),
             symbol: "location.viewfinder",
-            accentColor: LociTheme.accent
+            accentColor: LociTheme.accent,
+            preview: .write
         ),
         OnboardingStep(
-            title: String(localized: "Yakınındaki notları keşfet"),
-            description: String(localized: "Haritada bul, konum notlarını yerinde aç."),
+            title: String(localized: "Notları her yerden keşfet."),
+            description: String(localized: "Haritada ve Keşfet’te oku. Konum izni gerekmez."),
             symbol: "map.fill",
-            accentColor: LociTheme.discoveryAccent
+            accentColor: LociTheme.discoveryAccent,
+            preview: .explore
         ),
         OnboardingStep(
             title: String(localized: "Üyeliğinle gir, nasıl paylaşacağını seç"),
             description: String(localized: "Notların varsayılan olarak anonimdir. İstersen kullanıcı adını gösterebilirsin."),
             symbol: "shield.checkered",
-            accentColor: LociTheme.identityAccent
+            accentColor: LociTheme.identityAccent,
+            preview: .privacy
         )
     ]
 
@@ -88,20 +94,7 @@ struct OnboardingView: View {
         VStack(spacing: LociTheme.Spacing.xxl) {
             Spacer()
 
-            ZStack {
-                Circle()
-                    .fill(step.accentColor.opacity(0.12))
-                    .frame(width: 140, height: 140)
-                    .blur(radius: 20)
-
-                Circle()
-                    .stroke(step.accentColor.opacity(0.3), lineWidth: LociTheme.Stroke.subtle)
-                    .frame(width: 110, height: 110)
-
-                Image(systemName: step.symbol)
-                    .font(.system(size: 52, weight: .semibold))
-                    .foregroundStyle(step.accentColor)
-            }
+            previewCard(step)
 
             VStack(spacing: LociTheme.Spacing.m) {
                 Text(step.title.localizedUI)
@@ -122,6 +115,132 @@ struct OnboardingView: View {
             Spacer()
         }
         .padding(.horizontal, LociTheme.Spacing.xl2)
+    }
+
+    private func previewCard(_ step: OnboardingStep) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: LociTheme.Radius.large, style: .continuous)
+                .fill(LociTheme.surface)
+            switch step.preview {
+            case .write:
+                mapBackdrop(accent: step.accentColor)
+                    .overlay(alignment: .bottomLeading) {
+                        HStack(spacing: LociTheme.Spacing.s) {
+                            Image(systemName: "mappin.and.ellipse")
+                                .foregroundStyle(step.accentColor)
+                            Text("Konum notu")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(LociTheme.textPrimary)
+                            Spacer()
+                            Image(systemName: "arrow.up.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(LociTheme.secondaryText)
+                        }
+                        .padding(.horizontal, LociTheme.Spacing.l)
+                        .frame(height: 48)
+                        .background(LociTheme.surface, in: RoundedRectangle(cornerRadius: LociTheme.Radius.medium, style: .continuous))
+                        .padding(LociTheme.Spacing.m)
+                    }
+            case .explore:
+                mapBackdrop(accent: step.accentColor)
+                    .overlay(alignment: .topLeading) {
+                        Label("Harita", systemImage: "map.fill")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(LociTheme.textPrimary)
+                            .padding(.horizontal, LociTheme.Spacing.m)
+                            .frame(height: 34)
+                            .background(LociTheme.surface, in: Capsule())
+                            .padding(LociTheme.Spacing.m)
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        HStack(spacing: LociTheme.Spacing.s) {
+                            Image(systemName: "text.bubble.fill")
+                                .foregroundStyle(step.accentColor)
+                            VStack(alignment: .leading, spacing: LociTheme.Spacing.xs) {
+                                Text("Keşfet")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(LociTheme.textPrimary)
+                                HStack(spacing: 4) {
+                                    Capsule().fill(LociTheme.secondaryText.opacity(0.35)).frame(width: 82, height: 4)
+                                    Capsule().fill(LociTheme.secondaryText.opacity(0.2)).frame(width: 36, height: 4)
+                                }
+                            }
+                            Image(systemName: "heart.fill")
+                                .font(.caption2)
+                                .foregroundStyle(LociTheme.danger)
+                        }
+                        .padding(LociTheme.Spacing.m)
+                        .background(LociTheme.surface, in: RoundedRectangle(cornerRadius: LociTheme.Radius.medium, style: .continuous))
+                        .padding(LociTheme.Spacing.m)
+                    }
+            case .privacy:
+                VStack(alignment: .leading, spacing: LociTheme.Spacing.m) {
+                    Label("Anonim paylaş", systemImage: "eye.slash.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(LociTheme.textPrimary)
+                    attributionChoice(String(localized: "Anonim"), symbol: "eye.slash.fill", selected: true)
+                    attributionChoice(String(localized: "Kullanıcı adı"), symbol: "person.crop.circle", selected: false)
+                }
+                .padding(LociTheme.Spacing.l)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            }
+        }
+        .frame(maxWidth: 360)
+        .frame(height: 188)
+        .clipShape(RoundedRectangle(cornerRadius: LociTheme.Radius.large, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: LociTheme.Radius.large, style: .continuous).stroke(LociTheme.hairline))
+        .shadow(color: LociTheme.scrim.opacity(0.08), radius: LociTheme.Depth.mediumRadius, y: LociTheme.Depth.smallRadius)
+        .accessibilityHidden(true)
+    }
+
+    private func mapBackdrop(accent: Color) -> some View {
+        GeometryReader { geometry in
+            let size = geometry.size
+            ZStack {
+                LociTheme.surfaceStrong
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(LociTheme.mapLocation.opacity(0.12))
+                    .frame(width: size.width * 0.3, height: size.height * 0.27)
+                    .position(x: size.width * 0.78, y: size.height * 0.28)
+                Capsule().fill(LociTheme.surface).frame(width: size.width * 1.2, height: 13)
+                    .rotationEffect(.degrees(-13)).position(x: size.width * 0.48, y: size.height * 0.3)
+                Capsule().fill(LociTheme.surface).frame(width: size.width * 1.2, height: 12)
+                    .rotationEffect(.degrees(17)).position(x: size.width * 0.54, y: size.height * 0.68)
+                Capsule().fill(LociTheme.surface).frame(width: 12, height: size.height * 1.2)
+                    .rotationEffect(.degrees(9)).position(x: size.width * 0.28, y: size.height * 0.48)
+                Capsule().fill(LociTheme.surface).frame(width: 12, height: size.height * 1.2)
+                    .rotationEffect(.degrees(-15)).position(x: size.width * 0.72, y: size.height * 0.46)
+                mapPin(accent).position(x: size.width * 0.48, y: size.height * 0.48)
+                mapPin(LociTheme.mapLocation).scaleEffect(0.74).position(x: size.width * 0.2, y: size.height * 0.69)
+                mapPin(LociTheme.mapAR).scaleEffect(0.74).position(x: size.width * 0.82, y: size.height * 0.68)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: LociTheme.Radius.large, style: .continuous))
+    }
+
+    private func mapPin(_ color: Color) -> some View {
+        Image(systemName: "mappin.circle.fill")
+            .font(.system(size: 29, weight: .semibold))
+            .symbolRenderingMode(.palette)
+            .foregroundStyle(color, LociTheme.surface)
+            .shadow(color: LociTheme.scrim.opacity(0.18), radius: 3, y: 2)
+    }
+
+    private func attributionChoice(_ title: String, symbol: String, selected: Bool) -> some View {
+        HStack(spacing: LociTheme.Spacing.m) {
+            Image(systemName: symbol)
+                .foregroundStyle(selected ? LociTheme.identityAccent : LociTheme.secondaryText)
+                .frame(width: 22)
+            Text(title)
+                .font(.subheadline)
+                .foregroundStyle(LociTheme.textPrimary)
+            Spacer()
+            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                .foregroundStyle(selected ? LociTheme.identityAccent : LociTheme.tertiaryText)
+        }
+        .padding(.horizontal, LociTheme.Spacing.m)
+        .frame(minHeight: 42)
+        .background(LociTheme.surfaceStrong, in: RoundedRectangle(cornerRadius: LociTheme.Radius.medium, style: .continuous))
     }
 
     /// Own page dots: the system ones are pale grey on the light background and nearly invisible.

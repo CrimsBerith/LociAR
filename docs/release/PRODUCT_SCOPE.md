@@ -38,14 +38,14 @@ The app combines:
 
 ### 2.3 Location Notes
 - **Authoring Fix**: Location notes must be created at the user's measured GPS fix. Manually corrected pins cannot move more than 12 m from the GPS measurement.
-- **Interaction Radii**: Admission and reading radius between 15 m and 100 m (`distance <= radius + min(accuracy, 20 m)`).
+- **Interaction Radii**: Admission and notification radii between 15 m and 100 m (`distance <= radius + min(accuracy, 20 m)`). They do not restrict reading public notes.
 - **Spatial Grouping**: Fixed 6-metre cluster centers on map views to aggregate dense notes.
-- **On-Site Reading Fence**: Note text from other authors is redacted by the server when queried from afar; full text is returned only when the viewer submits an authenticated, fresh on-site GPS/Geospatial fix.
+- **Public Reading**: Signed-in members can read public note text in Map and Discover from any distance. Writing remains tied to the author's measured GPS position, with manual location-note pin corrections limited to 12 m. Remote reads do not grant on-site comments or new like/save/collection actions.
 
 ### 2.4 Cam Katman Glass Heat Map
 - **Server Spatial Index**: Queries read pre-aggregated `map_cells` documents rather than querying raw post collections.
 - **Density & Clustering**: Stable heat gradient and 6 m cluster representations at high zoom.
-- **Privacy Preservation**: Zooming does not unlock remote note contents. Account blocks and mute rules apply consistently to cell index projections.
+- **Privacy Preservation**: Map summaries remain text-free until a group opens. Account blocks and mute rules apply consistently; direct Firestore note reads remain closed.
 
 ### 2.5 Moderation, Safety & Compliance
 - **Pre-Publishing Automated Screening**: `createPost` executes word filters, link rejection (all URLs blocked), protected zone boundary checks, and adult (18+) checks.

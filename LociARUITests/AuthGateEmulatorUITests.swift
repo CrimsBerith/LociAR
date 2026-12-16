@@ -313,7 +313,7 @@ extension AuthGateUITests {
         capture(app, name: "cost-collection-second-page")
     }
 
-    func testEmulator02dMapGroupRequiresOnSiteFixAndRanksAllNotes() async throws {
+    func testEmulator02dMapGroupReadsRemotelyAndRanksAllNotes() async throws {
         guard !e2eEmail.isEmpty, ProcessInfo.processInfo.environment["E2E_FIXTURE_URL"] != nil else {
             throw XCTSkip("Yerel simülatör harita grubu testi seçilmedi.")
         }
@@ -346,17 +346,22 @@ extension AuthGateUITests {
         XCTAssertEqual(badge.label, "\(expectedCount) not")
         capture(app, name: "glass-map-ten-note-count")
         badge.tap()
-        let open = app.buttons["map-group-open-here"]
-        XCTAssertTrue(open.waitForExistence(timeout: 15))
-        XCTAssertFalse(app.staticTexts["Glass note 10"].exists, "Haritada yakınlaşmak içerik açmamalı.")
-        capture(app, name: "glass-map-remote-group-locked")
-        _ = try await simulatorFixture("enter-map-group")
-        open.tap()
         let first = app.staticTexts["Glass note 10"], second = app.staticTexts["Glass note 9"]
         XCTAssertTrue(first.waitForExistence(timeout: 20))
         XCTAssertTrue(second.exists)
         XCTAssertLessThan(first.frame.minY, second.frame.minY, "En çok beğenilen not önce görünmeli.")
-        capture(app, name: "glass-map-near-group-ranked")
+        XCTAssertFalse(app.buttons["map-group-open-here"].exists)
+        capture(app, name: "glass-map-remote-group-readable")
+        first.tap()
+        XCTAssertTrue(app.navigationBars["Not"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["comments-need-visit"].waitForExistence(timeout: 15),
+                      "Uzaktan okuma yorum oturumu açmamalı.")
+        app.navigationBars["Not"].buttons.firstMatch.tap()
+        app.buttons["Kapat"].tap()
+        _ = try await simulatorFixture("enter-map-group")
+        XCTAssertTrue(badge.waitForExistence(timeout: 10))
+        badge.tap()
+        XCTAssertTrue(first.waitForExistence(timeout: 15))
         first.tap()
         XCTAssertTrue(app.navigationBars["Not"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["İlk yorumu sen yaz."].waitForExistence(timeout: 15), "Yerinde açılan notun yorum oturumu da yetkilendirilmeli.")

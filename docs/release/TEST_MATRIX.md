@@ -70,7 +70,7 @@ The testing strategy follows the risk-based testing pyramid specified in Section
 - **Key Modules Tested**:
   - `auth.test.mjs`: `ensureProfile`, `luid` derivation, account deletion with Apple token revocation.
   - `posts.test.mjs`: `createPost` link filtering, adult phrase detection, KLIPY slug validation, rate limits.
-  - `notes.test.mjs`: `placeNote` 12m GPS clamp, radius enforcement, remote text redaction.
+  - `notes.test.mjs`: `placeNote` 12m GPS clamp, radius enforcement, remote public reading and separate on-site interaction receipts.
   - `mapCells.test.mjs`: Spatial cell aggregation, 6m cluster grouping.
   - `maintenance.test.mjs`: 3 scheduled jobs limitation, retry queues, orphan anchor cleanup.
   - `anonymous.test.mjs`: Differential privacy proof for anonymous blocks.

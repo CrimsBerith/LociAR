@@ -8899,160 +8899,6 @@
         }
       }
     },
-    "Bu not konumunda açılır." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu not konumunda açılır."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This note opens at its location."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Notiz öffnet sich an ihrem Standort."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta nota se abre en su ubicación."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette note s’ouvre à son emplacement."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta nota abre no local dela."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эта заметка открывается на месте."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تُفتح هذه الملاحظة في موقعها."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यह नोट अपनी जगह पर खुलता है।"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "এই নোট তার অবস্থানে খোলে।"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このノートはその場所で開きます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此笔记可在所在位置打开。"
-          }
-        }
-      }
-    },
-    "Bu notlar konumunda açılır." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu notlar konumunda açılır."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "These notes open at their location."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Notizen öffnen sich an ihrem Standort."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estas notas se abren en su ubicación."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ces notes s’ouvrent à leur emplacement."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estas notas abrem no local delas."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эти заметки открываются на месте."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تُفتح هذه الملاحظات في موقعها."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ये नोट अपनी जगह पर खुलते हैं।"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "এই নোটগুলি তাদের অবস্থানে খোলে।"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これらのノートはその場所で開きます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这些笔记可在所在位置打开。"
-          }
-        }
-      }
-    },
     "Bu notun paylaşım kimliği değiştirilemez. Yeni bir not oluştur." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10110,83 +9956,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这里有 %lld 条笔记"
-          }
-        }
-      }
-    },
-    "Burada aç" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Burada aç"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open here"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier öffnen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir aquí"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir ici"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir aqui"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть здесь"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "افتح هنا"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यहाँ खोलें"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "এখানে খুলুন"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ここで開く"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在这里打开"
           }
         }
       }
@@ -15350,6 +15119,83 @@
         }
       }
     },
+    "Etkileşimler için not konumunda olmalısın." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etkileşimler için not konumunda olmalısın."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need to be at the note to interact."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du musst dich am Standort der Notiz befinden, um mit ihr zu interagieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debes estar en la ubicación de la nota para interactuar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous devez être à l’emplacement de la note pour interagir."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você precisa estar no local da nota para interagir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы взаимодействовать с заметкой, нужно находиться рядом с ней."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجب أن تكون في موقع الملاحظة للتفاعل معها."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट से इंटरैक्ट करने के लिए आपको उसके स्थान पर होना होगा।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নোটটির সঙ্গে ইন্টারঅ্যাক্ট করতে আপনাকে এর অবস্থানে থাকতে হবে।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノートに反応するには、その場所にいる必要があります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "互动前请到笔记所在位置。"
+          }
+        }
+      }
+    },
     "Farklı bir kelimeyle tekrar ara." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19047,79 +18893,79 @@
         }
       }
     },
-    "Haritada bul, konum notlarını yerinde aç." : {
+    "Haritada ve Keşfet’te oku. Konum izni gerekmez." : {
       "extractionState" : "manual",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haritada bul, konum notlarını yerinde aç."
+            "value" : "Haritada ve Keşfet’te oku. Konum izni gerekmez."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Find notes on the map and open location notes on site."
+            "value" : "Read on the map and Discover. No location permission needed."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finde Notizen auf der Karte und öffne Standortnotizen vor Ort."
+            "value" : "Lies Notizen auf der Karte und unter Entdecken. Dafür ist kein Standortzugriff nötig."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encuentra notas en el mapa y abre las notas de ubicación al llegar."
+            "value" : "Léelas en el mapa y en Descubrir. No necesitas permiso de ubicación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trouvez les notes sur la carte et ouvrez les notes de lieu sur place."
+            "value" : "Lisez-les sur la carte et dans Découvrir. Aucune autorisation de localisation requise."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encontre notas no mapa e abra notas de localização ao chegar."
+            "value" : "Leia no mapa e em Descobrir. Não precisa de permissão de localização."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Находите заметки на карте и открывайте заметки о месте на месте."
+            "value" : "Читайте их на карте и во вкладке «Обзор». Разрешение на геолокацию не нужно."
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اعثر على الملاحظات في الخريطة وافتح ملاحظات الموقع عند الوصول."
+            "value" : "اقرأها على الخريطة وفي «استكشاف». لا حاجة إلى إذن الموقع."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "मैप पर नोट खोजें और लोकेशन नोट वहाँ पहुँचकर खोलें।"
+            "value" : "मैप और खोजें में नोट पढ़ें। इसके लिए लोकेशन की अनुमति ज़रूरी नहीं है।"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "মানচিত্রে নোট খুঁজুন এবং অবস্থানের নোট সেখানে গিয়ে খুলুন।"
+            "value" : "মানচিত্র ও আবিষ্কার বিভাগে নোট পড়ুন। এর জন্য অবস্থানের অনুমতি লাগবে না।"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "地図でノートを探し、場所のノートは現地で開きましょう。"
+            "value" : "地図や「見つける」で読めます。位置情報の許可は必要ありません。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在地图上发现笔记，到现场打开位置笔记。"
+            "value" : "在地图和发现页阅读，无需位置权限。"
           }
         }
       }
@@ -22277,83 +22123,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法从相机获得实时图像。再试一次。"
-          }
-        }
-      }
-    },
-    "Kamerayla aç" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kamerayla aç"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open with camera"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit Kamera öffnen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir con la cámara"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir avec la caméra"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir com a câmera"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть камерой"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "افتح بالكاميرا"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कैमरे से खोलें"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ক্যামেরা দিয়ে খুলুন"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "カメラで開く"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用相机打开"
           }
         }
       }
@@ -32677,6 +32446,83 @@
         }
       }
     },
+    "Not metni şu anda kullanılamıyor." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not metni şu anda kullanılamıyor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The note text is currently unavailable."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Notiztext ist derzeit nicht verfügbar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto de la nota no está disponible ahora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le texte de la note est indisponible pour le moment."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O texto da nota não está disponível no momento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст заметки сейчас недоступен."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نص الملاحظة غير متاح حاليًا."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट का टेक्स्ट अभी उपलब्ध नहीं है।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নোটের লেখা এখন পাওয়া যাচ্ছে না।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノートのテキストは現在利用できません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "笔记文本目前不可用。"
+          }
+        }
+      }
+    },
     "Not yoğunluğu" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -33524,6 +33370,83 @@
         }
       }
     },
+    "Notları Harita veya Keşfet’te oku." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notları Harita veya Keşfet’te oku."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read notes on the Map or in Discover."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lies Notizen auf der Karte oder unter Entdecken."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee notas en el mapa o en Descubrir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lis les notes sur la carte ou dans Découvrir."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leia as notas no Mapa ou em Descobrir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читайте заметки на карте или в разделе «Интересное»."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اقرأ الملاحظات على الخريطة أو في الاستكشاف."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मानचित्र या डिस्कवर में नोट पढ़ें।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মানচিত্র বা ডিসকভারে নোট পড়ুন।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地図または「見つける」でノートを読む。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在地图或“发现”中阅读笔记。"
+          }
+        }
+      }
+    },
     "Notları ayrıntı ekranından bu koleksiyona ekleyebilirsin." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -33597,83 +33520,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你可以从笔记的详情页面将其加入此收藏集。"
-          }
-        }
-      }
-    },
-    "Notları aç" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notları aç"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open notes"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notizen öffnen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir notas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir les notes"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir notas"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть заметки"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فتح الملاحظات"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "नोट खोलें"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "নোট খুলুন"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ノートを開く"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开笔记"
           }
         }
       }
@@ -33755,79 +33601,79 @@
         }
       }
     },
-    "Notları görmek için yaklaş ve haritada aç." : {
+    "Notları her yerden keşfet." : {
       "extractionState" : "manual",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notları görmek için yaklaş ve haritada aç."
+            "value" : "Notları her yerden keşfet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get closer and open them on the map to read the notes."
+            "value" : "Discover notes anywhere."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Komm näher und öffne sie auf der Karte, um die Notizen zu lesen."
+            "value" : "Entdecke Notizen überall."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acércate y ábrelas en el mapa para leer las notas."
+            "value" : "Descubre notas desde cualquier lugar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Approche-toi et ouvre-les sur la carte pour lire les notes."
+            "value" : "Découvrez des notes où que vous soyez."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chegue mais perto e abra no mapa para ler as notas."
+            "value" : "Descubra notas de qualquer lugar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подойдите ближе и откройте их на карте, чтобы прочитать."
+            "value" : "Открывайте заметки откуда угодно."
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اقترب وافتحها على الخريطة لقراءة الملاحظات."
+            "value" : "اكتشف الملاحظات من أي مكان."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "नोट पढ़ने के लिए पास आएँ और मानचित्र पर खोलें।"
+            "value" : "कहीं से भी नोट खोजें।"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "নোট পড়তে কাছে আসুন এবং মানচিত্রে খুলুন।"
+            "value" : "যেকোনো স্থান থেকে নোট আবিষ্কার করুন।"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メモを読むには近づいて地図で開いてください。"
+            "value" : "どこからでもノートを見つけよう。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "走近并在地图上打开即可阅读这些笔记。"
+            "value" : "随时随地发现笔记。"
           }
         }
       }
@@ -45535,83 +45381,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "收起附近笔记"
-          }
-        }
-      }
-    },
-    "Yakınındaki notları keşfet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yakınındaki notları keşfet"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discover notes nearby"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entdecke Notizen in deiner Nähe"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descubre notas cercanas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Découvrez les notes à proximité"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descubra notas próximas"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Находите заметки поблизости"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اكتشف الملاحظات القريبة"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आसपास के नोट खोजें"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "কাছাকাছি নোট আবিষ্কার করুন"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "近くのノートを見つける"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "发现附近的笔记"
           }
         }
       }

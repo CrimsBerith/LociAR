@@ -52,14 +52,14 @@ test('an entirely removed collection page advances; ownership and cursor scope r
   await assert.rejects(v.call({ mode: 'saved', cursor: first.next }), error => error.code === 'invalid-argument');
 });
 
-test('saved projections preserve independent anonymous blocks and remote note redaction', async () => {
+test('saved projections expose public note text and preserve independent anonymous blocks', async () => {
   const v = await viewer(), author = await viewer();
   const anon = await post(author.luid, { is_anonymous: true, note_kind: 'location', lat: 42, lng: 27, notify_radius_m: 20, caption: 'secret on-site text' });
   const attributed = await post(author.luid);
   for (const id of [anon, attributed]) await db.collection('post_saves').doc(`${v.luid}_${id}`).set({ user_id: v.luid, post_id: id });
   const initial = await v.call({ mode: 'saved' });
-  const locked = initial.posts.find(p => p.id === anon);
-  assert.ok(locked.locked); assert.equal(locked.caption, ''); assert.equal(JSON.stringify(locked).includes('secret on-site text'), false);
+  const readable = initial.posts.find(p => p.id === anon);
+  assert.equal(readable.locked, undefined); assert.equal(readable.caption, 'secret on-site text');
   await db.collection('user_blocks').doc(`${v.luid}_${author.luid}`).set({ blocker_id: v.luid, blocked_id: author.luid });
   const profileBlocked = await v.call({ mode: 'saved' });
   assert.deepEqual(profileBlocked.posts.map(p => p.id), [anon], 'profile block never unmasks anonymous authorship');

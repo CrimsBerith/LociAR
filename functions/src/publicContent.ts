@@ -10,7 +10,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { rankForDiscover } from './discoverRanking';
 import { anonymousGeometry, anonymousIdentity, publicEditData } from './anonymous';
 import { campaignOffer, ownCampaignOffers } from './campaigns';
-import { denseLocks, spotSettings, type SpotLock } from './denseSpots';
+import { denseLocks, spotSettings } from './denseSpots';
 import { mapNoteGroups, withLocationCounts } from './mapNoteGroups';
 import { validCoordinates, UNLOCK_TTL_MS, SPOT_JOIN_RADIUS_M, SPOT_MEMBERSHIP_VERSION, type Fix } from './placeNoteRules';
 import { postHiddenByBlocks, type BlockSets } from './visibility';
@@ -55,10 +55,9 @@ function json(value:unknown):unknown{
   if(value&&typeof value==='object'){ return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,json(v)])); }return value??null;
 }
 function embedded(value:unknown){try{return typeof value==='string'?JSON.parse(value):value??null;}catch{return null;}}
-/** A dense-spot note shows only its place and the spot count until the viewer unlocks it on site. */
-function row(doc:FirebaseFirestore.DocumentSnapshot, viewerId:string, lock?:SpotLock){
+/** Public post bodies are readable anywhere; map summaries still omit bodies until opened. */
+function row(doc:FirebaseFirestore.DocumentSnapshot, viewerId:string){
  const p=doc.data()!, anonymous=p.is_anonymous===true;
- if(lock){ return json({...lockedRow(doc,viewerId,p,anonymous),locked:true,dense_spot:{id:lock.spot,count:lock.count,lat:lock.lat,lng:lock.lng,unlock_radius_m:lock.unlockRadius,group_id:lock.groupId??`spot:${lock.spot}`}}); }
  const geometry=(value:unknown)=>anonymous?anonymousGeometry(embedded(value),doc.id):embedded(value);
  return json({id:doc.id,...anonymousIdentity(doc.id,p.creator_id,viewerId,anonymous),
  creator_handle:anonymous?null:p.creator_handle??null,creator_avatar_url:anonymous?null:p.creator_avatar_url??null,created_at:p.created_at,
@@ -66,13 +65,7 @@ function row(doc:FirebaseFirestore.DocumentSnapshot, viewerId:string, lock?:Spot
  anchor_bundle:geometry(p.anchor_bundle_json),caption:p.caption??'', status:p.status,visibility:p.visibility,
  age_rating:p.age_rating??'all',views_count:p.views_count??0,likes_count:p.likes_count??0,comments_count:p.comments_count??0,note_kind:p.note_kind??null,notify_radius_m:p.notify_radius_m??null,push_state:p.push_state??null,admin_managed:p.admin_managed===true});
 }
-function lockedRow(doc:FirebaseFirestore.DocumentSnapshot,viewerId:string,p:FirebaseFirestore.DocumentData,anonymous:boolean){
- return{id:doc.id,...anonymousIdentity(doc.id,p.creator_id,viewerId,anonymous),creator_handle:anonymous?null:p.creator_handle??null,creator_avatar_url:anonymous?null:p.creator_avatar_url??null,created_at:p.created_at,
- pose:anonymous?anonymousGeometry(embedded(p.pose_json),doc.id):embedded(p.pose_json),edit_data:{version:1,layers:[]},content_source:null,anchor_bundle:null,caption:'',
- status:p.status,visibility:p.visibility,age_rating:p.age_rating??'all',views_count:p.views_count??0,likes_count:p.likes_count??0,comments_count:p.comments_count??0,
- note_kind:p.note_kind??null,notify_radius_m:p.notify_radius_m??null,push_state:p.push_state??null,admin_managed:p.admin_managed===true};
-}
-const rows=async(docs:FirebaseFirestore.DocumentSnapshot[],viewerId:string,fix?:Fix,area?:Parameters<typeof denseLocks>[3])=>{const locks=await denseLocks(docs,viewerId,fix,area);return docs.map(d=>row(d,viewerId,locks.get(d.id)));};
+const rows=async(docs:FirebaseFirestore.DocumentSnapshot[],viewerId:string)=>docs.map(d=>row(d,viewerId));
 const fingerprint=(scope:unknown)=>createHash('sha256').update(JSON.stringify(scope)).digest('hex');
 function cursor(doc:FirebaseFirestore.QueryDocumentSnapshot,scope:string){const date=doc.get('created_at');if(!(date instanceof Timestamp)){ throw new HttpsError('failed-precondition','Post timestamp unavailable'); }return Buffer.from(JSON.stringify({scope,id:doc.id,seconds:date.seconds,nanos:date.nanoseconds})).toString('base64url');}
 function decode(value:unknown,scope:string):{id:string;date:Timestamp}|null{
@@ -513,12 +506,12 @@ async function readMapGroup(body: Record<string, unknown>, luid: string, blocked
   const area = group && canonicalId.startsWith('spot:')
     ? { ...group, id: canonicalId.slice(5), groupId: canonicalId } : undefined;
   // Freeze the ordered IDs, never text or an access grant. Later pages recheck current
-  // membership, blocks, account fences and fresh on-site location before serializing bodies.
+  // membership, blocks and account fences before serializing bodies.
   const order: string[] = session ? session.get('post_ids') : allowed.map(d => d.id);
   const byId = new Map(allowed.map(d => [d.id, d]));
   const start = Number(offset), end = start + pageSize;
   const page = order.slice(start, end).flatMap(id => byId.has(id) ? [byId.get(id)!] : []);
-  const posts = await rows(page, luid, body.location as Fix | undefined, area);
+  const posts = await rows(page, luid);
   const nextOffset = end < order.length ? end : null;
   let pageToken: string | null = typeof token === 'string' ? token : null;
   if (nextOffset != null && !pageToken) {
@@ -528,9 +521,11 @@ async function readMapGroup(body: Record<string, unknown>, luid: string, blocked
       requested_group_id: requestedId, group_id: canonicalId, post_ids: order,
       created_at: FieldValue.serverTimestamp(), expires_at: Timestamp.fromMillis(Date.now() + UNLOCK_TTL_MS) });
   }
-  // Comments use Firestore rules. This location-free receipt cannot unlock note bodies.
-  const readable = posts as Array<{ id: string; locked?: boolean; note_kind?: string }>;
-  const notes = readable.filter(post => post.note_kind === 'location' && !post.locked);
+  // Public reading is location-free. Keep the separate on-site receipt used by comments and
+  // eligible note actions: a remote map read must not grant an on-site interaction session.
+  const freshFix = body.location as Fix | undefined;
+  const locks = await denseLocks(page, luid, freshFix, area);
+  const notes = page.filter(post => post.get('note_kind') === 'location' && !locks.has(post.id));
   if (notes.length) {
     const batch = db.batch();
     for (const post of notes) batch.set(db.collection('dense_spot_unlocks').doc(`${luid}_note_${post.id}`), {
