@@ -95,11 +95,15 @@ struct ProfileView: View {
                     Task { await session.signOut(); isSigningOut = false }
                 } label: {
                     Label("Çıkış yap", systemImage: "rectangle.portrait.and.arrow.right")
+                        .frame(maxWidth: .infinity, minHeight: LociTheme.Control.minimumTapTarget, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
                 .disabled(isDeletingAccount || isSigningOut)
                 .accessibilityIdentifier("profile-sign-out")
                 Button(role: .destructive) { confirmDeletion = true } label: {
                     Label("Hesabı kalıcı olarak sil", systemImage: "trash")
+                        .frame(maxWidth: .infinity, minHeight: LociTheme.Control.minimumTapTarget, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
                 .disabled(isDeletingAccount || isSigningOut || session.isLocalPreview || !container.isBackendConfigured)
                 .accessibilityIdentifier("profile-delete-account")
