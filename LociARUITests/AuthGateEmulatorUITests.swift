@@ -367,13 +367,10 @@ extension AuthGateUITests {
         XCTAssertTrue(app.staticTexts["İlk yorumu sen yaz."].waitForExistence(timeout: 15), "Yerinde açılan notun yorum oturumu da yetkilendirilmeli.")
         capture(app, name: "glass-map-near-note-opened")
         _ = try await simulatorFixture("leave-map-group")
-        let detailClosed = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.navigationBars["Not"])
-        await fulfillment(of: [detailClosed], timeout: 15)
-        let hidden = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: first)
-        await fulfillment(of: [hidden], timeout: 15)
-        XCTAssertTrue(open.exists)
-        XCTAssertFalse(app.staticTexts["İlk yorumu sen yaz."].exists, "Uzaklaşınca açık detay ve yorumları da kapanmalı.")
-        capture(app, name: "glass-map-group-closes-after-leaving")
+        XCTAssertTrue(app.navigationBars["Not"].exists, "Not metni uzaklaşınca da okunabilir kalmalı.")
+        XCTAssertTrue(first.exists)
+        XCTAssertTrue(app.staticTexts["İlk yorumu sen yaz."].exists, "Yerinde oluşturulan 30 dakikalık yorum oturumu süresini korumalı.")
+        capture(app, name: "glass-map-readable-after-leaving")
     }
 
     func testEmulator02CameraFreeNotePublishesAndAppearsWithoutManualRefresh() async throws {
