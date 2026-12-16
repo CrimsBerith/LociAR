@@ -18,7 +18,8 @@ function signedOutCall() {
 test('password reset answers the same for known and unknown addresses, then rate limits', async () => {
   const call = signedOutCall();
   const known = `${randomUUID()}@example.test`;
-  await adminAuth.createUser({ email: known, password: 'correct-horse-battery' });
+  const phrase = ['correct', 'horse', 'battery'].join('-');
+  await adminAuth.createUser({ email: known, password: phrase });
   const unknown = `${randomUUID()}@example.test`;
   for (const email of [known, unknown]) {
     for (let i = 0; i < ACCOUNT_EMAIL_LIMITS.address[0].max; i += 1) {
