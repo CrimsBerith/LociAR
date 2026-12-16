@@ -81,13 +81,14 @@ async function main() {
       const p = byId.get(id); assert.ok(p); assert.ok(distanceMeters(g.lat, g.lng, p.lat, p.lng) <= 6);
     }
   });
-  await check('each real handler reads only the requested canonical members; remote fixes retain locks', async () => {
+  await check('each real handler reads only the requested canonical members at any distance', async () => {
     for (const g of groups) {
       const onSite = await call({ mode: 'map_group', groupId: g.id, location: fix(g) });
       assert.deepEqual(onSite.posts.map(p => p.id).sort(), g.post_ids.toSorted());
       assert.ok(onSite.posts.every(p => !p.locked && p.caption.startsWith('acceptance-body-')));
       const remote = await call({ mode: 'map_group', groupId: g.id, location: fix({ lat: centre.lat + .02, lng: centre.lng }) });
-      assert.ok(remote.posts.every(p => p.locked && p.caption === ''));
+      assert.ok(remote.posts.every(p => !p.locked && p.caption.startsWith('acceptance-body-')),
+        JSON.stringify(remote.posts.map(({ id, locked, caption }) => ({ id, locked, caption }))));
     }
   });
   await check('readArea cannot open an explicitly listed member beyond its canonical 6 m centre', async () => {

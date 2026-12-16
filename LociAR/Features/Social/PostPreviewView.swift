@@ -86,7 +86,7 @@ struct PostPreviewView: View {
                 PostCard(post: post, likeCount: likeCount, viewCount: viewCount, allowsTranslationControls: true,
                          textLineLimit: nil, authorProfile: post.isAnonymous ? nil : creatorUser)
                 if post.isLocked {
-                    Label("Bu not konumunda açılır.", systemImage: "lock.fill")
+                    Label("Not metni şu anda kullanılamıyor.", systemImage: "lock.fill")
                         .font(.callout)
                     if let spot = post.denseSpot {
                         Button { router.focusMap(MapFocus(latitude: spot.lat, longitude: spot.lng)); dismiss() } label: {
@@ -642,7 +642,7 @@ struct PostPreviewView: View {
             liked.toggle()
             likeCount = max(0, likeCount + (next ? -1 : 1))
             message = next && reactionFailureNeedsVisit
-                ? String(localized: "Bu not konumunda açılır.") : String(localized: "Beğeni güncellenemedi.")
+                ? String(localized: "Etkileşimler için not konumunda olmalısın.") : String(localized: "Beğeni güncellenemedi.")
         }
     }
 
@@ -670,7 +670,7 @@ struct PostPreviewView: View {
         let next = !saved
         do { try await container.social.setSaved(next, postID: post.id, userID: user.id); saved = next } catch {
             message = next && reactionFailureNeedsVisit
-                ? String(localized: "Bu not konumunda açılır.") : String(localized: "Kaydetme durumu güncellenemedi.")
+                ? String(localized: "Etkileşimler için not konumunda olmalısın.") : String(localized: "Kaydetme durumu güncellenemedi.")
         }
     }
     private func addComment() async {

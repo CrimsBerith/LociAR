@@ -37,18 +37,18 @@ struct ProfileView: View {
                     }
                     Spacer()
                     if !user.isAnonymousAccount {
-                    Button {
-                        showEditProfile = true
-                    } label: {
-                        Image(systemName: "pencil.circle.fill")
-                            .font(.title2)
-                            .foregroundStyle(LociTheme.accent)
-                            .frame(minWidth: LociTheme.Control.minimumTapTarget, minHeight: LociTheme.Control.minimumTapTarget)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("Profili düzenle"))
-                    .accessibilityIdentifier("profile-edit-button")
+                        Button {
+                            showEditProfile = true
+                        } label: {
+                            Image(systemName: "pencil.circle.fill")
+                                .font(.title2)
+                                .foregroundStyle(LociTheme.accent)
+                                .frame(minWidth: LociTheme.Control.minimumTapTarget, minHeight: LociTheme.Control.minimumTapTarget)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Profili düzenle"))
+                        .accessibilityIdentifier("profile-edit-button")
                     }
                 }
                 .padding(LociTheme.Spacing.xl2)
@@ -88,6 +88,26 @@ struct ProfileView: View {
                 NavigationLink { InviteView() } label: { ProfileLinkRow(title: String(localized: "Davet kodu"), symbol: "ticket", color: LociTheme.secondaryText) }
                     .accessibilityIdentifier("profile-invite")
             }
+            profileGroup(title: "Hesap") {
+                Button {
+                    guard !isSigningOut else { return }
+                    isSigningOut = true
+                    Task { await session.signOut(); isSigningOut = false }
+                } label: {
+                    Label("Çıkış yap", systemImage: "rectangle.portrait.and.arrow.right")
+                        .frame(maxWidth: .infinity, minHeight: LociTheme.Control.minimumTapTarget, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .disabled(isDeletingAccount || isSigningOut)
+                .accessibilityIdentifier("profile-sign-out")
+                Button(role: .destructive) { confirmDeletion = true } label: {
+                    Label("Hesabı kalıcı olarak sil", systemImage: "trash")
+                        .frame(maxWidth: .infinity, minHeight: LociTheme.Control.minimumTapTarget, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .disabled(isDeletingAccount || isSigningOut || session.isLocalPreview || !container.isBackendConfigured)
+                .accessibilityIdentifier("profile-delete-account")
+            }
             profileGroup(title: "Yasal") {
                 if let url = container.configuration.privacyPolicyURL {
                     Link("Gizlilik politikası", destination: url)
@@ -107,22 +127,6 @@ struct ProfileView: View {
                         .contentShape(Rectangle())
                         .accessibilityIdentifier("profile-support")
                 }
-            }
-            profileGroup {
-                Button {
-                    guard !isSigningOut else { return }
-                    isSigningOut = true
-                    Task { await session.signOut(); isSigningOut = false }
-                } label: {
-                    Label("Çıkış yap", systemImage: "rectangle.portrait.and.arrow.right")
-                }
-                    .disabled(isDeletingAccount || isSigningOut)
-                    .accessibilityIdentifier("profile-sign-out")
-                Button(role: .destructive) { confirmDeletion = true } label: {
-                    Label("Hesabı kalıcı olarak sil", systemImage: "trash")
-                }
-                    .disabled(isDeletingAccount || isSigningOut || session.isLocalPreview || !container.isBackendConfigured)
-                    .accessibilityIdentifier("profile-delete-account")
             }
         }
         .padding(.horizontal, LociTheme.Spacing.l)

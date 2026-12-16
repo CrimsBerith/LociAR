@@ -51,7 +51,7 @@
 - **Threat**: Attacker scrapes users' home locations, leaks anonymous author identities, or extracts server API keys from binary.
 - **Mitigations**:
   - `qa-secret-scan.mjs` scans all tracked files; zero service secrets exist in the mobile bundle.
-  - Remote location notes return redacted text; full text requires an authenticated on-site fix.
+  - Public note text is intentionally readable by signed-in members at any distance through `readPublicContent`; exact author identities remain removed for anonymous posts. Map summaries expose no note bodies before a group is opened, and direct Firestore note reads stay denied.
   - Anonymous posts use `author_alias`, never the user's handle or account ID.
   - Blocking an anonymous author uses independent `anonymous_blocks` collection. Differential privacy test (`anonymous.test.mjs`) proves muting an author's anonymous note gives zero information about their identity or other posts.
   - Usual home locations learned on-device for campaigns never leave the local device.

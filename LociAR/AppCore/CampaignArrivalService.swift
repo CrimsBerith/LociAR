@@ -1098,12 +1098,11 @@ final class CampaignArrivalService: NSObject, @preconcurrency CLLocationManagerD
         } catch { return false } // Keep only the ACK metadata; region refresh never waits for it.
     }
 
-    /// Location notes carry no venue name: the title counts new notes and the body leads with likes.
+    /// Location notes carry no venue name. Dense-spot alerts point to the map and Discover; reading is remote.
     private static func placeNoteText(_ result: ArrivalResponse) -> (title: String, body: String)? {
         if result.kind == "dense_spot" {
-            // Text-free: dense-spot notes open only on site.
             let noteCount = result.total ?? 0
-            return (String(localized: "Burada \(noteCount) not var"), String(localized: "Notları görmek için yaklaş ve haritada aç."))
+            return (String(localized: "Burada \(noteCount) not var"), String(localized: "Notları Harita veya Keşfet’te oku."))
         }
         guard let caption = result.body else { return nil }
         let newCount = result.total ?? 1

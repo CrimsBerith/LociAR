@@ -7,11 +7,11 @@ const { db, Timestamp, luidForUid } = await import('../../lib/core.js');
 const { readActivity } = await import('../../lib/anonymousAccess.js');
 after(async () => { await deleteApp(getApp()); });
 
-test('activity shares note/author checks within a page, redacts remote text and preserves independent blocks', async t => {
+test('activity shares note/author checks, returns readable text and preserves independent blocks', async t => {
   const uid = randomUUID(), viewer = luidForUid(uid), author = randomUUID(), postId = randomUUID();
   await db.collection('profiles').doc(viewer).set({}); await db.collection('profiles').doc(author).set({});
   await db.collection('posts').doc(postId).set({ creator_id: author, status: 'active', visibility: 'public',
-    is_anonymous: true, note_kind: 'location', lat: 41, lng: 29, caption: 'private on-site note' });
+    is_anonymous: true, note_kind: 'location', lat: 41, lng: 29, caption: 'Public note text.' });
   for (let i = 0; i < 20; i++) await db.collection('activity_events').doc(randomUUID()).set({ recipient_id: viewer,
     post_id: postId, kind: 'place_note', anonymous: true, created_at: Timestamp.fromMillis(Date.now() - i * 1000) });
   let authorReads = 0, postReads = 0;
@@ -24,8 +24,8 @@ test('activity shares note/author checks within a page, redacts remote text and 
   const call = data => readActivity.run({ auth: { uid, token: { email_verified: true, firebase: { sign_in_provider: 'password' } } }, data });
   const first = await call({ pageSize: 15 });
   assert.equal(first.items.length, 15); assert.ok(first.next); assert.equal(authorReads, 1); assert.equal(postReads, 1);
-  assert.equal(first.items.every(item => item.body === '' && item.actor_id === null), true);
-  assert.equal(JSON.stringify(first).includes('private on-site note'), false);
+  assert.equal(first.items.every(item => item.body === 'Public note text.' && item.actor_id === null), true);
+  assert.equal(JSON.stringify(first).includes('Public note text.'), true);
   t.mock.restoreAll();
   const second = await call({ cursor: first.next, pageSize: 50 });
   assert.equal(second.items.length, 5); assert.equal(second.next, null);

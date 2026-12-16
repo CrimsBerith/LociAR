@@ -5,7 +5,6 @@ import { bucket, CALLABLE_MAX_INSTANCES, db, ENFORCE_APP_CHECK, FieldValue, Http
 
 import { requireActiveAccount, profileBlock, accountDeletionRef } from './profileGuard';
 import { displayedLikeCount, isPublicActive } from './counters';
-import { denseLocks } from './denseSpots';
 import { bumpWindow } from './limits';
 import { reasonError } from './errors';
 
@@ -174,7 +173,6 @@ export const readActivity = onCall({ ...options, memory: READ_MEMORY }, async re
     permitted.forEach(post => readable.set(post.id, post));
   }
   const published = await publishActivityIds(docs);
-  const locks = await denseLocks([...readable.values()], caller.luid);
   const items = docs.map(doc => {
     const data = doc.data();
     let body = data.body;
@@ -182,7 +180,7 @@ export const readActivity = onCall({ ...options, memory: READ_MEMORY }, async re
       const post = readable.get(data.post_id);
       if (!post) return null;
       if (post.get('caption') == null) return null;
-      body = locks.has(post.id) ? '' : post.get('caption');
+      body = post.get('caption');
       if (body == null) return null;
     }
     return { id: published.get(doc.id) ?? doc.id, kind: data.kind, actor_id: data.anonymous === true ? null : data.actor_id ?? null,

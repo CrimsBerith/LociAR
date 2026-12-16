@@ -34,7 +34,7 @@
 - **Status**: Accepted & Implemented (19 Oct 2026 / 22 Oct 2026).
 - **Context**: Querying every post within a 5 km bounding box requires massive Firestore document scans, creating astronomical read costs and client battery drain.
 - **Decision**: Introduce a server-computed spatial cell index collection (`map_cells`). The client queries pre-aggregated cell documents based on geohashes. Map views render the custom Cam Katman glass heat style and 6-metre cluster center groups.
-- **Consequences**: Firestore read operations reduced by over 90%. Remote note text stays server-redacted until an authenticated on-site GPS fix is submitted.
+- **Consequences**: Firestore read operations reduced by over 90%. Owner decision (16 Dec 2026): signed-in members can read public note text at any distance; on-site GPS no longer gates text. Direct Firestore reads remain denied, and remote reads do not grant on-site interactions.
 
 ---
 

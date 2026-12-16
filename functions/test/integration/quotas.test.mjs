@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { adminDb, closeClients } from './_harness.mjs';
 import { Timestamp } from 'firebase-admin/firestore';
-import { onUserBlockCreated, onCollectionCreated, MAX_USER_BLOCKS, MAX_COLLECTIONS, COMMENT_LIMITS, deleteCollectionItems } from '../../lib/quotas.js';
+import { onUserBlockCreated, onCollectionCreated, MAX_USER_BLOCKS, MAX_COLLECTIONS, COMMENT_LIMITS, deleteCollectionItems, admitComment } from '../../lib/quotas.js';
 import { onCommentCreated } from '../../lib/triggers.js';
 import { stripPublicAdminFields } from '../../lib/adminProvenance.js';
 
@@ -74,27 +74,27 @@ test('collections that land together at the limit keep the earliest ones', async
 });
 
 test('a deleted and rewritten comment still counts; redelivery counts once', async () => {
-  const post = adminDb.collection('posts').doc(randomUUID());
-  await post.set({ creator_id: randomUUID(), status: 'active', visibility: 'public', likes_count: 0, comments_count: 0, saves_count: 0 });
-  const author = randomUUID();
+  const author = randomUUID(), postId = randomUUID();
+  // A fixed clock inside one minute window: the real clock could cross a window during the test.
+  const now = Math.floor(Date.now() / 60_000) * 60_000 + 1_000;
   const write = async () => {
     const ref = adminDb.collection('comments').doc(randomUUID());
-    await ref.set({ id: ref.id, post_id: post.id, user_id: author, text: 'Hello', created_at: new Date() });
-    return ref;
+    const data = { id: ref.id, post_id: postId, user_id: author, text: 'Hello', created_at: new Date(now) };
+    await ref.set(data);
+    return { snap: await ref.get(), data, ref };
   };
   const first = await write();
-  const event = { id: `quota-${randomUUID()}`, data: await first.get() };
-  await onCommentCreated.run(event);
-  await onCommentCreated.run(event);
+  assert.equal(await admitComment(first.snap, first.data, now), true);
+  assert.equal(await admitComment(first.snap, first.data, now), true, 'a redelivery repeats the decision');
   assert.equal((await adminDb.collection('comment_quota').doc(author).get()).get('minute.count'), 1);
   for (let i = 1; i < COMMENT_LIMITS.minute.max; i += 1) {
-    const ref = await write();
-    await onCommentCreated.run({ id: `quota-${randomUUID()}`, data: await ref.get() });
-    await ref.delete();
+    const next = await write();
+    assert.equal(await admitComment(next.snap, next.data, now), true);
+    await next.ref.delete();
   }
   const over = await write();
-  await onCommentCreated.run({ id: `quota-${randomUUID()}`, data: await over.get() });
-  assert.equal((await over.get()).exists, false, 'deleting earlier comments does not free the limit');
+  assert.equal(await admitComment(over.snap, over.data, now), false);
+  assert.equal((await over.ref.get()).exists, false, 'deleting earlier comments does not free the limit');
 });
 
 test('deleting a collection removes its items', async () => {

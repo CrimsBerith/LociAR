@@ -406,18 +406,6 @@ final class NoteMapLayerTests: XCTestCase {
         XCTAssertEqual(legacy.limited(toLocationNotes: true)?.count, 4, "older servers keep every group")
     }
 
-    func testMapGroupReadingRequiresPhysicalProximityAndFreshAccurateFix() {
-        let now = Date()
-        let group = MapNoteGroup(id: "post:one", lat: 41, lng: 29, count: 10, radius: 0, postIDs: [])
-        let near = LocationSample(latitude: 41, longitude: 29, accuracy: 6, timestamp: now)
-        XCTAssertTrue(group.isNear(near, unlockRadius: 15, now: now))
-        XCTAssertFalse(group.isNear(nil, unlockRadius: 15, now: now))
-        XCTAssertFalse(group.isNear(near, unlockRadius: 15, now: now.addingTimeInterval(11)))
-        XCTAssertFalse(group.isNear(LocationSample(latitude: 41.001, longitude: 29, accuracy: 6, timestamp: now), unlockRadius: 15, now: now))
-        XCTAssertFalse(group.isNear(LocationSample(latitude: 41, longitude: 29, accuracy: 60, timestamp: now), unlockRadius: 15, now: now))
-        XCTAssertFalse(group.isNear(LocationSample(latitude: 41, longitude: 29, accuracy: 6, timestamp: now, simulated: true), unlockRadius: 15, now: now))
-    }
-
     func testMapBadgesMergeNearbyPlacesWithoutSplittingTheirActualNotes() {
         let a = MapNoteGroup(id: "spot:a", lat: 41, lng: 29, count: 10, radius: 0, postIDs: [])
         let b = MapNoteGroup(id: "spot:b", lat: 41, lng: 29.0003, count: 3, radius: 0, postIDs: [])

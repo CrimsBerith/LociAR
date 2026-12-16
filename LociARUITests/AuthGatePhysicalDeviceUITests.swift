@@ -1049,17 +1049,20 @@ extension AuthGateUITests {
             app.launchArguments = ["-hasCompletedOnboarding", "NO"]
             app.launch()
             if app.buttons["onboarding-next"].waitForExistence(timeout: 8) {
-                capture(app, name: "01_Onboarding_Adim1_Mekan_Notlari")
+                capture(app, name: "01_Onboarding_Yerel_Ipucu")
                 app.buttons["onboarding-next"].tap()
                 RunLoop.current.run(until: Date().addingTimeInterval(0.6))
-                capture(app, name: "02_Onboarding_Adim2_Yakinindaki_Notlar")
+                capture(app, name: "02_Onboarding_Yakin_Not_Bildirimi")
                 app.buttons["onboarding-next"].tap()
                 RunLoop.current.run(until: Date().addingTimeInterval(0.6))
-                capture(app, name: "03_Onboarding_Adim3_Gizlilik_Topluluk")
+                capture(app, name: "03_Onboarding_Her_Yerden_Kesfet")
+                app.buttons["onboarding-next"].tap()
+                RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+                capture(app, name: "04_Onboarding_Konum_ve_Kimlik")
                 if app.buttons["onboarding-finish"].waitForExistence(timeout: 4) {
                     app.buttons["onboarding-finish"].tap()
                     RunLoop.current.run(until: Date().addingTimeInterval(0.6))
-                    capture(app, name: "04_Onboarding_Tamamlandi_Gecis")
+                    capture(app, name: "05_Onboarding_Tamamlandi_Gecis")
                 }
             }
             app.terminate()

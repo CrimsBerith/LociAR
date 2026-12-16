@@ -576,7 +576,11 @@ struct LociCompactButtonStyle: ButtonStyle {
         let shape = RoundedRectangle(cornerRadius: LociTheme.Radius.small, style: .continuous)
         return configuration.label
             .font(LociTheme.Typography.caption.weight(.semibold))
-            .foregroundStyle(isEnabled ? LociTheme.textPrimary : LociTheme.tertiaryText)
+            .foregroundStyle(
+                isEnabled
+                    ? (configuration.role == .destructive ? LociTheme.danger : LociTheme.textPrimary)
+                    : LociTheme.tertiaryText
+            )
             .padding(.horizontal, LociTheme.Spacing.m)
             .frame(minHeight: LociTheme.Control.minimumTapTarget)
             .background(LociTheme.rowSurface.opacity(configuration.isPressed ? 0.78 : 1), in: shape)

@@ -16,14 +16,14 @@ after(async () => {
 });
 
 const meter = 1 / 111320;
-test('managed-content badge is server provenance and remains public without unlocking note text', async () => {
+test('managed-content badge is server provenance and public note text is readable remotely', async () => {
   const f = await fixture();
   const [ref] = await notes(f, 1, 1, { admin_managed: true });
   const remote = await f.visitor.call('readPublicContent', { mode: 'nearby', latitude: f.point.lat, longitude: f.point.lng, radiusMeters: 100 });
-  const locked = remote.posts.find(p => p.id === ref.id);
-  assert.equal(locked.admin_managed, true);
-  assert.equal(locked.caption, '');
-  assert.equal(locked.locked, true);
+  const readable = remote.posts.find(p => p.id === ref.id);
+  assert.equal(readable.admin_managed, true);
+  assert.equal(readable.caption, 'Note 0');
+  assert.equal(readable.locked, undefined);
   const opened = await f.visitor.call('readPublicContent', { mode: 'map_group', groupId: `post:${ref.id}`, location: fix(f.point) });
   assert.equal(opened.posts[0].admin_managed, true);
   assert.equal(opened.posts[0].caption, 'Note 0');
@@ -130,7 +130,7 @@ test('notification approval reads later established likes, including thresholds 
   assert.equal(await autoApproveNote(ref.id), false);
   await fence.delete(); assert.equal(await autoApproveNote(ref.id), true);
 });
-test('public anonymous projections remove old media paths and preserve drawable layers in all feed modes', async () => {
+test('public anonymous projections expose text but remove old media paths and preserve drawable layers', async () => {
   const f = await fixture(), [ref] = await notes(f, 1);
   await ref.update({ edit_data_json: JSON.stringify({ version: 1, surfaceTextureUri: `storage://post-surface-textures/${f.author.luid}/x`, layers: [
     { id: randomUUID(), type: 'image', uri: `storage://post-layer-assets/${f.author.luid}/x` },
@@ -141,12 +141,12 @@ test('public anonymous projections remove old media paths and preserve drawable 
     const response = await f.visitor.call('readPublicContent', payload);
     assert.equal(JSON.stringify(response).includes(f.author.luid), false);
     const post = response.posts.find(p => p.id === ref.id);
-    if (post) { assert.equal(post.content_source, null); assert.equal(post.locked, true); assert.deepEqual(post.edit_data.layers, []); }
+    if (post) { assert.equal(post.content_source, null); assert.equal(post.locked, undefined); assert.deepEqual(post.edit_data.layers.map(l => l.type), ['drawing'], 'readable remotely: media removed, drawings kept'); }
   }
   const opened = await f.visitor.call('readPublicContent', { mode: 'map_group', groupId: `post:${ref.id}`, postIds: [ref.id], location: fix(f.point) });
   assert.equal(JSON.stringify(opened).includes(f.author.luid), false);
   assert.equal(opened.posts[0].content_source, null);
-  assert.deepEqual(opened.posts[0].edit_data.layers.map(l => l.type), ['drawing'], 'legacy drawings remain renderable after on-site access');
+  assert.deepEqual(opened.posts[0].edit_data.layers.map(l => l.type), ['drawing'], 'legacy drawings remain renderable after remote reading');
 });
 test('AR posts reject URL text at the callable admission boundary', async () => {
   const f = await fixture();

@@ -257,7 +257,7 @@ test('a visit sends the most-liked unseen note once, then the next one; never th
   const first = await f.visit();
   assert.equal(first.postId, popular.created.post.id); assert.equal(first.likes, 9); assert.equal(first.total, 2);
   assert.equal(first.body, 'Ask for the window table.', 'the confirmed on-site notification may show the note');
-  assert.equal((await f.visitor.call('readActivity')).items.find(i => i.id === first.activityId).body, '', 'activity reveals no note text without a fresh on-site read');
+  assert.equal((await f.visitor.call('readActivity')).items.find(i => i.id === first.activityId).body, 'Ask for the window table.', 'approved note text is readable remotely in activity');
   const second = await f.visit();
   assert.equal(second.postId, f.n.created.post.id); assert.equal(second.total, 1);
   assert.equal((await f.visit()).reason, 'nothing_new');
@@ -429,11 +429,15 @@ async function actualSpot(count) {
 }
 const single = (user, id) => user.call('readPublicContent', { mode: 'single', postId: id }).then(r => r.posts[0]);
 
-test('notes in a dense spot show only place and count until the visitor unlocks the spot on site', async () => {
+test('public note text is readable remotely while on-site interaction receipts stay separate', async () => {
   const s = await denseSpot(30);
-  const locked = await single(s.visitor, s.n.created.post.id);
-  assert.equal(locked.locked, true); assert.equal(locked.caption, ''); assert.deepEqual(locked.edit_data.layers, []);
-  assert.equal(locked.dense_spot.count, 30); assert.equal(locked.dense_spot.id, s.spotId); assert.equal(locked.dense_spot.unlock_radius_m, 15);
+  const remote = await single(s.visitor, s.n.created.post.id);
+  assert.equal(remote.locked, undefined); assert.equal(remote.caption, 'Note 0/0');
+  const discover = await s.visitor.call('readPublicContent', { mode: 'discover' });
+  const discoverNote = discover.posts.find(post => post.id === s.n.created.post.id);
+  assert.equal(discoverNote?.caption, 'Note 0/0', 'Discover exposes the same public note text without GPS');
+  assert.equal((await adminDb.collection('dense_spot_unlocks').doc(`${s.visitor.luid}_note_${s.n.created.post.id}`).get()).exists, false,
+    'a remote public read does not grant on-site reactions');
   assert.equal((await single(s.author, s.n.created.post.id)).caption, 'Note 0/0', 'authors read their own notes');
   const far = north(s.centre, 60);
   assert.deepEqual((await s.visitor.call('unlockDenseSpot', { location: fix(far.lat, far.lng, 8) })).unlocked, []);
@@ -443,14 +447,14 @@ test('notes in a dense spot show only place and count until the visitor unlocks 
   const open = (await s.visitor.call('readPublicContent', { mode: 'map_group', groupId: `spot:${s.spotId}`,
     location: fix(near.lat, near.lng, 8) })).posts.find(p => p.id === s.n.created.post.id);
   assert.equal(open.locked, undefined); assert.equal(open.caption, 'Note 0/0');
-  assert.equal((await single(s.visitor, s.n.created.post.id)).locked, true, 'a previous unlock cannot open note text remotely');
+  assert.equal((await single(s.visitor, s.n.created.post.id)).caption, 'Note 0/0', 'public text stays readable from any distance');
   await adminDb.collection('system').doc('place_notes').set({ dense_threshold: 31 }, { merge: true });
   const other = await denseSpot(30);
-  assert.equal((await single(other.visitor, other.n.created.post.id)).locked, true, 'note access is independent of the dense-alert threshold');
+  assert.equal((await single(other.visitor, other.n.created.post.id)).caption, 'Note 0/0', 'reading is independent of the dense-alert threshold');
   await adminDb.collection('system').doc('place_notes').set({ dense_threshold: 30 }, { merge: true });
 });
 
-test('ten-note map groups expose only a count remotely and all notes by likes on site', async () => {
+test('ten-note map groups expose readable note bodies remotely and retain likes ordering', async () => {
   const s = await actualSpot(10);
   const groupId = `spot:${s.spotId}`;
   const summaries = await s.visitor.call('readPublicContent', { mode: 'map_groups', latitude: s.centre.lat, longitude: s.centre.lng, radiusMeters: 150 });
@@ -464,16 +468,15 @@ test('ten-note map groups expose only a count remotely and all notes by likes on
   const docs = await adminDb.collection('posts').where('spot_id', '==', s.spotId).get();
   for (let index = 0; index < docs.size; index++) await docs.docs[index].ref.update({ likes_count: index });
   const read = location => s.visitor.call('readPublicContent', { mode: 'map_group', groupId, location });
-  const remote = await read(fix(north(s.centre, 100).lat, s.centre.lng));
+  const remote = await read(undefined);
   assert.equal(remote.posts.length, 10);
-  assert.ok(remote.posts.every(p => p.locked && p.caption === '' && p.edit_data.layers.length === 0));
-  const near = await read(fix(s.centre.lat, s.centre.lng));
-  assert.equal(near.total, 10); assert.equal(near.nextOffset, null);
-  assert.deepEqual(near.posts.map(p => p.likes_count), [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
-  assert.ok(near.posts.every(p => !p.locked && p.caption));
-  assert.ok((await read(fix(s.centre.lat, s.centre.lng, 6, Date.now() - 20_000))).posts.every(p => p.locked), 'stale fixes never reveal text');
-  assert.ok((await read(fix(s.centre.lat, s.centre.lng, 60))).posts.every(p => p.locked), 'poor GPS never reveals text');
-  assert.ok((await read(undefined)).posts.every(p => p.locked), 'zoom/viewport alone cannot unlock text');
+  assert.ok(remote.posts.every(p => !p.locked && p.caption));
+  assert.equal((await adminDb.collection('dense_spot_unlocks').doc(`${s.visitor.luid}_note_${remote.posts[0].id}`).get()).exists, false,
+    'remote map reading does not grant on-site actions');
+  assert.equal(remote.total, 10); assert.equal(remote.nextOffset, null);
+  assert.deepEqual(remote.posts.map(p => p.likes_count), [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
+  assert.ok((await read(fix(s.centre.lat, s.centre.lng, 6, Date.now() - 20_000))).posts.every(p => p.caption), 'stale fixes do not affect reading');
+  assert.ok((await read(fix(s.centre.lat, s.centre.lng, 60))).posts.every(p => p.caption), 'poor GPS does not affect reading');
   const block = adminDb.collection('user_blocks').doc(`${s.visitor.luid}_${s.author.luid}`);
   await block.set({ blocker_id: s.visitor.luid, blocked_id: s.author.luid });
   assert.equal((await read(fix(s.centre.lat, s.centre.lng))).posts.length, 10, 'identity blocks must not reveal an anonymous author through map groups');
@@ -504,7 +507,7 @@ test('group pagination freezes ranking but rechecks access, token ownership and 
   const s = await actualSpot(60), groupId = `spot:${s.spotId}`;
   const docs = (await adminDb.collection('posts').where('spot_id', '==', s.spotId).get()).docs;
   for (let index = 0; index < docs.length; index++) await docs[index].ref.update({ likes_count: index });
-  const read = (offset, pageToken, location = fix(s.centre.lat, s.centre.lng), user = s.visitor) =>
+  const read = (offset, pageToken, location = undefined, user = s.visitor) =>
     user.call('readPublicContent', { mode: 'map_group', groupId, offset, pageToken, location });
   const first = await read(0);
   assert.ok(first.pageToken); assert.equal(first.posts.length, 50);
@@ -514,7 +517,7 @@ test('group pagination freezes ranking but rechecks access, token ownership and 
   const ids = [...first.posts, ...second.posts].map(post => post.id);
   assert.equal(ids.length, 60); assert.equal(new Set(ids).size, 60); assert.ok(ids.includes(promoted.id));
   assert.equal(second.nextOffset, null);
-  assert.ok((await read(50, first.pageToken, fix(north(s.centre, 100).lat, s.centre.lng))).posts.every(post => post.locked));
+  assert.ok((await read(50, first.pageToken, fix(north(s.centre, 100).lat, s.centre.lng))).posts.every(post => post.caption));
   const other = await newAnonymousUser();
   assert.equal((await expectFailure(read(50, first.pageToken, undefined, other))).code, 'functions/failed-precondition');
   assert.equal((await expectFailure(read(50))).code, 'functions/invalid-argument');
@@ -542,7 +545,7 @@ test('a small summary resolves current members after its anchor joins a persiste
   assert.ok(current.group.id.startsWith('spot:')); assert.ok(current.posts.every(post => !post.locked));
 });
 
-test('location-note access uses the current singleton after other spot members are removed', async () => {
+test('location-note remote reads survive spot membership changes without granting on-site actions', async () => {
   const f = await fixture(), refs = [f.n.ref];
   for (let index = 0; index < 4; index++) refs.push((await note(f.author, north(f.point, 5.9))).ref);
   await eventually(async () => typeof (await f.n.ref.get()).get('spot_id') === 'string', 'spot formed');
@@ -552,29 +555,30 @@ test('location-note access uses the current singleton after other spot members a
   const read = location => f.visitor.call('readPublicContent', { mode: 'map_group', groupId: `spot:${spotId}`, location });
   const far = await read(fix(north(f.point, 35).lat, f.point.lng, 5));
   assert.equal(far.group.count, 1); assert.equal(far.group.radius, 0);
-  assert.equal(far.posts[0].locked, true); assert.equal(far.posts[0].caption, '');
+  assert.equal(far.posts[0].locked, undefined); assert.equal(far.posts[0].caption, f.n.body.text);
+  assert.equal((await adminDb.collection('dense_spot_unlocks').doc(`${f.visitor.luid}_note_${f.n.created.post.id}`).get()).exists, false);
   assert.equal((await read(fix(f.point.lat, f.point.lng, 5))).posts[0].caption, f.n.body.text);
 });
 
-test('a single location note stays closed outside its own radius without waiting for spot membership', async () => {
+test('a single location note is readable remotely without waiting for spot membership', async () => {
   const f = await fixture();
   const id = f.n.created.post.id;
-  assert.equal((await single(f.visitor, id)).locked, true);
+  assert.equal((await single(f.visitor, id)).caption, f.n.body.text);
   const read = location => f.visitor.call('readPublicContent', { mode: 'map_group', groupId: `post:${id}`, postIds: [id], location });
   assert.equal((await read(fix(f.point.lat, f.point.lng))).posts[0].caption, f.n.body.text);
-  assert.equal((await read(undefined)).posts[0].locked, true);
+  assert.equal((await read(undefined)).posts[0].caption, f.n.body.text);
 });
 
-test('a transient group lists every note but checks each note location until persistent membership exists', async () => {
+test('a transient group lists every readable note before persistent membership exists', async () => {
   const f = await fixture(), other = await note(f.author, north(f.point, 5.9));
   const ids = [f.n.created.post.id, other.created.post.id];
   const read = location => f.visitor.call('readPublicContent', { mode: 'map_group', groupId: `post:${ids[0]}`, postIds: ids, location });
   const near = await read(fix(north(f.point, -17).lat, f.point.lng));
   assert.equal(near.posts.length, 2);
   assert.equal(near.posts.find(p => p.id === ids[0]).locked, undefined);
-  assert.equal(near.posts.find(p => p.id === ids[1]).locked, true,
-    'a transient group cannot extend the access area of a note beyond its own reading circle');
-  assert.ok((await read(undefined)).posts.every(p => p.locked));
+  assert.equal(near.posts.find(p => p.id === ids[1]).caption, other.body.text,
+    'transient grouping does not impose a location-based read lock');
+  assert.ok((await read(undefined)).posts.every(p => p.caption));
   const singleHint = await f.visitor.call('readPublicContent', { mode: 'map_group', groupId: `post:${ids[0]}`, postIds: [ids[0]], location: fix(f.point.lat, f.point.lng) });
   assert.equal(singleHint.total, 2, 'a side-panel singleton must discover the full real group');
   await f.n.ref.delete();
@@ -583,7 +587,7 @@ test('a transient group lists every note but checks each note location until per
   assert.equal(recovered.posts[0].locked, undefined, 'a deleted anchor cannot strand the remaining note');
 });
 
-test('another transient anchor cannot unlock a neighbouring note through a different group circle', async () => {
+test('transient map groups show public bodies without issuing on-site interaction receipts', async () => {
   const f = await fixture(), ids = ['00000000-0000-4000-8000-000000000001',
     '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000003'];
   const original = (await f.n.ref.get()).data();
@@ -599,11 +603,11 @@ test('another transient anchor cannot unlock a neighbouring note through a diffe
   for (const page of [first, last]) {
     const middle = page.posts.find(post => post.id === ids[1]);
     assert.ok(middle, 'the reproduction must include the neighbouring note');
-    assert.equal(middle.locked, true); assert.equal(middle.caption, '');
+    assert.equal(middle.locked, undefined); assert.ok(middle.caption);
     assert.equal((await adminDb.collection('dense_spot_unlocks').doc(`${f.visitor.luid}_note_${ids[1]}`).get()).exists, false);
   }
   assert.equal(last.posts.find(post => post.id === ids[2]).locked, undefined,
-    'the note 14 m away remains readable');
+    'public note bodies remain readable from every distance');
 });
 
 test('views reject suspended or deleted viewers and authors without changing counters or receipts', async () => {
@@ -645,13 +649,13 @@ test('entering a dense spot sends one text-free alert, and the region list adver
   assert.equal((await s.visitor.call('readPlaceNoteRegions', { location: fix(s.centre.lat, s.centre.lng, 30) })).regions.some(r => r.spot === s.spotId), false);
 });
 
-test('an approved note inside a locked dense spot is announced without its text, and stays closed in activity', async () => {
+test('an approved note inside a dense spot includes its text in the notification and activity', async () => {
   const s = await denseSpot(30);
   await s.n.ref.update({ push_state: 'approved' });
   const r = await s.visitor.call('recordPlaceNoteVisit', { location: fix(s.centre.lat, s.centre.lng, 8), confirmationStartedAt: Date.now() - 11_000 });
-  assert.equal(r.notify, true); assert.equal(r.kind, 'dense_spot'); assert.equal(r.body, undefined); assert.equal(r.total, 30);
+  assert.equal(r.notify, true); assert.equal(r.kind, undefined); assert.equal(r.body, 'Note 0/0'); assert.equal(r.postId, s.n.created.post.id); assert.equal(r.total, 1);
   const item = (await s.visitor.call('readActivity')).items.find(i => i.id === r.activityId);
-  assert.equal(item.body, '', 'activity keeps the note closed');
+  assert.equal(item.body, 'Note 0/0', 'remote activity reading includes the approved note');
 });
 
 test('likes from established accounts approve a note for notifications; reports from distinct users hide it', async () => {

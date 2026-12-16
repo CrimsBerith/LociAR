@@ -35,13 +35,16 @@ extension AuthGateUITests {
         app.launchArguments = ["-hasCompletedOnboarding", "NO"]
         app.launch()
         XCTAssertTrue(app.buttons["onboarding-next"].waitForExistence(timeout: 10))
-        capture(app, name: "screen-01-onboarding-place")
+        capture(app, name: "screen-01-onboarding-local-tip")
         app.buttons["onboarding-next"].tap()
-        XCTAssertTrue(app.staticTexts["Yakınındaki notları keşfet"].waitForExistence(timeout: 5))
-        capture(app, name: "screen-02-onboarding-discover")
+        XCTAssertTrue(app.staticTexts["Yakınındaki notu kaçırma."].waitForExistence(timeout: 5))
+        capture(app, name: "screen-02-onboarding-notification")
+        app.buttons["onboarding-next"].tap()
+        XCTAssertTrue(app.staticTexts["Notları her yerden keşfet."].waitForExistence(timeout: 5))
+        capture(app, name: "screen-03-onboarding-discover")
         app.buttons["onboarding-next"].tap()
         XCTAssertTrue(app.buttons["onboarding-finish"].waitForExistence(timeout: 5))
-        capture(app, name: "screen-03-onboarding-privacy")
+        capture(app, name: "screen-04-onboarding-identity")
     }
 
     func testScreenTour02Authentication() {

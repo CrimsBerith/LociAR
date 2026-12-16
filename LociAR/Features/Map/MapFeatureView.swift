@@ -34,14 +34,11 @@ struct MapFeatureView: View {
     @State private var densityPrecision: Int?
     @State private var heatBlobs: [NoteHeatBlob] = []
     @State private var mapGroups: [MapNoteGroup] = []
-    @State private var mapUnlockRadius: Double = 15
     @State private var selectedMapGroup: MapNoteGroup?
-    @State private var selectedMapGroupFix: LocationSample?
     @State private var mapWidth: Double = 390
     @State private var isVisible = false
     /// Notes of a tapped 6 m group, listed by likes in the panel.
     @State private var clusterFocus: Set<UUID>?
-    @State private var showCameraUnlock = false
 
     enum MapFilter: String, CaseIterable, Identifiable {
         case all = "Tümü"
@@ -64,7 +61,7 @@ struct MapFeatureView: View {
         let isUsingSampleContent = false
 #endif
         return isVisible && scenePhase == .active && router.selectedTab == .map && presentationAllowed
-            && !showCreate && !showPlaceNote && selectedMapGroup == nil && !showCameraUnlock
+            && !showCreate && !showPlaceNote && selectedMapGroup == nil
             && !isUsingSampleContent
     }
 
@@ -104,7 +101,7 @@ struct MapFeatureView: View {
                     Annotation("\(noteCount) not", coordinate: cluster.coordinate) {
                         Button {
                             if cluster.groups.count == 1, let group = cluster.groups.first {
-                                selectedMapGroupFix = nil; selectedMapGroup = group
+                                selectedMapGroup = group
                             } else {
                                 zoomCloser(to: cluster.coordinate, minimumDistance: 80)
                             }
@@ -165,7 +162,7 @@ struct MapFeatureView: View {
             if layer.isHeat { NoteHeatLegend().padding(LociTheme.Spacing.m) }
         }
         .onMapCameraChange(frequency: .continuous) { context in
-            guard !showCreate, !showPlaceNote, selectedMapGroup == nil, !showCameraUnlock else { return }
+            guard !showCreate, !showPlaceNote, selectedMapGroup == nil else { return }
             guard container.isBackendConfigured, !session.isLocalPreview else {
                 updatePreviewRegion(context.region)
                 return
@@ -174,8 +171,8 @@ struct MapFeatureView: View {
         }
         .onChange(of: container.mapRequests.presentationRevision) { _, _ in applyMapPresentation() }
         .sheet(item: $selectedMapGroup) { group in
-            MapNoteGroupSheet(group: group, unlockRadius: mapUnlockRadius,
-                              initialFix: selectedMapGroupFix ?? DenseSpotClient.bestFix(gps: location.freshLocation(), camera: container.arcore.cameraFix),
+            MapNoteGroupSheet(group: group,
+                              initialFix: DenseSpotClient.bestFix(gps: location.freshLocation(), camera: container.arcore.cameraFix),
                               locationNotesOnly: filter == .all ? nil : filter == .locationOnly)
         }
         .sheet(isPresented: $showPlaceNote, onDismiss: {
@@ -191,9 +188,6 @@ struct MapFeatureView: View {
             } else {
                 PlaceNoteComposer(seed: location.recentLocations)
             }
-        }
-        .fullScreenCover(isPresented: $showCameraUnlock) {
-            CameraLocationRefineView { fix in Task { await unlockHere(cameraFix: fix) } }
         }
         .safeAreaInset(edge: .top) {
             // Zoomed out (heat layer) has no filters; its legend sits on the map, so no empty bar.
@@ -411,16 +405,12 @@ struct MapFeatureView: View {
                                 .accessibilityLabel(Text("Seçimi kapat"))
                                 .accessibilityIdentifier("map-clear-selection")
                             }
-                            if let spot = selectedPost.denseSpot {
-                                denseSpotBanner(spot)
-                            } else {
-                                NavigationLink(value: selectedPost) {
-                                    Label("Postu aç", systemImage: "arrow.up.right")
-                                        .frame(maxWidth: .infinity, minHeight: 34)
-                                }
-                                .buttonStyle(LociPrimaryButtonStyle())
-                                .accessibilityIdentifier("map-open-selected-post")
+                            NavigationLink(value: selectedPost) {
+                                Label("Postu aç", systemImage: "arrow.up.right")
+                                    .frame(maxWidth: .infinity, minHeight: 34)
                             }
+                            .buttonStyle(LociPrimaryButtonStyle())
+                            .accessibilityIdentifier("map-open-selected-post")
                         }
                     } else {
                         VStack(spacing: LociTheme.Spacing.m) {
@@ -499,9 +489,6 @@ struct MapFeatureView: View {
                                         .buttonStyle(.plain).foregroundStyle(LociTheme.secondaryText)
                                         .accessibilityLabel(Text("Seçimi kapat"))
                                     }
-                                }
-                                if let spot = listedPosts.lazy.compactMap(\.denseSpot).first {
-                                    denseSpotBanner(spot)
                                 }
                                 if !readablePreviewPosts.isEmpty {
                                     ScrollView {
@@ -585,7 +572,6 @@ struct MapFeatureView: View {
                     HStack(spacing: LociTheme.Spacing.m) {
                         ForEach(filteredMapGroups.prefix(15)) { group in
                             Button {
-                                selectedMapGroupFix = nil
                                 selectedMapGroup = group
                             } label: {
                                 let noteCount = group.count
@@ -620,56 +606,6 @@ struct MapFeatureView: View {
     private func postTitle(_ post: LociPost) -> String {
         if post.isLocked { return String(localized: "Kilitli not") }
         return post.caption.isEmpty ? String(localized: "Not") : post.caption
-    }
-
-    /// Dense spot: the count is public, the text opens only on site (GPS ~15 m, AR camera 2-5 m).
-    private func denseSpotBanner(_ spot: DenseSpotInfo) -> some View {
-        let noteCount = spot.count
-        return VStack(alignment: .leading, spacing: LociTheme.Spacing.s) {
-            Label(String(localized: "\(noteCount) not"), systemImage: "lock.fill")
-                .font(.caption.weight(.semibold))
-            Text("Notları görmek için yaklaş ve haritada aç.").font(.caption).foregroundStyle(LociTheme.secondaryText)
-            HStack {
-                Button { Task { await unlockHere() } } label: {
-                    Label("Burada aç", systemImage: "lock.open")
-                }
-                .buttonStyle(LociCompactButtonStyle())
-                .accessibilityIdentifier("map-unlock-dense-spot")
-                if container.arcore.isEnabled, CameraLocationRefineView.isSupported {
-                    Button { showCameraUnlock = true } label: { Label("Kamerayla aç", systemImage: "camera.viewfinder") }
-                        .buttonStyle(LociCompactButtonStyle())
-                        .accessibilityIdentifier("map-unlock-dense-spot-camera")
-                }
-            }
-        }
-    }
-
-    private func unlockHere(cameraFix: LocationSample? = nil) async {
-        guard let post = selectedPost ?? listedPosts.first(where: { $0.denseSpot != nil }), let spot = post.denseSpot else { return }
-        let id = spot.groupID ?? "spot:\(spot.id)"
-        let postID = post.id.uuidString.lowercased()
-        selectedMapGroupFix = cameraFix
-        if let group = MapNoteGroup.containing(postID, groupID: id, in: mapGroups) {
-            selectedMapGroup = group
-        } else {
-            // The side panel follows GPS while summaries follow the viewport. Resolve the
-            // actual place even when the user has panned elsewhere or is viewing heat.
-            do {
-                let region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: spot.lat, longitude: spot.lng),
-                                                latitudinalMeters: 160, longitudinalMeters: 160)
-                let result = try await NoteDensityClient.shared.groups(in: region)
-                mapUnlockRadius = result.unlockRadius
-                if let group = MapNoteGroup.containing(postID, groupID: id, in: result.groups) {
-                    selectedMapGroup = group
-                    return
-                }
-            } catch {
-                message = String(localized: "Postlar şu anda yüklenemiyor. Bağlantını kontrol edip tekrar dene.")
-                return
-            }
-            let members = posts.filter { $0.denseSpot?.id == spot.id }.map { $0.id.uuidString.lowercased() }
-            selectedMapGroup = MapNoteGroup(id: id, lat: spot.lat, lng: spot.lng, count: spot.count, radius: 0, postIDs: members)
-        }
     }
 
     private func countBubble(_ count: Int, intensity: Double = 0) -> some View {
@@ -775,8 +711,8 @@ struct MapFeatureView: View {
             densityPrecision = value.layer.precision
             heatBlobs = NoteHeatBlob.bin(cells, longitudeSpan: value.viewport.longitudeDelta)
             mapGroups = []
-        case .groups(let groups, let unlockRadius):
-            mapGroups = groups; mapUnlockRadius = unlockRadius
+        case .groups(let groups, _):
+            mapGroups = groups
             densityCells = []; heatBlobs = []
         }
     }
