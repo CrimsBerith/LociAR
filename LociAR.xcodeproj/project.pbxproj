@@ -1540,7 +1540,7 @@
 			repositoryURL = "https://github.com/google-ar/arcore-ios-sdk.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.57.1;
+				minimumVersion = 1.58.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
