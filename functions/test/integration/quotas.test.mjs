@@ -11,6 +11,12 @@ after(closeClients);
 const run = async (trigger, ref) => trigger.run({ id: `quota-${randomUUID()}`, data: await ref.get() });
 const ownedCount = async (collection, field, owner) =>
   (await adminDb.collection(collection).where(field, '==', owner).count().get()).data().count;
+// Comment limits use fixed one-minute windows, and the emulator's own triggers run on the real clock:
+// start time-sensitive tests with enough of the current minute left that no window boundary falls inside.
+async function awayFromMinuteEdge(needMs = 20_000) {
+  const left = 60_000 - (Date.now() % 60_000);
+  if (left < needMs) await new Promise(resolve => setTimeout(resolve, left + 250));
+}
 
 async function writeMany(collection, count, row) {
   const refs = [];
@@ -45,6 +51,7 @@ test('a collection past the per-user limit is removed', async () => {
 });
 
 test('comments past the minute limit are removed; managed identities are exempt', async () => {
+  await awayFromMinuteEdge();
   const burst = COMMENT_LIMITS.minute.max + 1;
   const post = adminDb.collection('posts').doc(randomUUID());
   await post.set({ creator_id: randomUUID(), status: 'active', visibility: 'public', likes_count: 0, comments_count: 0, saves_count: 0 });
@@ -75,6 +82,7 @@ test('collections that land together at the limit keep the earliest ones', async
 
 test('a deleted and rewritten comment still counts; redelivery counts once', async () => {
   const author = randomUUID(), postId = randomUUID();
+  await awayFromMinuteEdge();
   // A fixed clock inside one minute window: the real clock could cross a window during the test.
   const now = Math.floor(Date.now() / 60_000) * 60_000 + 1_000;
   const write = async () => {
