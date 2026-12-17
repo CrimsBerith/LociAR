@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/google-ar/arcore-ios-sdk.git",
       "state" : {
-        "revision" : "a8d83517866cdca0f9dfd2e812dc0be06f00b6b9",
-        "version" : "1.57.1"
+        "revision" : "f36c71b70fec0741de89a881539ab51228d94026",
+        "version" : "1.58.0"
       }
     },
     {
