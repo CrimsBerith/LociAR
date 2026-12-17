@@ -87,6 +87,8 @@ const pause = seconds => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4))
  * resumeFrom continues an interrupted run at that function: the rules and earlier functions are already
  * live, so they are not redeployed. The local checks still run first. A failed function deploy is retried
  * once after 30 s, because single Firebase API requests fail transiently during long sequential deploys.
+ * That retry passes --force, which the CLI needs to give a function a new failure policy; with --only
+ * naming that batch alone it confirms the policy and deletes nothing.
  */
 export function deploy({ dryRun = false, planOnly = false, alias, resumeFrom, resumeHead, runner = spawnSync, validate = preflight, env = process.env, root = REPOSITORY_ROOT, sleep = pause } = {}) {
   const batches = functionDeploymentBatches(root);
@@ -112,9 +114,11 @@ export function deploy({ dryRun = false, planOnly = false, alias, resumeFrom, re
   for (const batch of batches.slice(start)) {
     const args = ['deploy', '--only', batch.map(name => 'functions:' + name).join(','), '--project', PROJECT, '--non-interactive'];
     try { run(args); } catch {
-      console.error('Retrying ' + batch.join(', ') + ' once in 30 s.');
+      // The retry adds --force: the CLI refuses a function that newly gets a failure policy (retry: true)
+      // without it. --only names these functions alone, so --force here cannot delete any other function.
+      console.error('Retrying ' + batch.join(', ') + ' once in 30 s (with --force for a new retry policy).');
       sleep(30);
-      try { run(args); } catch (error) {
+      try { run([...args, '--force']); } catch (error) {
         if (head) writeFileSync(path.join(root, RESUME_FILE), JSON.stringify({ head, function: batch[0] }) + '\n');
         error.message += ' Running scripts/firebase-deploy.command again on this commit continues from ' + batch[0] +
           ' (or pass --resume-from=' + batch[0] + ').';

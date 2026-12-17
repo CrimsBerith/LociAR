@@ -126,6 +126,21 @@ test('a transient function failure succeeds on the retry and the deploy continue
   assert.equal(deploys, 1 + functionDeploymentBatches().length + 1);
 });
 
+test('the retry confirms a new failure policy with --force for that one function only', () => {
+  const calls = [];
+  const target = functionDeploymentBatches()[2][0];
+  deploy({ env: {}, validate() {}, sleep() {}, runner(command, args) {
+    calls.push(args);
+    // The Firebase CLI refuses a newly retried function until --force confirms the policy.
+    if (args.includes('functions:' + target) && !args.includes('--force')) return { status: 1 };
+    return ok(args);
+  } });
+  const forced = calls.filter(args => args.includes('--force'));
+  assert.equal(forced.length, 1);
+  assert.deepEqual(forced[0].slice(0, 3), ['deploy', '--only', 'functions:' + target]);
+  assert.equal(calls.filter(args => args[0] === 'deploy' && !args.includes('functions:' + target)).every(args => !args.includes('--force')), true);
+});
+
 test('resume skips rules and earlier functions but still runs the local checks', () => {
   const calls = []; let checked = 0;
   const batches = functionDeploymentBatches();
