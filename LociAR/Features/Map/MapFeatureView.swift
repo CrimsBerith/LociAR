@@ -45,6 +45,8 @@ struct MapFeatureView: View {
         case arOnly = "AR Notları"
         case locationOnly = "Konum Notları"
         var id: String { rawValue }
+        /// Raw values are catalog keys; `Text(rawValue)` alone would show them untranslated.
+        var title: LocalizedStringKey { LocalizedStringKey(rawValue) }
     }
     @State private var filter: MapFilter = .all
 
@@ -195,7 +197,7 @@ struct MapFeatureView: View {
                 VStack(spacing: LociTheme.Spacing.s) {
                     Picker("Filtre", selection: $filter) {
                         ForEach(MapFilter.allCases) { item in
-                            Text(item.rawValue).tag(item)
+                            Text(item.title).tag(item)
                         }
                     }
                     .pickerStyle(.segmented)

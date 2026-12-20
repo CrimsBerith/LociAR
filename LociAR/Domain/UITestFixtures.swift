@@ -212,7 +212,7 @@ extension UITestFixtures {
                      tr: "Gün batımında kulenin gölgesi tam bu basamaklara düşüyor. Beş dakika bekle, değer.",
                      en: "At sunset the tower's shadow lands right on these steps. Wait five minutes, it's worth it.",
                      latitude: 41.02548, longitude: 28.97405, location: true, handle: "mekan_kasifi",
-                     likes: 248, comments: 3, minutesAgo: 35),
+                     likes: 248, comments: 3, minutesAgo: 192),
         ShowcaseNote(id: "5a000000-0000-4000-8000-000000000001",
                      tr: "Galata Kulesi 1348’de Cenevizliler tarafından inşa edildi.",
                      en: "Galata Tower was built by the Genoese in 1348.",
@@ -222,7 +222,7 @@ extension UITestFixtures {
                      tr: "Merdivenin ortasındaki kedi herkesin dostu. Adı Pamuk.",
                      en: "The cat halfway up the stairs is everyone's friend. Her name is Pamuk.",
                      latitude: 41.02492, longitude: 28.97361, location: true, handle: nil,
-                     likes: 163, comments: 9, minutesAgo: 95),
+                     likes: 163, comments: 9, minutesAgo: 247),
         ShowcaseNote(id: "5a000000-0000-4000-8000-000000000003",
                      tr: "İlk buluşmamız bu köşedeydi. On iki yıl oldu, hâlâ buradayız.",
                      en: "Our first date was on this corner. Twelve years later, we're still here.",
@@ -315,9 +315,9 @@ extension UITestFixtures {
     private static var showcaseComments: [LociComment] {
         let postID = UUID(uuidString: showcaseNotes[0].id)!
         return [
-            (name: "deniz.k", tr: "Dün denedim, gerçekten öyle. Işık inanılmazdı.", en: "Tried it yesterday. The light was unreal.", minutes: 48.0),
-            (name: "arda", tr: "Hafta sonu arkadaşlarla geliyoruz.", en: "Bringing friends this weekend.", minutes: 22.0),
-            (name: "selin.yurur", tr: "Bu notu okumasam hiç fark etmeyecektim.", en: "I'd never have noticed without this note.", minutes: 6.0)
+            (name: "deniz.k", tr: "Dün denedim, gerçekten öyle. Işık inanılmazdı.", en: "Tried it yesterday. The light was unreal.", minutes: 141.0),
+            (name: "arda", tr: "Hafta sonu arkadaşlarla geliyoruz.", en: "Bringing friends this weekend.", minutes: 95.0),
+            (name: "selin.yurur", tr: "Bu notu okumasam hiç fark etmeyecektim.", en: "I'd never have noticed without this note.", minutes: 64.0)
         ].map {
             LociComment(id: UUID(), postID: postID, userID: UUID(), username: $0.name,
                         text: showcaseText($0.tr, $0.en), createdAt: Date().addingTimeInterval(-$0.minutes * 60))
