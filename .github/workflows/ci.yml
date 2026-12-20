@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     timeout-minutes: 5
     outputs:
       ios: ${{ steps.areas.outputs.ios }}
@@ -37,13 +38,35 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           ios=true backend=true
+          ios_paths='^(LociAR/|LociARTests/|LociARUITests/|LociAR\.xcodeproj/|Config/|project\.yml$|scripts/ci-ios\.sh$|scripts/list-ui-tests\.py$)'
+          ios_trigger="$ios_paths|^scripts/l10n/|^\.github/workflows/ci\.yml$"
           if [[ "$EVENT" != workflow_dispatch && -n "$BASE" && ! "$BASE" =~ ^0+$ ]] && \
              changed="$(git diff --name-only "$BASE...$HEAD" 2>/dev/null)" && [[ -n "$changed" ]]; then
-            ios_paths='^(LociAR/|LociARTests/|LociARUITests/|LociAR\.xcodeproj/|Config/|project\.yml$|scripts/ci-ios\.sh$|scripts/list-ui-tests\.py$)'
-            grep -qE "$ios_paths|^scripts/l10n/|^\.github/workflows/ci\.yml$" <<<"$changed" || ios=false
+            grep -qE "$ios_trigger" <<<"$changed" || ios=false
             grep -qvE "$ios_paths" <<<"$changed" || backend=false
+          fi
+          # On main, a cancelled or failed iOS run must not be skipped by later pushes that leave iOS files
+          # alone (16 Dec: a runner-capacity cancel left the UI-polish merge untested). The iOS diff therefore
+          # starts at the newest main commit whose iOS job actually passed; none found means run it.
+          if [[ "$EVENT" == push && "$ios" == false ]]; then
+            green=""
+            while read -r run_id sha; do
+              [[ -n "$run_id" ]] || continue
+              if gh api "repos/$REPO/actions/runs/$run_id/jobs?per_page=100" \
+                   --jq '.jobs[] | select(.name | startswith("iOS simulator")) | .conclusion' 2>/dev/null | grep -qx success; then
+                green="$sha"; break
+              fi
+            done < <(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=30" \
+                       --jq '.workflow_runs[] | "\(.id) \(.head_sha)"' 2>/dev/null || true)
+            if [[ -z "$green" ]] || ! git merge-base --is-ancestor "$green" "$HEAD" 2>/dev/null \
+               || ! since="$(git diff --name-only "$green...$HEAD" 2>/dev/null)" || grep -qE "$ios_trigger" <<<"$since"; then
+              ios=true
+            fi
+            echo "Last main commit with a passing iOS job: ${green:-none}"
           fi
           echo "ios=$ios" >> "$GITHUB_OUTPUT"
           echo "backend=$backend" >> "$GITHUB_OUTPUT"

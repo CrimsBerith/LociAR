@@ -1,3 +1,4 @@
+import AuthenticationServices
 import Foundation
 import FirebaseFunctions
 import XCTest
@@ -143,6 +144,27 @@ final class AppleSignInFailureTests: XCTestCase {
     func testCredentialAlreadyInUseIsRecognisedForTheGuestFallback() {
         XCTAssertTrue(AppleSignInFailure.isCredentialAlreadyInUse(authError(17025)))
         XCTAssertFalse(AppleSignInFailure.isCredentialAlreadyInUse(NSError(domain: "Other", code: 17025)))
+    }
+
+    func testIdentityTokenEmailIsReadForThePendingLink() {
+        XCTAssertEqual(AppleSignInFailure.email(inIdentityToken: "eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJodHRwczovL2FwcGxlaWQuYXBwbGUuY29tIiwiZW1haWwiOiJrYW5zK2FwcGxlQGV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWV9.sig"), "kans+apple@example.com")
+        XCTAssertNil(AppleSignInFailure.email(inIdentityToken: "eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJodHRwczovL2FwcGxlaWQuYXBwbGUuY29tIiwic3ViIjoieCJ9.sig"))
+        XCTAssertNil(AppleSignInFailure.email(inIdentityToken: "not-a-jwt"))
+    }
+
+    func testPendingAppleLinkMatchesTheAccountEmailOrAnUnknownOne() {
+        XCTAssertTrue(AppleSignInFailure.pendingLinkMatches(pendingEmail: "A@Example.com", accountEmail: "a@example.com"))
+        XCTAssertFalse(AppleSignInFailure.pendingLinkMatches(pendingEmail: "a@example.com", accountEmail: "b@example.com"))
+        XCTAssertTrue(AppleSignInFailure.pendingLinkMatches(pendingEmail: nil, accountEmail: "b@example.com"))
+    }
+
+    func testAppleSheetFailuresCarryACodeAndCancelIsSilent() {
+        let sheet = { (code: ASAuthorizationError.Code) in NSError(domain: ASAuthorizationError.errorDomain, code: code.rawValue) }
+        XCTAssertNil(AppleSignInFailure.authorization(sheet(.canceled)))
+        XCTAssertEqual(AppleSignInFailure.authorization(sheet(.unknown)), .appleUnavailable)
+        XCTAssertTrue(AppleSignInFailure.appleUnavailable.message.contains("apple_1000"))
+        XCTAssertEqual(AppleSignInFailure.authorization(sheet(.failed))?.code, "apple_1004")
+        XCTAssertTrue(AppleSignInFailure.isAccountExists(authError(17012)))
     }
 
     func testMessagesNeverCarryTheTokenAndOtherCarriesOnlyTheCode() {

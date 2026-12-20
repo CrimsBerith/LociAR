@@ -41,7 +41,6 @@
  "Anonim paylaş": "Anonym teilen",
  "App Store": "App Store",
  "Apple ile doğrula ve sil": "Mit Apple bestätigen und löschen",
- "Apple ile giriş tamamlanamadı.": "Die Anmeldung mit Apple konnte nicht abgeschlossen werden.",
  "Apple oturum izni geri alınamadı, hesabın silinmedi. Biraz sonra tekrar dene.": "Der Apple-Zugriff konnte nicht widerrufen werden. Dein Konto wurde nicht gelöscht. Versuche es gleich noch einmal.",
  "Arka planda paylaşılmaz. Kapatınca paylaşılan son konum silinir; notlarının konumu ve iOS konum izni değişmez.": "Im Hintergrund wird kein Standort geteilt. Beim Ausschalten wird der zuletzt geteilte Standort gelöscht; die Standorte deiner Notizen und die iOS-Standortberechtigung bleiben unverändert.",
  "Arka planda varış bildirimi için konum iznini Her zaman olarak ayarla.": "Stelle die Standortberechtigung auf Immer, um Ankunftsmitteilungen im Hintergrund zu erhalten.",
@@ -788,5 +787,6 @@
  "Yakınında bir not var": "Eine Notiz ist in der Nähe",
  "Yakınındaki notu kaçırma.": "Verpasse keine Notiz in deiner Nähe.",
  "Örnek": "Beispiel",
- "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Beispielnotiz: „Das WLAN-Passwort steht an der Kasse.“ Lies Notizen auf Karte und Entdecken von überall."
+ "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Beispielnotiz: „Das WLAN-Passwort steht an der Kasse.“ Lies Notizen auf Karte und Entdecken von überall.",
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "„Mit Apple anmelden“ konnte nicht gestartet werden. Prüfe, ob du oben in den iPhone-Einstellungen mit deinem Apple Account angemeldet bist, und versuche es erneut. (apple_1000)"
 }

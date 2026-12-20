@@ -41,7 +41,6 @@
  "Anonim paylaş": "المشاركة دون إظهار الاسم",
  "App Store": "App Store",
  "Apple ile doğrula ve sil": "تحقّق باستخدام Apple واحذف",
- "Apple ile giriş tamamlanamadı.": "فشل في إكمال تسجيل الدخول مع Apple.",
  "Apple oturum izni geri alınamadı, hesabın silinmedi. Biraz sonra tekrar dene.": "تعذّر إلغاء إذن Apple. لم يُحذف حسابك. حاول مجددًا بعد قليل.",
  "Arka planda paylaşılmaz. Kapatınca paylaşılan son konum silinir; notlarının konumu ve iOS konum izni değişmez.": "لا تتم مشاركة الموقع في الخلفية. يؤدي إيقاف هذا الخيار إلى حذف آخر موقع تمت مشاركته؛ ولا تتغير مواقع ملاحظاتك أو إذن الموقع في iOS.",
  "Arka planda varış bildirimi için konum iznini Her zaman olarak ayarla.": "اضبط إذن الموقع على دائمًا لإشعارات الوصول في الخلفية.",
@@ -788,5 +787,6 @@
  "Yakınında bir not var": "توجد ملاحظة بالقرب منك",
  "Yakınındaki notu kaçırma.": "لا تفوّت ملاحظة قريبة.",
  "Örnek": "مثال",
- "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "مثال على ملاحظة: «كلمة مرور Wi‑Fi عند الصندوق». اقرأ الملاحظات على الخريطة وفي الاستكشاف من أي مكان."
+ "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "مثال على ملاحظة: «كلمة مرور Wi‑Fi عند الصندوق». اقرأ الملاحظات على الخريطة وفي الاستكشاف من أي مكان.",
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "تعذّر بدء تسجيل الدخول باستخدام Apple. تأكد من تسجيل الدخول إلى حساب Apple في أعلى الإعدادات على iPhone، ثم حاول مرة أخرى. (apple_1000)"
 }

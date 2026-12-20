@@ -41,7 +41,6 @@
  "Anonim paylaş": "匿名分享",
  "App Store": "App Store",
  "Apple ile doğrula ve sil": "通过 Apple 验证并删除",
- "Apple ile giriş tamamlanamadı.": "无法完成 Apple 登录。",
  "Apple oturum izni geri alınamadı, hesabın silinmedi. Biraz sonra tekrar dene.": "无法撤销 Apple 授权，账号未被删除。请稍后重试。",
  "Arka planda paylaşılmaz. Kapatınca paylaşılan son konum silinir; notlarının konumu ve iOS konum izni değişmez.": "不会在后台分享位置。关闭后将删除上次分享的位置；笔记位置和 iOS 定位权限保持不变。",
  "Arka planda varış bildirimi için konum iznini Her zaman olarak ayarla.": "要在后台接收到达通知，请将定位权限设为始终。",
@@ -788,5 +787,6 @@
  "Yakınında bir not var": "附近有一条便签",
  "Yakınındaki notu kaçırma.": "别错过附近的便签。",
  "Örnek": "示例",
- "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "示例便签：“Wi-Fi 密码写在收银台。”无论身在何处，都能在地图和发现中阅读便签。"
+ "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "示例便签：“Wi-Fi 密码写在收银台。”无论身在何处，都能在地图和发现中阅读便签。",
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "无法启动“通过 Apple 登录”。请确认已在 iPhone“设置”顶部登录你的 Apple 账户，然后重试。(apple_1000)"
 }

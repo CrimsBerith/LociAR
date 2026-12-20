@@ -790,6 +790,12 @@
       "indexes": []
     },
     {
+      "collectionGroup": "map_read_quota",
+      "fieldPath": "expires_at",
+      "ttl": true,
+      "indexes": []
+    },
+    {
       "collectionGroup": "account_email_quota",
       "fieldPath": "expires_at",
       "ttl": true,

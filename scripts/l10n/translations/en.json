@@ -41,7 +41,6 @@
  "Anonim paylaş": "Share anonymously",
  "App Store": "App Store",
  "Apple ile doğrula ve sil": "Verify with Apple and delete",
- "Apple ile giriş tamamlanamadı.": "Failed to complete login with Apple.",
  "Apple oturum izni geri alınamadı, hesabın silinmedi. Biraz sonra tekrar dene.": "Apple access could not be revoked. Your account was not deleted. Try again shortly.",
  "Arka planda paylaşılmaz. Kapatınca paylaşılan son konum silinir; notlarının konumu ve iOS konum izni değişmez.": "Location is not shared in the background. Turning this off deletes the last shared location; your notes’ locations and iOS location permission stay the same.",
  "Arka planda varış bildirimi için konum iznini Her zaman olarak ayarla.": "Set location permission to Always for arrival notifications in the background.",
@@ -788,5 +787,6 @@
  "Yakınında bir not var": "A note is nearby",
  "Yakınındaki notu kaçırma.": "Don’t miss a nearby note.",
  "Örnek": "Example",
- "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Example note: “The Wi-Fi password is at the counter.” Read notes on Map and Discover from anywhere."
+ "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Example note: “The Wi-Fi password is at the counter.” Read notes on Map and Discover from anywhere.",
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Sign in with Apple couldn't start. Make sure you're signed in to your Apple Account at the top of Settings on your iPhone, then try again. (apple_1000)"
 }

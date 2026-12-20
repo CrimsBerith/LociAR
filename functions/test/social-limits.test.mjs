@@ -44,3 +44,22 @@ test('a comment ledger refuses past either window without counting the refusal',
   assert.equal(nextCommentQuota(full, now).allowed, false);
   assert.equal(nextCommentQuota(full, now + 86_400_000).allowed, true);
 });
+
+test('map-group pages: hour and day budgets, a refused page counts nowhere', async () => {
+  const { nextMapGroupQuota, MAP_GROUP_PAGE_LIMITS } = await import('../lib/limits.js');
+  const now = 9 * 86_400_000 + 60_000;
+  let state;
+  for (let i = 0; i < MAP_GROUP_PAGE_LIMITS.hour.max; i += 1) {
+    const step = nextMapGroupQuota(state, now);
+    assert.equal(step.allowed, true);
+    state = step.next;
+  }
+  const refused = nextMapGroupQuota(state, now);
+  assert.equal(refused.allowed, false);
+  assert.equal(refused.next.day.count, MAP_GROUP_PAGE_LIMITS.hour.max, 'a refused page adds nothing to the day');
+  assert.equal(nextMapGroupQuota(state, now + 3_600_000).allowed, true, 'the next hour opens again');
+  const full = { day: { window: Math.floor(now / 86_400_000), count: MAP_GROUP_PAGE_LIMITS.day.max } };
+  assert.equal(nextMapGroupQuota(full, now).allowed, false);
+  assert.equal(nextMapGroupQuota(full, now + 86_400_000).allowed, true);
+  assert.ok(MAP_GROUP_PAGE_LIMITS.day.max >= 5 * MAP_GROUP_PAGE_LIMITS.hour.max, 'a day holds several busy hours');
+});

@@ -41,7 +41,6 @@
  "Anonim paylaş": "Partager anonymement",
  "App Store": "App Store",
  "Apple ile doğrula ve sil": "Vérifier avec Apple et supprimer",
- "Apple ile giriş tamamlanamadı.": "Échec de la connexion avec Apple.",
  "Apple oturum izni geri alınamadı, hesabın silinmedi. Biraz sonra tekrar dene.": "L’accès Apple n’a pas pu être révoqué. Votre compte n’a pas été supprimé. Réessayez bientôt.",
  "Arka planda paylaşılmaz. Kapatınca paylaşılan son konum silinir; notlarının konumu ve iOS konum izni değişmez.": "La position n’est pas partagée en arrière-plan. Désactiver cette option supprime la dernière position partagée ; les emplacements de vos notes et l’autorisation de localisation iOS restent inchangés.",
  "Arka planda varış bildirimi için konum iznini Her zaman olarak ayarla.": "Réglez l’autorisation de localisation sur Toujours pour les notifications d’arrivée en arrière-plan.",
@@ -788,5 +787,6 @@
  "Yakınında bir not var": "Une note est à proximité",
  "Yakınındaki notu kaçırma.": "Ne manque aucune note à proximité.",
  "Örnek": "Exemple",
- "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Exemple de note : « Le mot de passe Wi-Fi est à la caisse. » Lis les notes sur Carte et Découvrir, où que tu sois."
+ "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Exemple de note : « Le mot de passe Wi-Fi est à la caisse. » Lis les notes sur Carte et Découvrir, où que tu sois.",
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Impossible de lancer « Se connecter avec Apple ». Vérifie que tu es connecté à ton compte Apple en haut des Réglages de l'iPhone, puis réessaie. (apple_1000)"
 }

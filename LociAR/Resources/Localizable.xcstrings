@@ -3509,79 +3509,79 @@
         }
       }
     },
-    "Apple ile giriş tamamlanamadı." : {
+    "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)" : {
       "extractionState" : "manual",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple ile giriş tamamlanamadı."
+            "value" : "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to complete login with Apple."
+            "value" : "Sign in with Apple couldn't start. Make sure you're signed in to your Apple Account at the top of Settings on your iPhone, then try again. (apple_1000)"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Anmeldung mit Apple konnte nicht abgeschlossen werden."
+            "value" : "„Mit Apple anmelden“ konnte nicht gestartet werden. Prüfe, ob du oben in den iPhone-Einstellungen mit deinem Apple Account angemeldet bist, und versuche es erneut. (apple_1000)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo completar el inicio de sesión con Apple."
+            "value" : "No se pudo iniciar «Iniciar sesión con Apple». Comprueba que has iniciado sesión con tu cuenta de Apple en la parte superior de Ajustes del iPhone e inténtalo de nuevo. (apple_1000)"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échec de la connexion avec Apple."
+            "value" : "Impossible de lancer « Se connecter avec Apple ». Vérifie que tu es connecté à ton compte Apple en haut des Réglages de l'iPhone, puis réessaie. (apple_1000)"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Falha ao concluir o login com a Apple."
+            "value" : "Não foi possível iniciar o Iniciar sessão com a Apple. Confirme que iniciou sessão na sua Conta Apple no topo dos Ajustes do iPhone e tente de novo. (apple_1000)"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось завершить вход в Apple."
+            "value" : "Не удалось начать вход с Apple. Убедитесь, что вы вошли в свой аккаунт Apple вверху Настроек iPhone, и попробуйте снова. (apple_1000)"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فشل في إكمال تسجيل الدخول مع Apple."
+            "value" : "تعذّر بدء تسجيل الدخول باستخدام Apple. تأكد من تسجيل الدخول إلى حساب Apple في أعلى الإعدادات على iPhone، ثم حاول مرة أخرى. (apple_1000)"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple के साथ लॉगिन पूरा करने में विफल."
+            "value" : "Apple से साइन इन शुरू नहीं हो सका। iPhone की सेटिंग्स में सबसे ऊपर अपने Apple खाते से साइन इन होना पक्का करें, फिर दोबारा कोशिश करें। (apple_1000)"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple এর সাথে লগইন সম্পূর্ণ করতে ব্যর্থ হয়েছে৷"
+            "value" : "Apple দিয়ে সাইন ইন শুরু করা যায়নি। iPhone-এর সেটিংসের একদম ওপরে আপনার Apple অ্যাকাউন্টে সাইন ইন করা আছে কিনা দেখে আবার চেষ্টা করুন। (apple_1000)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple でのサインインを完了できませんでした。"
+            "value" : "Appleでサインインを開始できませんでした。iPhoneの「設定」の一番上でApple Accountにサインインしているか確認して、もう一度お試しください。(apple_1000)"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法完成 Apple 登录。"
+            "value" : "无法启动“通过 Apple 登录”。请确认已在 iPhone“设置”顶部登录你的 Apple 账户，然后重试。(apple_1000)"
           }
         }
       }
