@@ -23,7 +23,7 @@ export default function PrivacyPage() {
 
       <h2>İşlenen veriler</h2>
       <ul>
-        <li><strong>Kimlik ve iletişim:</strong> Apple ile Giriş kimliği veya e-posta adresi, kullanıcı adı, görünen ad, profil fotoğrafı.</li>
+        <li><strong>Kimlik ve iletişim:</strong> Apple ile Giriş veya Google ile Giriş kimliği ya da e-posta adresi, kullanıcı adı, görünen ad, profil fotoğrafı. Google ile girişte Google&apos;dan yalnız hesap kimliğiniz, adınız ve e-posta adresiniz alınır; Google şifrenizi görmeyiz.</li>
         <li><strong>Konum:</strong> uygulama açıkken, yakındaki içerikleri göstermek ve paylaştığınız içeriğin konumunu kaydetmek için
           (hassas konum; AR konumlandırma gerektiğinde iOS geçici hassas konum izni ister).</li>
         <li><strong>Kamera:</strong> yalnızca AR yerleşimi için kullanılır; kamera görüntüsü kaydedilmez. Gönderiler metin

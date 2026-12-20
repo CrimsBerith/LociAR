@@ -22,7 +22,7 @@ export default function PrivacyPageEn() {
 
       <h2>Data we process</h2>
       <ul>
-        <li><strong>Identity:</strong> Sign in with Apple identifier or email address, username, display name, profile photo.</li>
+        <li><strong>Identity:</strong> Sign in with Apple or Sign in with Google identifier, or email address, username, display name, profile photo. With Google we receive only your account identifier, name and email address; we never see your Google password.</li>
         <li><strong>Location:</strong> while the app is in use, to show nearby content and store where you place a post (precise
           location; iOS asks for temporary precise location when AR positioning needs it).</li>
         <li><strong>Camera:</strong> used only for AR placement; the camera feed is not recorded. Posts are text

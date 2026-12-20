@@ -769,8 +769,6 @@
  "“%@” silinsin mi?": "要删除“%@”吗？",
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "其中的笔记不会被删除，只会从此收藏集中移除。此操作无法撤销。",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "此版本的 LociDrop 已不再受支持。请前往 App Store 更新后继续。",
- "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "你已有使用 %@ 的账户。请用邮箱和密码登录，通过 Apple 登录将关联到该账户。",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "你已有使用此 Apple ID 邮箱的账户。请用邮箱和密码登录，通过 Apple 登录将关联到该账户。",
  "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "短时间内请求的邮件过多。请稍后再试。",
  "Etkileşimler için not konumunda olmalısın.": "互动前请到笔记所在位置。",
  "Haritada ve Keşfet’te oku. Konum izni gerekmez.": "在地图和发现页阅读，无需位置权限。",
@@ -788,5 +786,13 @@
  "Yakınındaki notu kaçırma.": "别错过附近的便签。",
  "Örnek": "示例",
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "示例便签：“Wi-Fi 密码写在收银台。”无论身在何处，都能在地图和发现中阅读便签。",
- "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "无法启动“通过 Apple 登录”。请确认已在 iPhone“设置”顶部登录你的 Apple 账户，然后重试。(apple_1000)"
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "无法启动“通过 Apple 登录”。请确认已在 iPhone“设置”顶部登录你的 Apple 账户，然后重试。(apple_1000)",
+ "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "你已有使用 %@ 的账户。请用之前的方式登录；你的 %@ 登录将关联到该账户。",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "你已有使用此邮箱的账户。请用之前的方式登录；你的 %@ 登录将关联到该账户。",
+ "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "要删除账户，请再次通过 Google 验证。",
+ "Google ile kaydol": "通过 Google 注册",
+ "Google ile devam et": "通过 Google 继续",
+ "Google ile doğrula ve sil": "通过 Google 验证并删除",
+ "Google ile giriş şu anda kapalı. E-posta ile giriş yapabilirsin.": "“通过 Google 登录”目前已关闭。你可以使用邮箱登录。",
+ "Google ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)": "无法完成通过 Google 登录。请重试。(%@)"
 }

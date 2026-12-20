@@ -769,8 +769,6 @@
  "“%@” silinsin mi?": "“%@” মুছবেন?",
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "এর ভেতরের নোটগুলো মুছে যাবে না; শুধু এই সংগ্রহ থেকে সরানো হবে। এটি আর ফেরানো যাবে না।",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "LociDrop-এর এই সংস্করণ আর সমর্থিত নয়। চালিয়ে যেতে App Store থেকে আপডেট করুন।",
- "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "%@ দিয়ে আপনার আগে থেকেই একটি অ্যাকাউন্ট আছে। ইমেল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন; Apple দিয়ে সাইন ইন এই অ্যাকাউন্টের সাথে যুক্ত হবে।",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "এই Apple ID-এর ইমেল দিয়ে আপনার আগে থেকেই একটি অ্যাকাউন্ট আছে। ইমেল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন; Apple দিয়ে সাইন ইন এই অ্যাকাউন্টের সাথে যুক্ত হবে।",
  "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "অল্প সময়ে অনেক বেশি ইমেল চাওয়া হয়েছে। একটু পরে আবার চেষ্টা করুন।",
  "Etkileşimler için not konumunda olmalısın.": "নোটটির সঙ্গে ইন্টারঅ্যাক্ট করতে আপনাকে এর অবস্থানে থাকতে হবে।",
  "Haritada ve Keşfet’te oku. Konum izni gerekmez.": "মানচিত্র ও আবিষ্কার বিভাগে নোট পড়ুন। এর জন্য অবস্থানের অনুমতি লাগবে না।",
@@ -788,5 +786,13 @@
  "Yakınındaki notu kaçırma.": "কাছের কোনো নোট যেন বাদ না যায়।",
  "Örnek": "উদাহরণ",
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "উদাহরণ নোট: “Wi-Fi পাসওয়ার্ড কাউন্টারে আছে।” যেকোনো জায়গা থেকে মানচিত্র ও আবিষ্কারে নোট পড়ুন।",
- "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Apple দিয়ে সাইন ইন শুরু করা যায়নি। iPhone-এর সেটিংসের একদম ওপরে আপনার Apple অ্যাকাউন্টে সাইন ইন করা আছে কিনা দেখে আবার চেষ্টা করুন। (apple_1000)"
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Apple দিয়ে সাইন ইন শুরু করা যায়নি। iPhone-এর সেটিংসের একদম ওপরে আপনার Apple অ্যাকাউন্টে সাইন ইন করা আছে কিনা দেখে আবার চেষ্টা করুন। (apple_1000)",
+ "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "%@ দিয়ে আপনার একটি অ্যাকাউন্ট আগে থেকেই আছে। আগের মতো সেখানে সাইন ইন করুন; আপনার %@ সাইন-ইন তার সঙ্গে যুক্ত হবে।",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "এই ইমেল দিয়ে আপনার একটি অ্যাকাউন্ট আগে থেকেই আছে। আগের মতো সেখানে সাইন ইন করুন; আপনার %@ সাইন-ইন তার সঙ্গে যুক্ত হবে।",
+ "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "অ্যাকাউন্ট মুছতে Google দিয়ে আবার যাচাই করুন।",
+ "Google ile kaydol": "Google দিয়ে সাইন আপ করুন",
+ "Google ile devam et": "Google দিয়ে চালিয়ে যান",
+ "Google ile doğrula ve sil": "Google দিয়ে যাচাই করে মুছুন",
+ "Google ile giriş şu anda kapalı. E-posta ile giriş yapabilirsin.": "Google দিয়ে সাইন ইন এখন বন্ধ আছে। আপনি ইমেল দিয়ে সাইন ইন করতে পারেন।",
+ "Google ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)": "Google দিয়ে সাইন ইন সম্পন্ন করা যায়নি। আবার চেষ্টা করুন। (%@)"
 }

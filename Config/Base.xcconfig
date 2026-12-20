@@ -14,6 +14,9 @@ LOCIAR_EMULATOR_FIRESTORE_PORT = 8080
 LOCIAR_APPCHECK_DEBUG_TOKEN =
 LOCIAR_APPCHECK_DEBUG_TOKEN_DEBUG_ONLY =
 LOCIAR_APPCHECK_DEBUG_TOKEN_DEBUG_ONLY[config=Debug] = $(LOCIAR_APPCHECK_DEBUG_TOKEN)
+// Sign in with Google: the iOS OAuth client ID (CLIENT_ID in GoogleService-Info.plist once the Google
+// provider is enabled in Firebase Auth). Empty hides the Google button. Set it in Config/Local.xcconfig.
+LOCIAR_GOOGLE_CLIENT_ID =
 LOCIAR_PRIVACY_URL = https:/$()/locidrop.com/privacy
 LOCIAR_TERMS_URL = https:/$()/locidrop.com/terms
 LOCIAR_SUPPORT_URL = https:/$()/locidrop.com/support

@@ -769,8 +769,6 @@
  "“%@” silinsin mi?": "„%@“ löschen?",
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "Die Notizen darin werden nicht gelöscht, nur aus dieser Sammlung entfernt. Das kann nicht rückgängig gemacht werden.",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "Diese Version von LociDrop wird nicht mehr unterstützt. Aktualisiere sie im App Store, um fortzufahren.",
- "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Mit %@ gibt es bereits ein Konto. Melde dich mit E-Mail und Passwort an; „Mit Apple anmelden“ wird dann damit verknüpft.",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Mit der E-Mail dieser Apple-ID gibt es bereits ein Konto. Melde dich mit E-Mail und Passwort an; „Mit Apple anmelden“ wird dann damit verknüpft.",
  "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "In kurzer Zeit wurden zu viele E-Mails angefordert. Versuche es etwas später erneut.",
  "Etkileşimler için not konumunda olmalısın.": "Du musst dich am Standort der Notiz befinden, um mit ihr zu interagieren.",
  "Haritada ve Keşfet’te oku. Konum izni gerekmez.": "Lies Notizen auf der Karte und unter Entdecken. Dafür ist kein Standortzugriff nötig.",
@@ -788,5 +786,13 @@
  "Yakınındaki notu kaçırma.": "Verpasse keine Notiz in deiner Nähe.",
  "Örnek": "Beispiel",
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Beispielnotiz: „Das WLAN-Passwort steht an der Kasse.“ Lies Notizen auf Karte und Entdecken von überall.",
- "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "„Mit Apple anmelden“ konnte nicht gestartet werden. Prüfe, ob du oben in den iPhone-Einstellungen mit deinem Apple Account angemeldet bist, und versuche es erneut. (apple_1000)"
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "„Mit Apple anmelden“ konnte nicht gestartet werden. Prüfe, ob du oben in den iPhone-Einstellungen mit deinem Apple Account angemeldet bist, und versuche es erneut. (apple_1000)",
+ "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "Für %@ hast du bereits ein Konto. Melde dich so an wie zuvor; deine Anmeldung mit %@ wird damit verknüpft.",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "Für diese E-Mail hast du bereits ein Konto. Melde dich so an wie zuvor; deine Anmeldung mit %@ wird damit verknüpft.",
+ "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "Um dein Konto zu löschen, bestätige dich erneut mit Google.",
+ "Google ile kaydol": "Mit Google registrieren",
+ "Google ile devam et": "Weiter mit Google",
+ "Google ile doğrula ve sil": "Mit Google bestätigen und löschen",
+ "Google ile giriş şu anda kapalı. E-posta ile giriş yapabilirsin.": "„Mit Google anmelden“ ist gerade deaktiviert. Du kannst dich mit E-Mail anmelden.",
+ "Google ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)": "Die Anmeldung mit Google konnte nicht abgeschlossen werden. Versuche es erneut. (%@)"
 }

@@ -8,8 +8,8 @@ export const LEGAL_ENTITY = {
   /** Crash reports are kept by Firebase Crashlytics for 90 days. */
   crashRetentionDays: 90,
   /** Terms and support pages. */
-  updatedTr: '13 Kasım 2026',
-  updatedEn: '13 November 2026',
+  updatedTr: '20 Aralık 2026',
+  updatedEn: '20 December 2026',
   /** Privacy pages change on their own schedule (16 Nov: MetricKit performance summaries). */
   privacyUpdatedTr: '20 Aralık 2026',
   privacyUpdatedEn: '20 December 2026',

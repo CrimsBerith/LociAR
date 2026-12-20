@@ -173,3 +173,82 @@ final class AppleSignInFailureTests: XCTestCase {
         XCTAssertFalse(AppleSignInFailure.providerDisabled.message.isEmpty)
     }
 }
+
+/// Sign in with Google without the SDK: OAuth 2.0 for native apps with PKCE (20 Dec 2026).
+final class GoogleSignInTests: XCTestCase {
+    private let client = GoogleOAuthClient(clientID: "123456789012-abcdef0123456789.apps.googleusercontent.com")!
+
+    func testClientIDIsValidatedAndTheRedirectUsesTheReversedID() {
+        XCTAssertNil(GoogleOAuthClient(clientID: nil))
+        XCTAssertNil(GoogleOAuthClient(clientID: ""))
+        XCTAssertNil(GoogleOAuthClient(clientID: "$(LOCIAR_GOOGLE_CLIENT_ID)"))
+        XCTAssertNil(GoogleOAuthClient(clientID: "https://evil.example/x.apps.googleusercontent.com"))
+        XCTAssertEqual(client.redirectScheme, "com.googleusercontent.apps.123456789012-abcdef0123456789")
+        XCTAssertEqual(client.redirectURI, "com.googleusercontent.apps.123456789012-abcdef0123456789:/oauthredirect")
+    }
+
+    func testAuthorizationURLAsksForACodeWithPKCEAndState() throws {
+        let url = client.authorizationURL(state: "s1", codeChallenge: "c1", loginHint: "a@example.com")
+        XCTAssertEqual(url.host, "accounts.google.com")
+        let items = Dictionary(uniqueKeysWithValues: (URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []).map { ($0.name, $0.value ?? "") })
+        XCTAssertEqual(items["client_id"], client.clientID)
+        XCTAssertEqual(items["redirect_uri"], client.redirectURI)
+        XCTAssertEqual(items["response_type"], "code")
+        XCTAssertEqual(items["scope"], "openid email profile")
+        XCTAssertEqual(items["code_challenge"], "c1")
+        XCTAssertEqual(items["code_challenge_method"], "S256")
+        XCTAssertEqual(items["state"], "s1")
+        XCTAssertEqual(items["login_hint"], "a@example.com")
+        XCTAssertNil(items["client_secret"])
+    }
+
+    func testCallbackNeedsTheSameStateAndTreatsADeniedConsentAsCancel() throws {
+        let scheme = client.redirectScheme
+        XCTAssertEqual(try client.authorizationCode(from: URL(string: "\(scheme):/oauthredirect?state=s1&code=abc")!, expectedState: "s1"), "abc")
+        XCTAssertThrowsError(try client.authorizationCode(from: URL(string: "\(scheme):/oauthredirect?state=other&code=abc")!, expectedState: "s1")) {
+            XCTAssertEqual($0 as? GoogleSignInError, .stateMismatch)
+        }
+        XCTAssertThrowsError(try client.authorizationCode(from: URL(string: "\(scheme):/oauthredirect?error=access_denied&state=s1")!, expectedState: "s1")) {
+            XCTAssertEqual($0 as? GoogleSignInError, .cancelled)
+        }
+        XCTAssertThrowsError(try client.authorizationCode(from: URL(string: "otherapp:/oauthredirect?state=s1&code=abc")!, expectedState: "s1"))
+    }
+
+    func testTokenRequestIsAFormPostWithTheVerifierAndNoSecret() throws {
+        let request = client.tokenRequest(code: "4/0Ab+c", verifier: "v1")
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.url?.absoluteString, "https://oauth2.googleapis.com/token")
+        let body = String(decoding: request.httpBody ?? Data(), as: UTF8.self)
+        XCTAssertTrue(body.contains("grant_type=authorization_code"))
+        XCTAssertTrue(body.contains("code_verifier=v1"))
+        XCTAssertTrue(body.contains("code=4/0Ab%2bc"), body)
+        XCTAssertFalse(body.contains("client_secret"))
+    }
+
+    func testTokenResponseNeedsBothTokens() throws {
+        let tokens = try GoogleOAuthClient.tokens(from: Data(#"{"id_token":"i","access_token":"a","expires_in":3599}"#.utf8))
+        XCTAssertEqual(tokens.idToken, "i")
+        XCTAssertEqual(tokens.accessToken, "a")
+        XCTAssertThrowsError(try GoogleOAuthClient.tokens(from: Data(#"{"access_token":"a"}"#.utf8)))
+        XCTAssertThrowsError(try GoogleOAuthClient.tokens(from: Data("not json".utf8)))
+    }
+
+    func testPKCEChallengeIsTheS256OfTheVerifier() {
+        // base64url(SHA-256(verifier)) without padding, computed independently.
+        XCTAssertEqual(GooglePKCE.challenge(for: "dBjftJeZ4CVP-mJ92K27uhbUJU1p1r_wW1gFWFOEjXk"), "ngF5GsXcbwljx6u133FFr3Xht9xooA_DuaX_3QwODtc")
+        let verifier = GooglePKCE.verifier()
+        XCTAssertEqual(verifier.count, 64)
+        XCTAssertNil(verifier.rangeOfCharacter(from: CharacterSet(charactersIn: "+/=")))
+        XCTAssertNotEqual(verifier, GooglePKCE.verifier())
+    }
+
+    func testGoogleFailuresCarryACodeAndCancelIsSilent() {
+        XCTAssertNil(GoogleSignInFailure.classify(GoogleSignInError.cancelled))
+        XCTAssertNil(GoogleSignInFailure.classify(CancellationError()))
+        XCTAssertEqual(GoogleSignInFailure.classify(GoogleSignInError.network), .network)
+        XCTAssertEqual(GoogleSignInFailure.classify(GoogleSignInError.denied("invalid_client"))?.code, "google_invalid_client")
+        XCTAssertEqual(GoogleSignInFailure.classify(NSError(domain: AppleSignInFailure.authErrorDomain, code: 17006)), .providerDisabled)
+        XCTAssertTrue(GoogleSignInFailure.other(code: "auth_17999").message.contains("auth_17999"))
+    }
+}
+

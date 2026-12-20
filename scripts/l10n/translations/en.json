@@ -769,8 +769,6 @@
  "“%@” silinsin mi?": "Delete “%@”?",
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "The notes inside aren't deleted; they're only removed from this collection. This can't be undone.",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "This version of LociDrop is no longer supported. Update from the App Store to continue.",
- "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "You already have an account with %@. Sign in with your email and password; Sign in with Apple will be linked to it.",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "You already have an account with this Apple ID's email. Sign in with your email and password; Sign in with Apple will be linked to it.",
  "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "Too many emails were requested in a short time. Try again a little later.",
  "Etkileşimler için not konumunda olmalısın.": "You need to be at the note to interact.",
  "Haritada ve Keşfet’te oku. Konum izni gerekmez.": "Read on the map and Discover. No location permission needed.",
@@ -788,5 +786,13 @@
  "Yakınındaki notu kaçırma.": "Don’t miss a nearby note.",
  "Örnek": "Example",
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Example note: “The Wi-Fi password is at the counter.” Read notes on Map and Discover from anywhere.",
- "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Sign in with Apple couldn't start. Make sure you're signed in to your Apple Account at the top of Settings on your iPhone, then try again. (apple_1000)"
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Sign in with Apple couldn't start. Make sure you're signed in to your Apple Account at the top of Settings on your iPhone, then try again. (apple_1000)",
+ "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "You already have an account with %@. Sign in to it the way you did before; your %@ sign-in will be linked to it.",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "You already have an account with this email. Sign in to it the way you did before; your %@ sign-in will be linked to it.",
+ "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "To delete your account, verify again with Google.",
+ "Google ile kaydol": "Sign up with Google",
+ "Google ile devam et": "Continue with Google",
+ "Google ile doğrula ve sil": "Verify with Google and delete",
+ "Google ile giriş şu anda kapalı. E-posta ile giriş yapabilirsin.": "Sign in with Google is turned off right now. You can sign in with email.",
+ "Google ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)": "Couldn't complete sign-in with Google. Try again. (%@)"
 }

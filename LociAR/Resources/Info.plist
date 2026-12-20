@@ -91,6 +91,8 @@
   <string>$(LOCIAR_APPCHECK_DEBUG_TOKEN_DEBUG_ONLY)</string>
   <key>LOCIAR_APPLE_AUTH_ENABLED</key>
   <true/>
+  <key>LOCIAR_GOOGLE_CLIENT_ID</key>
+  <string>$(LOCIAR_GOOGLE_CLIENT_ID)</string>
   <key>LOCIAR_PRIVACY_URL</key>
   <string>$(LOCIAR_PRIVACY_URL)</string>
   <key>LOCIAR_TERMS_URL</key>

@@ -225,6 +225,10 @@ private struct AccountDeletionView: View {
                         Button("Apple ile doğrula ve sil", role: .destructive) { Task { await submit() } }
                             .disabled(isWorking || deletionAccepted)
                             .accessibilityIdentifier("account-delete-confirm")
+                    } else if method == .google {
+                        Button("Google ile doğrula ve sil", role: .destructive) { Task { await submit() } }
+                            .disabled(isWorking || deletionAccepted)
+                            .accessibilityIdentifier("account-delete-confirm")
                     } else if method == .password {
                         Button("Doğrula ve sil", role: .destructive) { Task { await submit() } }
                             .disabled(isWorking || deletionAccepted || password.isEmpty)

@@ -25,6 +25,7 @@ protocol AuthRepository: Sendable {
     func verifyEmailOTP(email: String, code: String) async throws -> LociUser
     func completeAuthCallback(_ url: URL) async throws -> LociUser?
     func signInWithApple(identityToken: String, nonce: String?, fullName: String?) async throws -> LociUser
+    func signInWithGoogle(idToken: String, accessToken: String) async throws -> LociUser
     func signOut() async
     func accountDeletionMethod() async throws -> AccountDeletionMethod
     func deleteAccount(password: String?, expectedUserID: UUID) async throws
@@ -33,6 +34,7 @@ protocol AuthRepository: Sendable {
 extension AuthRepository {
     func cachedSessionUser() async -> LociUser? { nil }
     func signInAnonymously() async throws -> LociUser { throw AuthFlowError.unsupported }
+    func signInWithGoogle(idToken: String, accessToken: String) async throws -> LociUser { throw AuthFlowError.unsupported }
     func updateProfile(handle: String, avatar: AvatarChoice) async throws -> LociUser {
         try await updateProfile(handle: handle, avatar: avatar, bio: nil)
     }
@@ -57,12 +59,14 @@ struct AuthSignUpResult: Sendable {
 
 enum AccountDeletionMethod: Equatable, Sendable {
     case apple
+    case google
     case password
     case anonymous
 
-    static func resolve(providerIDs: [String], email: String?) throws -> Self {
+    static func resolve(providerIDs: [String], email: String?, googleAvailable: Bool = GoogleOAuthClient.configured != nil) throws -> Self {
         // Linked Apple accounts must also revoke the Apple grant.
         if providerIDs.contains("apple.com") { return .apple }
+        if providerIDs.contains("google.com"), googleAvailable { return .google }
         if providerIDs.contains("password"), let email, !email.isEmpty { return .password }
         throw AuthFlowError.unsupported
     }
@@ -86,9 +90,10 @@ enum AuthFlowError: LocalizedError, Sendable {
     case reauthenticationCancelled
     case deletionPending
     case bioTooLong
-    /// Apple returned an email that already belongs to an email/password account ("link accounts that use
-    /// the same email" in Firebase Auth). The Apple credential is kept; signing in with the password links it.
-    case appleAccountExists(email: String?)
+    /// Apple or Google returned an email that already belongs to another sign-in method ("link accounts that
+    /// use the same email" in Firebase Auth). The credential is kept; signing in to that account links it.
+    case accountExists(provider: String, email: String?)
+    case googleReauthenticationRequired
     case emailRateLimited
 
     var errorDescription: String? {
@@ -129,9 +134,11 @@ enum AuthFlowError: LocalizedError, Sendable {
             String(localized: "Hakkında metni çok uzun. Kısaltıp tekrar dene.")
         case .emailRateLimited:
             String(localized: "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.")
-        case .appleAccountExists(let email):
-            email.map { String(localized: "\($0) adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.") }
-                ?? String(localized: "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.")
+        case .accountExists(let provider, let email):
+            email.map { String(localized: "\($0) adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; \(provider) ile girişin bu hesaba bağlanır.") }
+                ?? String(localized: "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; \(provider) ile girişin bu hesaba bağlanır.")
+        case .googleReauthenticationRequired:
+            String(localized: "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.")
         }
     }
 }
@@ -145,9 +152,9 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
     private var hydratedUsers: [String: LociUser] = [:]
     private var hydratedAt: [String: TimeInterval] = [:]
     private var hydratedTerms: [String: String] = [:]
-    /// Apple credential refused because its email already has a password account; linked after that
-    /// account signs in with the same email (memory only, this launch).
-    private var pendingAppleLink: (credential: AuthCredential, email: String?)?
+    /// Apple or Google credential refused because its email already has another sign-in method; linked after
+    /// that account signs in (memory only, this launch).
+    private var pendingLink: (credential: AuthCredential, email: String?)?
 
     init(functionsRegion: String) {
         callables = CallableClient(region: functionsRegion)
@@ -315,21 +322,22 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
             try? await sendVerificationEmail(to: user)
             throw AuthFlowError.emailNotVerified
         }
-        await linkPendingApple(to: user)
+        await linkPending(to: user)
         return try await establish(user)
     }
 
-    /// Links the Apple credential kept from a refused Apple sign-in when the account that just signed in
-    /// has the same email. A failure only means the next Apple sign-in asks for the password again.
-    private func linkPendingApple(to user: User) async {
-        guard let pending = userCacheLock.withLock({ pendingAppleLink }) else { return }
-        userCacheLock.withLock { pendingAppleLink = nil }
-        // An unknown email (Firebase and the token both left it out) still links: the person tried Apple and
-        // then signed in to this account themselves in the same launch.
-        guard AppleSignInFailure.pendingLinkMatches(pendingEmail: pending.email, accountEmail: user.email),
-              !user.providerData.contains(where: { $0.providerID == "apple.com" }) else { return }
+    /// Links the Apple or Google credential kept from a refused sign-in when the account that just signed in
+    /// has the same email. A failure only means the next attempt asks again.
+    private func linkPending(to user: User) async {
+        guard let pending = userCacheLock.withLock({ pendingLink }) else { return }
+        // An unknown email (Firebase and the token both left it out) still links: the person tried that method
+        // and then signed in to this account themselves in the same launch.
+        guard AppleSignInFailure.pendingLinkMatches(pendingEmail: pending.email, accountEmail: user.email) else { return }
+        userCacheLock.withLock { pendingLink = nil }
+        let provider = pending.credential.provider
+        guard !user.providerData.contains(where: { $0.providerID == provider }) else { return }
         do { _ = try await user.link(with: pending.credential) }
-        catch { Self.logger.error("apple_link_failed:\((error as NSError).code, privacy: .public)") }
+        catch { Self.logger.error("provider_link_failed:\(provider, privacy: .public):\((error as NSError).code, privacy: .public)") }
     }
 
     func signInAnonymously() async throws -> LociUser {
@@ -484,30 +492,47 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
                 // the device): sign in to that account instead of failing. Firebase hands back a fresh
                 // credential, because the Apple token was consumed by the link attempt.
                 let existing = error.userInfo[AuthErrors.userInfoUpdatedCredentialKey] as? AuthCredential ?? credential
-                result = try await signInKeepingApple(existing, tokenEmail: AppleSignInFailure.email(inIdentityToken: identityToken))
+                result = try await signInKeepingLink(existing, providerName: "Apple", tokenEmail: AppleSignInFailure.email(inIdentityToken: identityToken))
             }
-        } else { result = try await signInKeepingApple(credential, tokenEmail: AppleSignInFailure.email(inIdentityToken: identityToken)) }
+        } else { result = try await signInKeepingLink(credential, providerName: "Apple", tokenEmail: AppleSignInFailure.email(inIdentityToken: identityToken)) }
+        await linkPending(to: result.user)
         let name = fullName?.trimmingCharacters(in: .whitespacesAndNewlines)
         return try await establish(result.user, displayName: (name?.isEmpty ?? true) ? nil : name)
     }
 
-    /// Firebase refuses an Apple sign-in whose email already belongs to a password account (17012). Keep the
-    /// credential it hands back and ask for that account's password; `signIn(email:password:)` links it.
-    /// With email enumeration protection Firebase may leave the email out of the error, so the email Apple
-    /// put in the identity token is the fallback.
-    private func signInKeepingApple(_ credential: AuthCredential, tokenEmail: String?) async throws -> AuthDataResult {
+    func signInWithGoogle(idToken: String, accessToken: String) async throws -> LociUser {
+        let credential = GoogleAuthProvider.credential(withIDToken: idToken, accessToken: accessToken)
+        let tokenEmail = AppleSignInFailure.email(inIdentityToken: idToken)
+        let result: AuthDataResult
+        if let anonymous = Auth.auth().currentUser, anonymous.isAnonymous {
+            do {
+                result = try await anonymous.link(with: credential)
+            } catch let error as NSError where AppleSignInFailure.isCredentialAlreadyInUse(error) {
+                let existing = error.userInfo[AuthErrors.userInfoUpdatedCredentialKey] as? AuthCredential ?? credential
+                result = try await signInKeepingLink(existing, providerName: "Google", tokenEmail: tokenEmail)
+            }
+        } else { result = try await signInKeepingLink(credential, providerName: "Google", tokenEmail: tokenEmail) }
+        await linkPending(to: result.user)
+        return try await establish(result.user)
+    }
+
+    /// Firebase refuses an Apple or Google sign-in whose email already belongs to another sign-in method (17012).
+    /// Keep the credential it hands back and ask the person to sign in to that account; the next successful
+    /// sign-in with the same email links it. With email enumeration protection Firebase may leave the email
+    /// out of the error, so the email in the identity token is the fallback.
+    private func signInKeepingLink(_ credential: AuthCredential, providerName: String, tokenEmail: String?) async throws -> AuthDataResult {
         do { return try await Auth.auth().signIn(with: credential) }
         catch let error as NSError where AppleSignInFailure.isAccountExists(error) {
             let email = error.userInfo[AuthErrors.userInfoEmailKey] as? String ?? tokenEmail
             if let updated = error.userInfo[AuthErrors.userInfoUpdatedCredentialKey] as? AuthCredential {
-                userCacheLock.withLock { pendingAppleLink = (updated, email) }
+                userCacheLock.withLock { pendingLink = (updated, email) }
             }
-            throw AuthFlowError.appleAccountExists(email: email)
+            throw AuthFlowError.accountExists(provider: providerName, email: email)
         }
     }
 
     func signOut() async {
-        userCacheLock.withLock { hydratedUsers.removeAll(); hydratedAt.removeAll(); hydratedTerms.removeAll(); pendingAppleLink = nil }
+        userCacheLock.withLock { hydratedUsers.removeAll(); hydratedAt.removeAll(); hydratedTerms.removeAll(); pendingLink = nil }
         UserDefaults.standard.removeObject(forKey: Self.establishedUIDKey)
         try? Auth.auth().signOut()
     }
@@ -586,6 +611,17 @@ private final class FirebaseAccountDeletionClient: AccountDeletionClient {
             try assertCurrentSession()
             credential = OAuthProvider.appleCredential(withIDToken: authorization.identityToken, rawNonce: authorization.rawNonce, fullName: nil)
             appleCode = authorization.authorizationCode
+        case .google:
+            guard let client = GoogleOAuthClient.configured else { throw AuthFlowError.googleReauthenticationRequired }
+            let tokens: GoogleTokens
+            do { tokens = try await GoogleWebSignIn.tokens(client: client, loginHint: user.email) }
+            catch GoogleSignInError.cancelled { throw AuthFlowError.reauthenticationCancelled }
+            catch is CancellationError { throw AuthFlowError.reauthenticationCancelled }
+            catch { throw AuthFlowError.googleReauthenticationRequired }
+            try Task.checkCancellation()
+            try assertCurrentSession()
+            credential = GoogleAuthProvider.credential(withIDToken: tokens.idToken, accessToken: tokens.accessToken)
+            appleCode = nil
         case .password:
             guard let email = user.email, let password, !password.isEmpty else { throw AuthFlowError.passwordRequired }
             credential = EmailAuthProvider.credential(withEmail: email, password: password)
@@ -828,6 +864,219 @@ enum AppleSignInFailure: Equatable, Sendable {
             String(localized: "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)")
         case .invalidToken, .other:
             String(format: String(localized: "Apple ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)"), code)
+        }
+    }
+}
+
+// MARK: - Sign in with Google
+
+/// The iOS OAuth client used for Sign in with Google. Google's OAuth 2.0 flow for native apps runs in
+/// ASWebAuthenticationSession with an authorization code and PKCE; an iOS client has no secret, and its
+/// reversed client ID is the redirect scheme, so no Google SDK and no Info.plist URL type are needed.
+struct GoogleOAuthClient: Equatable, Sendable {
+    let clientID: String
+
+    nonisolated init?(clientID raw: String?) {
+        guard let id = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
+              id.range(of: #"^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$"#, options: .regularExpression) != nil else { return nil }
+        clientID = id
+    }
+
+    /// `LOCIAR_GOOGLE_CLIENT_ID` from Info.plist (Config/Local.xcconfig); nil when Google is not set up.
+    nonisolated static var configured: GoogleOAuthClient? {
+        GoogleOAuthClient(clientID: Bundle.main.object(forInfoDictionaryKey: "LOCIAR_GOOGLE_CLIENT_ID") as? String)
+    }
+
+    nonisolated var redirectScheme: String {
+        "com.googleusercontent.apps." + clientID.replacingOccurrences(of: ".apps.googleusercontent.com", with: "")
+    }
+
+    nonisolated var redirectURI: String { "\(redirectScheme):/oauthredirect" }
+
+    nonisolated func authorizationURL(state: String, codeChallenge: String, loginHint: String? = nil) -> URL {
+        var components = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")!
+        var items = [
+            URLQueryItem(name: "client_id", value: clientID),
+            URLQueryItem(name: "redirect_uri", value: redirectURI),
+            URLQueryItem(name: "response_type", value: "code"),
+            URLQueryItem(name: "scope", value: "openid email profile"),
+            URLQueryItem(name: "code_challenge", value: codeChallenge),
+            URLQueryItem(name: "code_challenge_method", value: "S256"),
+            URLQueryItem(name: "state", value: state),
+            URLQueryItem(name: "prompt", value: "select_account"),
+        ]
+        if let loginHint, !loginHint.isEmpty { items.append(URLQueryItem(name: "login_hint", value: loginHint)) }
+        components.queryItems = items
+        return components.url!
+    }
+
+    /// The code from Google's redirect. A refused consent counts as cancelled; any other error or a
+    /// different `state` is refused.
+    nonisolated func authorizationCode(from callback: URL, expectedState: String) throws -> String {
+        guard callback.scheme?.lowercased() == redirectScheme.lowercased(),
+              let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems else {
+            throw GoogleSignInError.invalidResponse
+        }
+        let value = { (name: String) in items.first(where: { $0.name == name })?.value }
+        if let error = value("error") {
+            throw error == "access_denied" ? GoogleSignInError.cancelled : GoogleSignInError.denied(error)
+        }
+        guard value("state") == expectedState else { throw GoogleSignInError.stateMismatch }
+        guard let code = value("code"), !code.isEmpty else { throw GoogleSignInError.invalidResponse }
+        return code
+    }
+
+    nonisolated func tokenRequest(code: String, verifier: String) -> URLRequest {
+        var request = URLRequest(url: URL(string: "https://oauth2.googleapis.com/token")!)
+        request.httpMethod = "POST"
+        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        var form = URLComponents()
+        form.queryItems = [
+            URLQueryItem(name: "grant_type", value: "authorization_code"),
+            URLQueryItem(name: "code", value: code),
+            URLQueryItem(name: "client_id", value: clientID),
+            URLQueryItem(name: "redirect_uri", value: redirectURI),
+            URLQueryItem(name: "code_verifier", value: verifier),
+        ]
+        // URLComponents leaves "+" unescaped; in a form body it would read as a space.
+        request.httpBody = form.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2b").data(using: .utf8)
+        return request
+    }
+
+    nonisolated static func tokens(from data: Data) throws -> GoogleTokens {
+        struct Response: Decodable { let id_token: String?; let access_token: String? }
+        guard let response = try? JSONDecoder().decode(Response.self, from: data),
+              let idToken = response.id_token, !idToken.isEmpty,
+              let accessToken = response.access_token, !accessToken.isEmpty else { throw GoogleSignInError.invalidResponse }
+        return GoogleTokens(idToken: idToken, accessToken: accessToken)
+    }
+}
+
+struct GoogleTokens: Sendable {
+    let idToken: String
+    let accessToken: String
+}
+
+enum GoogleSignInError: Error, Equatable, Sendable {
+    case cancelled
+    case stateMismatch
+    case denied(String)
+    case invalidResponse
+    case network
+}
+
+/// PKCE (RFC 7636) for the Google authorization code.
+enum GooglePKCE {
+    nonisolated static func verifier() -> String {
+        var bytes = [UInt8](repeating: 0, count: 48)
+        var generator = SystemRandomNumberGenerator()
+        for index in bytes.indices { bytes[index] = UInt8.random(in: .min ... .max, using: &generator) }
+        return base64URL(Data(bytes))
+    }
+
+    nonisolated static func challenge(for verifier: String) -> String {
+        base64URL(Data(SHA256.hash(data: Data(verifier.utf8))))
+    }
+
+    nonisolated static func base64URL(_ data: Data) -> String {
+        data.base64EncodedString().replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+    }
+}
+
+/// Runs Google's sign-in page in ASWebAuthenticationSession and exchanges the code for tokens.
+@MainActor
+final class GoogleWebSignIn: NSObject, ASWebAuthenticationPresentationContextProviding {
+    private static var active: GoogleWebSignIn?
+    private var session: ASWebAuthenticationSession?
+
+    static func tokens(client: GoogleOAuthClient, loginHint: String? = nil) async throws -> GoogleTokens {
+        try Task.checkCancellation()
+        guard active == nil else { throw GoogleSignInError.cancelled }
+        let signIn = GoogleWebSignIn()
+        active = signIn
+        defer { active = nil }
+        let verifier = GooglePKCE.verifier(), state = GooglePKCE.verifier()
+        let url = client.authorizationURL(state: state, codeChallenge: GooglePKCE.challenge(for: verifier), loginHint: loginHint)
+        let callback = try await signIn.present(url, scheme: client.redirectScheme)
+        let code = try client.authorizationCode(from: callback, expectedState: state)
+        let data: Data, response: URLResponse
+        do { (data, response) = try await URLSession.shared.data(for: client.tokenRequest(code: code, verifier: verifier)) }
+        catch { throw GoogleSignInError.network }
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw GoogleSignInError.invalidResponse }
+        return try GoogleOAuthClient.tokens(from: data)
+    }
+
+    private func present(_ url: URL, scheme: String) async throws -> URL {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<URL, Error>) in
+            let completion: @Sendable (URL?, Error?) -> Void = { callback, error in
+                if let callback { continuation.resume(returning: callback); return }
+                let cancelled = (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin
+                continuation.resume(throwing: cancelled ? GoogleSignInError.cancelled : GoogleSignInError.invalidResponse)
+            }
+            let session: ASWebAuthenticationSession
+            if #available(iOS 17.4, *) {
+                session = ASWebAuthenticationSession(url: url, callback: .customScheme(scheme), completionHandler: completion)
+            } else {
+                session = ASWebAuthenticationSession(url: url, callbackURLScheme: scheme, completionHandler: completion)
+            }
+            session.presentationContextProvider = self
+            self.session = session
+            if !session.start() { continuation.resume(throwing: GoogleSignInError.invalidResponse) }
+        }
+    }
+
+    nonisolated func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        MainActor.assumeIsolated {
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            return scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? ASPresentationAnchor()
+        }
+    }
+}
+
+/// Why Google sign-in failed; the screen shows `message` with a short code. Nil means the person cancelled.
+enum GoogleSignInFailure: Equatable, Sendable {
+    case providerDisabled
+    case network
+    case accountDisabled
+    case other(code: String)
+
+    nonisolated static func classify(_ error: Error) -> GoogleSignInFailure? {
+        if let google = error as? GoogleSignInError {
+            switch google {
+            case .cancelled: return nil
+            case .network: return .network
+            case .stateMismatch: return .other(code: "google_state")
+            case .denied(let reason): return .other(code: "google_\(reason)")
+            case .invalidResponse: return .other(code: "google_invalid_response")
+            }
+        }
+        if error is CancellationError { return nil }
+        switch AppleSignInFailure.classify(error) {
+        case .providerDisabled: return .providerDisabled
+        case .network: return .network
+        case .accountDisabled: return .accountDisabled
+        case .invalidToken: return .other(code: "auth_invalid_token")
+        case .appleUnavailable: return .other(code: "apple_1000")
+        case .other(let code): return .other(code: code)
+        }
+    }
+
+    nonisolated var code: String {
+        switch self {
+        case .providerDisabled: "auth_provider_disabled"
+        case .network: "network"
+        case .accountDisabled: "account_disabled"
+        case .other(let code): code
+        }
+    }
+
+    nonisolated var message: String {
+        switch self {
+        case .providerDisabled: String(localized: "Google ile giriş şu anda kapalı. E-posta ile giriş yapabilirsin.")
+        case .network: String(localized: "Bağlantı yok. İnternetini kontrol edip tekrar dene.")
+        case .accountDisabled: String(localized: "Bu hesap kullanılamıyor. Destek ile iletişime geç.")
+        case .other(let code): String(format: String(localized: "Google ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)"), code)
         }
     }
 }

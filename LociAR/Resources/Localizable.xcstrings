@@ -78,79 +78,79 @@
         }
       }
     },
-    "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır." : {
+    "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır." : {
       "extractionState" : "manual",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır."
+            "value" : "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You already have an account with %@. Sign in with your email and password; Sign in with Apple will be linked to it."
+            "value" : "You already have an account with %@. Sign in to it the way you did before; your %@ sign-in will be linked to it."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit %@ gibt es bereits ein Konto. Melde dich mit E-Mail und Passwort an; „Mit Apple anmelden“ wird dann damit verknüpft."
+            "value" : "Für %@ hast du bereits ein Konto. Melde dich so an wie zuvor; deine Anmeldung mit %@ wird damit verknüpft."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya tienes una cuenta con %@. Inicia sesión con tu correo y contraseña; Iniciar sesión con Apple quedará vinculado a ella."
+            "value" : "Ya tienes una cuenta con %@. Inicia sesión como lo hiciste antes; tu inicio de sesión con %@ se vinculará a ella."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as déjà un compte avec %@. Connecte-toi avec ton e-mail et ton mot de passe ; Se connecter avec Apple y sera associé."
+            "value" : "Tu as déjà un compte avec %@. Connecte-toi comme la dernière fois ; ta connexion avec %@ y sera associée."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você já tem uma conta com %@. Entre com seu e-mail e senha; Iniciar sessão com a Apple será vinculado a ela."
+            "value" : "Já tem uma conta com %@. Inicie sessão como da última vez; o seu início de sessão com %@ ficará associado a ela."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У тебя уже есть аккаунт с адресом %@. Войди по почте и паролю — вход через Apple будет привязан к нему."
+            "value" : "У вас уже есть аккаунт с адресом %@. Войдите так же, как раньше; вход через %@ будет привязан к нему."
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لديك حساب بالفعل بالبريد %@. سجّل الدخول بالبريد الإلكتروني وكلمة المرور، وسيُربط تسجيل الدخول باستخدام Apple بهذا الحساب."
+            "value" : "لديك حساب بالفعل باستخدام %@. سجّل الدخول إليه بالطريقة التي استخدمتها من قبل؛ وسيُربط تسجيل الدخول باستخدام %@ به."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ से आपका पहले से एक खाता है। ईमेल और पासवर्ड से साइन इन करें; Apple से साइन इन इस खाते से जुड़ जाएगा।"
+            "value" : "%@ से आपका खाता पहले से है। पहले की तरह उसमें साइन इन करें; आपका %@ साइन-इन उससे जुड़ जाएगा।"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ দিয়ে আপনার আগে থেকেই একটি অ্যাকাউন্ট আছে। ইমেল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন; Apple দিয়ে সাইন ইন এই অ্যাকাউন্টের সাথে যুক্ত হবে।"
+            "value" : "%@ দিয়ে আপনার একটি অ্যাকাউন্ট আগে থেকেই আছে। আগের মতো সেখানে সাইন ইন করুন; আপনার %@ সাইন-ইন তার সঙ্গে যুক্ত হবে।"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ のアカウントがすでにあります。メールアドレスとパスワードでサインインすると、Appleでサインインがそのアカウントに連携されます。"
+            "value" : "%@ のアカウントがすでにあります。前回と同じ方法でサインインしてください。%@ でのサインインがそのアカウントにリンクされます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你已有使用 %@ 的账户。请用邮箱和密码登录，通过 Apple 登录将关联到该账户。"
+            "value" : "你已有使用 %@ 的账户。请用之前的方式登录；你的 %@ 登录将关联到该账户。"
           }
         }
       }
@@ -7128,83 +7128,6 @@
         }
       }
     },
-    "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You already have an account with this Apple ID's email. Sign in with your email and password; Sign in with Apple will be linked to it."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit der E-Mail dieser Apple-ID gibt es bereits ein Konto. Melde dich mit E-Mail und Passwort an; „Mit Apple anmelden“ wird dann damit verknüpft."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya tienes una cuenta con el correo de este Apple ID. Inicia sesión con tu correo y contraseña; Iniciar sesión con Apple quedará vinculado a ella."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu as déjà un compte avec l'e-mail de cet identifiant Apple. Connecte-toi avec ton e-mail et ton mot de passe ; Se connecter avec Apple y sera associé."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você já tem uma conta com o e-mail deste Apple ID. Entre com seu e-mail e senha; Iniciar sessão com a Apple será vinculado a ela."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У тебя уже есть аккаунт с почтой этого Apple ID. Войди по почте и паролю — вход через Apple будет привязан к нему."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لديك حساب بالفعل ببريد معرّف Apple هذا. سجّل الدخول بالبريد الإلكتروني وكلمة المرور، وسيُربط تسجيل الدخول باستخدام Apple بهذا الحساب."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इस Apple ID के ईमेल से आपका पहले से एक खाता है। ईमेल और पासवर्ड से साइन इन करें; Apple से साइन इन इस खाते से जुड़ जाएगा।"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "এই Apple ID-এর ইমেল দিয়ে আপনার আগে থেকেই একটি অ্যাকাউন্ট আছে। ইমেল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন; Apple দিয়ে সাইন ইন এই অ্যাকাউন্টের সাথে যুক্ত হবে।"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このApple IDのメールアドレスのアカウントがすでにあります。メールアドレスとパスワードでサインインすると、Appleでサインインがそのアカウントに連携されます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你已有使用此 Apple ID 邮箱的账户。请用邮箱和密码登录，通过 Apple 登录将关联到该账户。"
-          }
-        }
-      }
-    },
     "Bu GIF artık kullanılamıyor. Başka bir GIF seç." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7663,6 +7586,83 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这笔支持款项已退款。"
+          }
+        }
+      }
+    },
+    "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already have an account with this email. Sign in to it the way you did before; your %@ sign-in will be linked to it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese E-Mail hast du bereits ein Konto. Melde dich so an wie zuvor; deine Anmeldung mit %@ wird damit verknüpft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya tienes una cuenta con este correo. Inicia sesión como lo hiciste antes; tu inicio de sesión con %@ se vinculará a ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as déjà un compte avec cette adresse e-mail. Connecte-toi comme la dernière fois ; ta connexion avec %@ y sera associée."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já tem uma conta com este e-mail. Inicie sessão como da última vez; o seu início de sessão com %@ ficará associado a ela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас уже есть аккаунт с этим адресом. Войдите так же, как раньше; вход через %@ будет привязан к нему."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لديك حساب بالفعل بهذا البريد الإلكتروني. سجّل الدخول إليه بالطريقة التي استخدمتها من قبل؛ وسيُربط تسجيل الدخول باستخدام %@ به."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस ईमेल से आपका खाता पहले से है। पहले की तरह उसमें साइन इन करें; आपका %@ साइन-इन उससे जुड़ जाएगा।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই ইমেল দিয়ে আপনার একটি অ্যাকাউন্ট আগে থেকেই আছে। আগের মতো সেখানে সাইন ইন করুন; আপনার %@ সাইন-ইন তার সঙ্গে যুক্ত হবে।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このメールアドレスのアカウントがすでにあります。前回と同じ方法でサインインしてください。%@ でのサインインがそのアカウントにリンクされます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已有使用此邮箱的账户。请用之前的方式登录；你的 %@ 登录将关联到该账户。"
           }
         }
       }
@@ -18507,6 +18507,391 @@
         }
       }
     },
+    "Google ile devam et" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google ile devam et"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue with Google"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter mit Google"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar con Google"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer avec Google"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar com a Google"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить с Google"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المتابعة باستخدام Google"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google के साथ जारी रखें"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google দিয়ে চালিয়ে যান"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Googleで続ける"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 Google 继续"
+          }
+        }
+      }
+    },
+    "Google ile doğrula ve sil" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google ile doğrula ve sil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verify with Google and delete"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Google bestätigen und löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar con Google y eliminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier avec Google et supprimer"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar com a Google e eliminar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтвердить через Google и удалить"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التحقق باستخدام Google والحذف"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google से पुष्टि करें और हटाएँ"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google দিয়ে যাচাই করে মুছুন"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Googleで確認して削除"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 Google 验证并删除"
+          }
+        }
+      }
+    },
+    "Google ile giriş şu anda kapalı. E-posta ile giriş yapabilirsin." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google ile giriş şu anda kapalı. E-posta ile giriş yapabilirsin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with Google is turned off right now. You can sign in with email."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Mit Google anmelden“ ist gerade deaktiviert. Du kannst dich mit E-Mail anmelden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio de sesión con Google está desactivado ahora. Puedes iniciar sesión con tu correo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion avec Google est désactivée pour le moment. Tu peux te connecter avec ton e-mail."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O início de sessão com a Google está desativado neste momento. Pode iniciar sessão com o e-mail."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход через Google сейчас отключён. Вы можете войти по эл. почте."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل الدخول باستخدام Google متوقف حاليًا. يمكنك تسجيل الدخول بالبريد الإلكتروني."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google से साइन इन अभी बंद है। आप ईमेल से साइन इन कर सकते हैं।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google দিয়ে সাইন ইন এখন বন্ধ আছে। আপনি ইমেল দিয়ে সাইন ইন করতে পারেন।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Googleでのサインインは現在オフになっています。メールでサインインできます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“通过 Google 登录”目前已关闭。你可以使用邮箱登录。"
+          }
+        }
+      }
+    },
+    "Google ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't complete sign-in with Google. Try again. (%@)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung mit Google konnte nicht abgeschlossen werden. Versuche es erneut. (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo completar el inicio de sesión con Google. Inténtalo de nuevo. (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer la connexion avec Google. Réessaie. (%@)"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível concluir o início de sessão com a Google. Tente novamente. (%@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось завершить вход через Google. Попробуйте снова. (%@)"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر إكمال تسجيل الدخول باستخدام Google. حاول مرة أخرى. (%@)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google से साइन इन पूरा नहीं हो सका। दोबारा कोशिश करें। (%@)"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google দিয়ে সাইন ইন সম্পন্ন করা যায়নি। আবার চেষ্টা করুন। (%@)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Googleでのサインインを完了できませんでした。もう一度お試しください。(%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法完成通过 Google 登录。请重试。(%@)"
+          }
+        }
+      }
+    },
+    "Google ile kaydol" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google ile kaydol"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign up with Google"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Google registrieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrarse con Google"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'inscrire avec Google"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registar com a Google"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зарегистрироваться через Google"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التسجيل باستخدام Google"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google से साइन अप करें"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google দিয়ে সাইন আপ করুন"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Googleで登録"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 Google 注册"
+          }
+        }
+      }
+    },
     "Google'ın sensör verisi bildirimini gösterir" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -20660,6 +21045,83 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除账号需要重新通过 Apple 验证。"
+          }
+        }
+      }
+    },
+    "Hesabı silmek için Google ile yeniden doğrulama gerekiyor." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabı silmek için Google ile yeniden doğrulama gerekiyor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To delete your account, verify again with Google."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dein Konto zu löschen, bestätige dich erneut mit Google."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para eliminar tu cuenta, vuelve a verificarte con Google."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour supprimer ton compte, vérifie à nouveau ton identité avec Google."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para eliminar a conta, confirme de novo com a Google."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы удалить аккаунт, подтвердите вход через Google ещё раз."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لحذف حسابك، تحقّق مرة أخرى باستخدام Google."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खाता हटाने के लिए Google से फिर से पुष्टि करें।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অ্যাকাউন্ট মুছতে Google দিয়ে আবার যাচাই করুন।"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントを削除するには、Googleでもう一度確認してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除账户，请再次通过 Google 验证。"
           }
         }
       }

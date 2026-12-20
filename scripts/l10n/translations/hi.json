@@ -769,8 +769,6 @@
  "“%@” silinsin mi?": "“%@” हटाएँ?",
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "इसके अंदर के नोट नहीं हटेंगे; वे केवल इस संग्रह से निकल जाएँगे। इसे पूर्ववत नहीं किया जा सकता।",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "LociDrop का यह संस्करण अब समर्थित नहीं है। जारी रखने के लिए App Store से अपडेट करें।",
- "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "%@ से आपका पहले से एक खाता है। ईमेल और पासवर्ड से साइन इन करें; Apple से साइन इन इस खाते से जुड़ जाएगा।",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "इस Apple ID के ईमेल से आपका पहले से एक खाता है। ईमेल और पासवर्ड से साइन इन करें; Apple से साइन इन इस खाते से जुड़ जाएगा।",
  "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "कम समय में बहुत ज़्यादा ईमेल माँगे गए। थोड़ी देर बाद फिर कोशिश करें।",
  "Etkileşimler için not konumunda olmalısın.": "नोट से इंटरैक्ट करने के लिए आपको उसके स्थान पर होना होगा।",
  "Haritada ve Keşfet’te oku. Konum izni gerekmez.": "मैप और खोजें में नोट पढ़ें। इसके लिए लोकेशन की अनुमति ज़रूरी नहीं है।",
@@ -788,5 +786,13 @@
  "Yakınındaki notu kaçırma.": "पास की कोई नोट छूटने न दें।",
  "Örnek": "उदाहरण",
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "उदाहरण नोट: “Wi-Fi पासवर्ड काउंटर पर है।” कहीं से भी मैप और डिस्कवर में नोट पढ़ें।",
- "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Apple से साइन इन शुरू नहीं हो सका। iPhone की सेटिंग्स में सबसे ऊपर अपने Apple खाते से साइन इन होना पक्का करें, फिर दोबारा कोशिश करें। (apple_1000)"
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Apple से साइन इन शुरू नहीं हो सका। iPhone की सेटिंग्स में सबसे ऊपर अपने Apple खाते से साइन इन होना पक्का करें, फिर दोबारा कोशिश करें। (apple_1000)",
+ "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "%@ से आपका खाता पहले से है। पहले की तरह उसमें साइन इन करें; आपका %@ साइन-इन उससे जुड़ जाएगा।",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "इस ईमेल से आपका खाता पहले से है। पहले की तरह उसमें साइन इन करें; आपका %@ साइन-इन उससे जुड़ जाएगा।",
+ "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "खाता हटाने के लिए Google से फिर से पुष्टि करें।",
+ "Google ile kaydol": "Google से साइन अप करें",
+ "Google ile devam et": "Google के साथ जारी रखें",
+ "Google ile doğrula ve sil": "Google से पुष्टि करें और हटाएँ",
+ "Google ile giriş şu anda kapalı. E-posta ile giriş yapabilirsin.": "Google से साइन इन अभी बंद है। आप ईमेल से साइन इन कर सकते हैं।",
+ "Google ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)": "Google से साइन इन पूरा नहीं हो सका। दोबारा कोशिश करें। (%@)"
 }
