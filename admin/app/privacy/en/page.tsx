@@ -134,11 +134,13 @@ export default function PrivacyPageEn() {
         distance are stored too. Attendance is not verified. Authorized administrators see the note and author association
         privately. Notes are ordered by likes. A note liked by enough accounts older than a day is sent as a reminder to people
         who come there; each note reaches each person at most once. Notes reported by enough different people are hidden automatically. Notes do not expire on their own; administrators
-        can set an end date or remove a note. Other people&apos;s location-note text is hidden by the server while you are remote,
-        even when there is only one note. Reading a map group&apos;s note text requires server verification of a fresh GPS or
-        Geospatial location fix taken on site; zooming the map does not grant access. The threshold of more than 30 notes
-        in a crowded spot (administrator setting) controls only the density reminder: entering the spot sends at most one
-        text-free “many notes here” reminder per 30 days. This threshold does not determine permission to read note text.
+        can set an end date or remove a note. Signed-in members can read the text of public notes in Map and
+        Discover from any distance; reading needs no location. Anonymous notes do not show their author. Liking, saving,
+        adding to a collection and commenting require server verification of a fresh GPS or Geospatial location fix taken
+        where the note is, so when you open a group the app also sends your latest location fix if it has one. Reading from
+        a distance does not grant these. The threshold of more than 30 notes in a crowded spot (administrator setting)
+        controls only the density reminder: entering the spot sends at most one text-free “many notes here” reminder per
+        30 days.
         Campaigns share a separate three-per-day promotional limit and at most one
         reminder per assigned campaign.</p>
 

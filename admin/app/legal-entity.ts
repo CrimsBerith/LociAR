@@ -11,6 +11,6 @@ export const LEGAL_ENTITY = {
   updatedTr: '13 Kasım 2026',
   updatedEn: '13 November 2026',
   /** Privacy pages change on their own schedule (16 Nov: MetricKit performance summaries). */
-  privacyUpdatedTr: '16 Kasım 2026',
-  privacyUpdatedEn: '16 November 2026',
+  privacyUpdatedTr: '20 Aralık 2026',
+  privacyUpdatedEn: '20 December 2026',
 };

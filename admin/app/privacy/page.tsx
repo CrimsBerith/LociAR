@@ -141,11 +141,12 @@ export default function PrivacyPage() {
         mesafe de saklanır. Ziyaret doğrulanmaz. Yetkili yöneticiler not ve yazar bağlantısını özel panelde görür.
         Notlar beğeniye göre sıralanır. Bir gününü doldurmuş hesaplardan yeterli beğeni alan not, oraya gelen kişilere bildirim
         olarak gider; her kişiye her not en fazla bir kez gönderilir. Farklı kişilerden yeterli şikayet alan not otomatik gizlenir. Notlar kendiliğinden eskimez; yönetici bitiş tarihi koyabilir veya
-        notu kaldırabilir. Başkalarının konum notlarının metni, tek bir not olsa da uzaktayken sunucu tarafından gizlenir.
-        Haritadaki bir grubun not metinlerini okumak için bulunduğunuz yerde alınmış taze bir GPS veya Geospatial konum
-        ölçümü sunucuda doğrulanır; haritayı yakınlaştırmak erişim sağlamaz. Yoğun bir noktada 30&apos;dan fazla not bulunması
+        notu kaldırabilir. Giriş yapmış üyeler herkese açık notların metnini Harita ve Keşfet&apos;te her mesafeden okuyabilir;
+        okumak için konum gerekmez. Anonim notlarda yazar gösterilmez. Bir notu beğenmek, kaydetmek, koleksiyona eklemek ve
+        yorum yapmak için ise notun bulunduğu yerde alınmış taze bir GPS veya Geospatial konum ölçümü sunucuda doğrulanır;
+        bu yüzden bir grubu açtığınızda uygulama varsa son konum ölçümünüzü de gönderir. Uzaktan okumak bu izni vermez. Yoğun bir noktada 30&apos;dan fazla not bulunması
         eşiği (yönetici ayarı) yalnız yoğunluk bildirimini belirler: bu noktaya girince 30 günde en fazla bir kez metinsiz bir
-        “burada çok not var” bildirimi gelir. Bu eşik, not metnini okuma iznini belirlemez.
+        “burada çok not var” bildirimi gelir.
         Kampanyaların ayrı, ortak günlük üç bildirim sınırı ve kullanıcı/kampanya başına tek hatırlatma sınırı vardır.</p>
 
       <h2>Saklama süreleri</h2>
