@@ -1,8 +1,9 @@
 from pathlib import Path
 import re
 import sys
-# Every UI test file except the suites that need a live emulator or a physical device.
-excluded = {'AuthGateEmulatorUITests.swift', 'AuthGatePhysicalDeviceUITests.swift'}
+# Every UI test file except the suites that need a live emulator or a physical device, and the App Store
+# screenshot suite (run by .github/workflows/appstore-screenshots.yml).
+excluded = {'AuthGateEmulatorUITests.swift', 'AuthGatePhysicalDeviceUITests.swift', 'AppStoreScreenshotUITests.swift'}
 # `--smoke` (pull requests): whole fast suites plus the core flows below, about a third of the run.
 # Pushes to main and manual runs keep every test, so a regression elsewhere still shows before release.
 SMOKE_SUITES = {'EnglishSmokeUITests', 'ReadabilityRegressionUITests'}

@@ -198,7 +198,7 @@ struct PublicProfileView: View {
         if UITestFixtures.sampleContentEnabled || session.isLocalPreview {
             profile = PublicProfileProjection(
                 id: UITestFixtures.creator.id, handle: UITestFixtures.creator.handle, avatarURL: nil,
-                bio: "Şehrin unutulan hikâyelerini yüzeylere bırakıyorum.", publicPostCount: 1,
+                bio: UITestFixtures.showcaseEnabled ? UITestFixtures.sampleProfileBio : "Şehrin unutulan hikâyelerini yüzeylere bırakıyorum.", publicPostCount: UITestFixtures.showcaseEnabled ? 37 : 1,
                 followerCount: 248, followingCount: 73
             )
             posts = [UITestFixtures.post]; loadedRevision = revision; succeeded = true

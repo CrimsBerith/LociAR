@@ -720,7 +720,7 @@ struct MapFeatureView: View {
     private func startAndLoad(force: Bool = false) async {
 #if DEBUG
         if UITestFixtures.sampleContentEnabled && !UITestFixtures.locationPermissionDenied {
-            posts = mergedPosts([UITestFixtures.post])
+            posts = mergedPosts(UITestFixtures.samplePosts)
             message = nil
             return
         }
@@ -752,7 +752,7 @@ struct MapFeatureView: View {
         }
 #endif
         if session.isLocalPreview {
-            posts = mergedPosts([UITestFixtures.post])
+            posts = mergedPosts(UITestFixtures.samplePosts)
             message = nil
             return
         }
@@ -771,7 +771,7 @@ struct MapFeatureView: View {
 
     private func loadNearby(_ current: CLLocation) async {
         if session.isLocalPreview {
-            posts = mergedPosts([UITestFixtures.post])
+            posts = mergedPosts(UITestFixtures.samplePosts)
             message = nil
             return
         }
