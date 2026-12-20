@@ -4,12 +4,8 @@ name: App Store screenshots
 # simulator in Turkish and English, and keeps them as a workflow artifact. Compose the store images with
 # scripts/appstore-screenshots/compose.py. Nothing is uploaded to App Store Connect.
 on:
+  # Other languages: run capture.sh on a Mac with LOCIAR_SHOT_LANGS (see its header).
   workflow_dispatch:
-    inputs:
-      languages:
-        description: 'Languages (space-separated app language codes)'
-        default: 'tr en'
-        required: false
   pull_request:
     paths:
       - '.github/workflows/appstore-screenshots.yml'
@@ -32,7 +28,8 @@ jobs:
     timeout-minutes: 80
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      LOCIAR_SHOT_LANGS: ${{ inputs.languages || 'tr en' }}
+      LOCIAR_SHOT_LANGS: tr en
+      LOCIAR_SHOT_LOG_IMAGES: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -17,6 +17,10 @@ for test in manifest:
         if not name.startswith('shot-'):
             continue
         key = re.split(r'[_.]', name)[0]
-        shutil.copyfile(source / item['exportedFileName'], dest / f'{key}.png')
+        # Only a file name inside the export folder is accepted, never a path.
+        exported = source / Path(item['exportedFileName']).name
+        if not re.fullmatch(r'shot-[A-Za-z0-9-]+', key) or not exported.is_file():
+            continue
+        shutil.copyfile(exported, dest / f'{key}.png')
         count += 1
 print(f'{dest}: {count} screenshots')

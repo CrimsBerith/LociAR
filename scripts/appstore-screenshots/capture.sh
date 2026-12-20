@@ -80,5 +80,17 @@ for lang in $langs; do
   python3 scripts/appstore-screenshots/collect.py "$out/export-$lang" "$out/raw/$lang"
 done
 ls -R "$out/raw"
+# Sessions that cannot download workflow artifacts read the images from the job log instead:
+# LOCIAR_SHOT_LOG_IMAGES=1 prints each one as a high-quality JPEG in base64 between BEGIN/END lines.
+if [[ "${LOCIAR_SHOT_LOG_IMAGES:-0}" == 1 ]]; then
+  for png in "$out"/raw/*/*.png; do
+    jpg="${png%.png}.jpg"
+    sips -s format jpeg -s formatOptions 92 "$png" --out "$jpg" >/dev/null
+    echo "----BEGIN $(basename "$jpg")----"
+    base64 -i "$jpg" -b 2000
+    echo "----END $(basename "$jpg")----"
+    rm -f "$jpg"
+  done
+fi
 # Failed screens are listed in test-<lang>.log; the images that were captured are still kept.
 exit $status
