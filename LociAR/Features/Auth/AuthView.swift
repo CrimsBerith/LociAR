@@ -123,8 +123,10 @@ struct AuthView: View {
             VStack(spacing: LociTheme.Spacing.m) {
                 modeControl
 
-                if container.configuration.appleAuthEnabled {
-                    appleButton
+                if container.configuration.appleAuthEnabled || container.configuration.googleClient != nil {
+                    // Apple first: guideline 4.8 requires Sign in with Apple wherever Google sign-in is offered.
+                    if container.configuration.appleAuthEnabled { appleButton }
+                    if let client = container.configuration.googleClient { googleButton(client) }
                     HStack(spacing: LociTheme.Spacing.m) {
                         Rectangle().fill(LociTheme.hairline).frame(height: 1)
                         Text("veya").font(.caption).foregroundStyle(LociTheme.textPrimary)
@@ -415,6 +417,67 @@ struct AuthView: View {
         }
     }
 
+    /// Google's branding: the four-colour G on a white (light) or #131314 (dark) button with a hairline border.
+    private func googleButton(_ client: GoogleOAuthClient) -> some View {
+        Button {
+            Task { await authenticateGoogle(client) }
+        } label: {
+            HStack(spacing: 10) {
+                Image("GoogleG")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
+                    .accessibilityHidden(true)
+                (mode == .signUp ? Text("Google ile kaydol") : Text("Google ile devam et"))
+                    .font(.body.weight(.medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .foregroundStyle(colorScheme == .dark ? Color(red: 0.89, green: 0.89, blue: 0.89) : Color(red: 0.12, green: 0.12, blue: 0.12))
+            .background(colorScheme == .dark ? Color(red: 0.075, green: 0.075, blue: 0.078) : Color.white,
+                        in: RoundedRectangle(cornerRadius: LociTheme.Radius.small, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: LociTheme.Radius.small, style: .continuous)
+                .stroke(colorScheme == .dark ? Color(red: 0.56, green: 0.57, blue: 0.56) : Color(red: 0.45, green: 0.47, blue: 0.46), lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: LociTheme.Radius.small, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        // Google sign-in can create an account, so it also needs the consent checkbox.
+        .disabled(!termsAccepted || isWorking)
+        .opacity(termsAccepted ? 1 : 0.5)
+        .accessibilityIdentifier("auth-google")
+    }
+
+    private func authenticateGoogle(_ client: GoogleOAuthClient) async {
+        guard termsAccepted, !isWorking else { return }
+        isWorking = true
+        defer { isWorking = false }
+        message = nil
+        do {
+            let tokens = try await GoogleWebSignIn.tokens(client: client)
+            try await session.acceptGoogleCredential(idToken: tokens.idToken, accessToken: tokens.accessToken)
+        } catch let error as AuthFlowError {
+            showAccountExists(error)
+        } catch {
+            guard let failure = GoogleSignInFailure.classify(error) else { return }
+            Self.logger.error("google_sign_in_failed:\(failure.code, privacy: .public)")
+            message = failure.message
+        }
+    }
+
+    /// Same email already has another sign-in method: sign in to it once and the new method is linked.
+    private func showAccountExists(_ error: AuthFlowError) {
+        guard case let .accountExists(provider, existingEmail) = error else {
+            message = error.errorDescription
+            return
+        }
+        Self.logger.error("provider_sign_in_failed:\(provider, privacy: .public):account_exists")
+        mode = .signIn
+        if let existingEmail { email = existingEmail }
+        password = ""
+        message = error.errorDescription
+    }
+
     private func authenticateApple(token: String, fullName: String?) async {
         let nonce = currentNonce
         currentNonce = ""
@@ -423,16 +486,7 @@ struct AuthView: View {
         do {
             try await session.acceptAppleCredential(identityToken: token, nonce: nonce, fullName: fullName)
         } catch let error as AuthFlowError {
-            guard case let .appleAccountExists(existingEmail) = error else {
-                message = error.errorDescription
-                return
-            }
-            Self.logger.error("apple_sign_in_failed:account_exists")
-            // Same email already has a password account: sign in to it once and the Apple login is linked.
-            mode = .signIn
-            if let existingEmail { email = existingEmail }
-            password = ""
-            message = error.errorDescription
+            showAccountExists(error)
         } catch {
             let failure = AppleSignInFailure.classify(error)
             Self.logger.error("apple_sign_in_failed:\(failure.code, privacy: .public)")

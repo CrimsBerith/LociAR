@@ -976,7 +976,10 @@ final class BackendAndPolicyTests: XCTestCase {
         XCTAssertEqual(try AccountDeletionMethod.resolve(providerIDs: ["apple.com"], email: nil), .apple)
         XCTAssertEqual(try AccountDeletionMethod.resolve(providerIDs: ["password", "apple.com"], email: "ci@example.test"), .apple)
         XCTAssertThrowsError(try AccountDeletionMethod.resolve(providerIDs: ["password"], email: nil))
-        XCTAssertThrowsError(try AccountDeletionMethod.resolve(providerIDs: ["google.com"], email: "ci@example.test"))
+        XCTAssertThrowsError(try AccountDeletionMethod.resolve(providerIDs: ["google.com"], email: "ci@example.test", googleAvailable: false))
+        XCTAssertEqual(try AccountDeletionMethod.resolve(providerIDs: ["google.com"], email: "ci@example.test", googleAvailable: true), .google)
+        XCTAssertEqual(try AccountDeletionMethod.resolve(providerIDs: ["google.com", "apple.com"], email: nil, googleAvailable: true), .apple)
+        XCTAssertEqual(try AccountDeletionMethod.resolve(providerIDs: ["password", "google.com"], email: "ci@example.test", googleAvailable: false), .password)
     }
 
     func testAppleReauthenticationUsesFreshNonceAndSHA256Hash() {

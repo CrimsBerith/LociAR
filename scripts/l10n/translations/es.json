@@ -769,8 +769,6 @@
  "“%@” silinsin mi?": "¿Eliminar «%@»?",
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "Las notas que contiene no se eliminan; solo se quitan de esta colección. Esta acción no se puede deshacer.",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "Esta versión de LociDrop ya no es compatible. Actualízala desde el App Store para continuar.",
- "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Ya tienes una cuenta con %@. Inicia sesión con tu correo y contraseña; Iniciar sesión con Apple quedará vinculado a ella.",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Ya tienes una cuenta con el correo de este Apple ID. Inicia sesión con tu correo y contraseña; Iniciar sesión con Apple quedará vinculado a ella.",
  "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "Se pidieron demasiados correos en poco tiempo. Vuelve a intentarlo un poco más tarde.",
  "Etkileşimler için not konumunda olmalısın.": "Debes estar en la ubicación de la nota para interactuar.",
  "Haritada ve Keşfet’te oku. Konum izni gerekmez.": "Léelas en el mapa y en Descubrir. No necesitas permiso de ubicación.",
@@ -788,5 +786,13 @@
  "Yakınındaki notu kaçırma.": "Que no se te escape una nota cercana.",
  "Örnek": "Ejemplo",
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Nota de ejemplo: «La contraseña del Wi-Fi está en la caja». Lee notas en Mapa y Descubrir desde cualquier lugar.",
- "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "No se pudo iniciar «Iniciar sesión con Apple». Comprueba que has iniciado sesión con tu cuenta de Apple en la parte superior de Ajustes del iPhone e inténtalo de nuevo. (apple_1000)"
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "No se pudo iniciar «Iniciar sesión con Apple». Comprueba que has iniciado sesión con tu cuenta de Apple en la parte superior de Ajustes del iPhone e inténtalo de nuevo. (apple_1000)",
+ "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "Ya tienes una cuenta con %@. Inicia sesión como lo hiciste antes; tu inicio de sesión con %@ se vinculará a ella.",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "Ya tienes una cuenta con este correo. Inicia sesión como lo hiciste antes; tu inicio de sesión con %@ se vinculará a ella.",
+ "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "Para eliminar tu cuenta, vuelve a verificarte con Google.",
+ "Google ile kaydol": "Registrarse con Google",
+ "Google ile devam et": "Continuar con Google",
+ "Google ile doğrula ve sil": "Verificar con Google y eliminar",
+ "Google ile giriş şu anda kapalı. E-posta ile giriş yapabilirsin.": "El inicio de sesión con Google está desactivado ahora. Puedes iniciar sesión con tu correo.",
+ "Google ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)": "No se pudo completar el inicio de sesión con Google. Inténtalo de nuevo. (%@)"
 }

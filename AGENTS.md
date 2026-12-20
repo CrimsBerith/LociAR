@@ -63,7 +63,7 @@ Open `LociAR.xcodeproj` at the repo root. After `project.yml` edits: `xcodegen g
 
 - SMS auth is disabled unless the owner re-enables it.
 - **Membership and publishing identity** (owner decision, 28 Oct 2026): entering the iOS app requires
-  a verified Apple or email account. No guest entry or automatic anonymous sign-in. Legacy anonymous sessions
+  a verified Apple, Google or email account. No guest entry or automatic anonymous sign-in. Legacy anonymous sessions
   return to sign-in and may link their account. The Debug preview entry is hidden unless explicitly launched with `UITEST_DEVICE_PREVIEW`. New AR posts and location notes default to anonymous authorship;
   a member may explicitly show their username. Both choices require verified identity. The server derives the
   author and handle and freezes the visibility choice for the same client mutation. Public anonymous projections
@@ -149,9 +149,15 @@ Open `LociAR.xcodeproj` at the repo root. After `project.yml` edits: `xcodegen g
   `system.kill_switch`), readable before sign-in. Builds from 1.0.2 on show only an update screen when older
   (`AppVersionGate` in `RootView.swift`); a failed read never blocks. Raise it before server changes old builds would
   not understand (e.g. `system/flags.map_draft_anchor_required`).
-- **Sign in with Apple and existing email accounts:** Firebase Auth links accounts that use the same email, so an Apple
-  sign-in whose email already has a password account is refused (17012). The app keeps the Apple credential, asks for
-  that account's password and links Apple after it signs in (`FirebaseAuthRepository.signInKeepingApple`).
+- **Sign in with Google** (owner request, 20 Dec 2026): Google's OAuth 2.0 flow for native apps in
+  ASWebAuthenticationSession with PKCE and the iOS OAuth client (`GoogleOAuthClient`, `GoogleWebSignIn` in
+  `AuthRepository.swift`), then a Firebase Google credential. No Google SDK; the reversed client ID is the redirect
+  scheme. `LOCIAR_GOOGLE_CLIENT_ID` (Config/Local.xcconfig) empty hides the button. The Apple button stays first
+  (guideline 4.8). Google accounts delete after a Google re-sign-in (`AccountDeletionMethod.google`).
+- **Sign in with Apple or Google and existing accounts:** Firebase Auth links accounts that use the same email, so an
+  Apple or Google sign-in whose email already has another method is refused (17012). The app keeps the credential, asks
+  the person to sign in to that account and links it after the next sign-in with the same email
+  (`FirebaseAuthRepository.signInKeepingLink`).
 - **Account emails** (16 Dec 2026): password reset and email verification are LociDrop's own emails
   (`sendAccountEmail`, `functions/src/accountEmail*.ts`): Resend from `no-reply@locidrop.com` with the
   `ADMIN_EMAIL_API_KEY` secret, 12 languages, links to `https://locidrop.com/account/` (static page in

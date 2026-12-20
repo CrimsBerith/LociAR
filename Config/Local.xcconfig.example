@@ -15,3 +15,6 @@ LOCIAR_EMULATOR_HOST =
 // Debug-only App Check token (a UUID). Create one with `uuidgen`, register it under Firebase console →
 // App Check → iOS app → Manage debug tokens, and paste it here. Never commit it.
 LOCIAR_APPCHECK_DEBUG_TOKEN =
+// Sign in with Google: Firebase console → Authentication → Sign-in method → Google (enable), then download
+// GoogleService-Info.plist again and copy its CLIENT_ID (…apps.googleusercontent.com) here.
+LOCIAR_GOOGLE_CLIENT_ID =

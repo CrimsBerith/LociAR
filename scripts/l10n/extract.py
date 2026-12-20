@@ -137,6 +137,10 @@ EXCLUDE = {
     ') : cleanHandle)', '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._', 'LociAR.Push', 'LociAR.RegionMonitoring', 'Report reason',
     '^[A-Za-z0-9_-]{1,200}$', 'lociar.acceptedAccountDeletions',
     'GACAppCheckDebugToken',
+    # Sign-in provider brand names (never translated) and the Google logo asset name.
+    'Apple', 'Google', 'GoogleG',
+    # Google OAuth scope and client-ID pattern (AuthRepository.swift).
+    'openid email profile', r'^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$',
     # Field-test recorder and MetricKit reporter: launch argument, file path, defaults key, error domain.
     '-LociFieldTest', 'FieldTest/log.jsonl', 'LociFieldTestLogEnabled', 'LociPerformance',
     # Local world-map sweep: file-name pattern (PersistenceModels.swift).

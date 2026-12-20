@@ -769,8 +769,6 @@
  "“%@” silinsin mi?": "Supprimer « %@ » ?",
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "Les notes qu'elle contient ne sont pas supprimées, seulement retirées de cette collection. Cette action est irréversible.",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "Cette version de LociDrop n'est plus prise en charge. Mets-la à jour depuis l'App Store pour continuer.",
- "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Tu as déjà un compte avec %@. Connecte-toi avec ton e-mail et ton mot de passe ; Se connecter avec Apple y sera associé.",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "Tu as déjà un compte avec l'e-mail de cet identifiant Apple. Connecte-toi avec ton e-mail et ton mot de passe ; Se connecter avec Apple y sera associé.",
  "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "Trop d'e-mails ont été demandés en peu de temps. Réessaie un peu plus tard.",
  "Etkileşimler için not konumunda olmalısın.": "Vous devez être à l’emplacement de la note pour interagir.",
  "Haritada ve Keşfet’te oku. Konum izni gerekmez.": "Lisez-les sur la carte et dans Découvrir. Aucune autorisation de localisation requise.",
@@ -788,5 +786,13 @@
  "Yakınındaki notu kaçırma.": "Ne manque aucune note à proximité.",
  "Örnek": "Exemple",
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Exemple de note : « Le mot de passe Wi-Fi est à la caisse. » Lis les notes sur Carte et Découvrir, où que tu sois.",
- "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Impossible de lancer « Se connecter avec Apple ». Vérifie que tu es connecté à ton compte Apple en haut des Réglages de l'iPhone, puis réessaie. (apple_1000)"
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Impossible de lancer « Se connecter avec Apple ». Vérifie que tu es connecté à ton compte Apple en haut des Réglages de l'iPhone, puis réessaie. (apple_1000)",
+ "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "Tu as déjà un compte avec %@. Connecte-toi comme la dernière fois ; ta connexion avec %@ y sera associée.",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "Tu as déjà un compte avec cette adresse e-mail. Connecte-toi comme la dernière fois ; ta connexion avec %@ y sera associée.",
+ "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "Pour supprimer ton compte, vérifie à nouveau ton identité avec Google.",
+ "Google ile kaydol": "S'inscrire avec Google",
+ "Google ile devam et": "Continuer avec Google",
+ "Google ile doğrula ve sil": "Vérifier avec Google et supprimer",
+ "Google ile giriş şu anda kapalı. E-posta ile giriş yapabilirsin.": "La connexion avec Google est désactivée pour le moment. Tu peux te connecter avec ton e-mail.",
+ "Google ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)": "Impossible de terminer la connexion avec Google. Réessaie. (%@)"
 }

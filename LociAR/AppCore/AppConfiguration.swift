@@ -28,6 +28,9 @@ struct AppConfiguration: Sendable {
 
     let firebase: FirebaseSettings?
     let appleAuthEnabled: Bool
+    /// The iOS OAuth client for Sign in with Google (`LOCIAR_GOOGLE_CLIENT_ID` in Config/Local.xcconfig).
+    /// Nil hides the Google button.
+    let googleClient: GoogleOAuthClient?
     /// Set only for local development (Config/Local.xcconfig, DEBUG builds): LAN IP of the Mac
     /// running `firebase emulators:start`. When present, Auth/Firestore/Storage/Functions are
     /// pointed at the local emulator suite instead of production, so app + Cloud Functions can be
@@ -64,6 +67,7 @@ struct AppConfiguration: Sendable {
         return AppConfiguration(
             firebase: firebase,
             appleAuthEnabled: appleAuthEnabled,
+            googleClient: GoogleOAuthClient(clientID: value("LOCIAR_GOOGLE_CLIENT_ID")),
             emulatorHost: emulatorHost,
             privacyPolicyURL: publicHTTPSURL(bundle.object(forInfoDictionaryKey: "LOCIAR_PRIVACY_URL") as? String),
             termsURL: publicHTTPSURL(bundle.object(forInfoDictionaryKey: "LOCIAR_TERMS_URL") as? String),

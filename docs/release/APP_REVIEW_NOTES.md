@@ -12,10 +12,10 @@ Before submitting: attach the section 6 screen recording under App Review Inform
 LociDrop lets people leave short notes, in AR on real surfaces or at the exact spot where they stand, so the next visitor gets useful local tips ("Wi-Fi password is at the counter"). Notes are text and/or one KLIPY GIF (PG-13 at most): no photos, videos or links. LociDrop has no chat or private messaging.
 
 ACCOUNTABILITY
-Entering the app requires Sign in with Apple or a verified-email account. New notes are anonymous by default; the member can explicitly show their username before publishing. Moderators retain account ownership for safety and deletion. Anonymous notes do not expose their author's profile to other users.
+Entering the app requires Sign in with Apple, Sign in with Google or a verified-email account. New notes are anonymous by default; the member can explicitly show their username before publishing. Moderators retain account ownership for safety and deletion. Anonymous notes do not expose their author's profile to other users.
 
 HOW TO REVIEW
-Sign in with the demo account in the sign-in fields (or Sign in with Apple) and tick the terms checkbox. Sample AR posts and location notes are at Apple Park Visitor Center, Cupertino (37.3327, -122.0053) and in Istanbul.
+Sign in with the demo account in the sign-in fields (or Sign in with Apple or Google) and tick the terms checkbox. Sample AR posts and location notes are at Apple Park Visitor Center, Cupertino (37.3327, -122.0053) and in Istanbul.
 1. Map: zoom out for the heat map, zoom in for counts; tap a group to see its notes ordered by likes.
 2. Map > "Leave a note" > "Location note": the position settles within seconds; indoors the app asks you to drag the pin to your spot. Write text and tap "Note here".
 3. Share tab (physical ARKit iPhone): acknowledge the Google AR notice, aim at a surface, tap "Anchor to surface", move the phone slowly around it until "Add content" turns on, tap it, add text, then "Publish on the surface".

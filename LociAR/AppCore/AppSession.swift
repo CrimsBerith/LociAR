@@ -243,6 +243,14 @@ final class AppSession {
         phase = Self.memberPhase(result)
     }
 
+    func acceptGoogleCredential(idToken: String, accessToken: String) async throws {
+        operationGeneration += 1
+        let generation = operationGeneration
+        let result = try await authRepository.signInWithGoogle(idToken: idToken, accessToken: accessToken)
+        guard !Task.isCancelled, generation == operationGeneration else { return }
+        phase = Self.memberPhase(result)
+    }
+
 #if DEBUG
     func continueInDevicePreview() {
         isLocalPreview = true

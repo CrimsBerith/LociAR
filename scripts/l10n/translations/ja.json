@@ -769,8 +769,6 @@
  "“%@” silinsin mi?": "「%@」を削除しますか？",
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "中のノートは削除されず、このコレクションから外れるだけです。この操作は取り消せません。",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "このバージョンのLociDropはサポートが終了しました。続けるにはApp Storeでアップデートしてください。",
- "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "%@ のアカウントがすでにあります。メールアドレスとパスワードでサインインすると、Appleでサインインがそのアカウントに連携されます。",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "このApple IDのメールアドレスのアカウントがすでにあります。メールアドレスとパスワードでサインインすると、Appleでサインインがそのアカウントに連携されます。",
  "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "短時間にメールのリクエストが多すぎます。しばらくしてからもう一度お試しください。",
  "Etkileşimler için not konumunda olmalısın.": "ノートに反応するには、その場所にいる必要があります。",
  "Haritada ve Keşfet’te oku. Konum izni gerekmez.": "地図や「見つける」で読めます。位置情報の許可は必要ありません。",
@@ -788,5 +786,13 @@
  "Yakınındaki notu kaçırma.": "近くのノートを見逃さないで。",
  "Örnek": "例",
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "ノートの例：「Wi-Fiのパスワードはレジにあります。」マップや見つけるから、どこからでもノートを読めます。",
- "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Appleでサインインを開始できませんでした。iPhoneの「設定」の一番上でApple Accountにサインインしているか確認して、もう一度お試しください。(apple_1000)"
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Appleでサインインを開始できませんでした。iPhoneの「設定」の一番上でApple Accountにサインインしているか確認して、もう一度お試しください。(apple_1000)",
+ "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "%@ のアカウントがすでにあります。前回と同じ方法でサインインしてください。%@ でのサインインがそのアカウントにリンクされます。",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "このメールアドレスのアカウントがすでにあります。前回と同じ方法でサインインしてください。%@ でのサインインがそのアカウントにリンクされます。",
+ "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "アカウントを削除するには、Googleでもう一度確認してください。",
+ "Google ile kaydol": "Googleで登録",
+ "Google ile devam et": "Googleで続ける",
+ "Google ile doğrula ve sil": "Googleで確認して削除",
+ "Google ile giriş şu anda kapalı. E-posta ile giriş yapabilirsin.": "Googleでのサインインは現在オフになっています。メールでサインインできます。",
+ "Google ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)": "Googleでのサインインを完了できませんでした。もう一度お試しください。(%@)"
 }

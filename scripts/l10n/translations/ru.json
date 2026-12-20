@@ -769,8 +769,6 @@
  "“%@” silinsin mi?": "Удалить «%@»?",
  "İçindeki notlar silinmez; yalnızca bu koleksiyondan çıkar. Bu işlem geri alınamaz.": "Заметки в ней не удаляются, а только убираются из этой подборки. Это действие нельзя отменить.",
  "LociDrop'un bu sürümü artık desteklenmiyor. Devam etmek için App Store'dan güncelle.": "Эта версия LociDrop больше не поддерживается. Обнови её в App Store, чтобы продолжить.",
- "%@ adresiyle zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "У тебя уже есть аккаунт с адресом %@. Войди по почте и паролю — вход через Apple будет привязан к нему.",
- "Bu Apple hesabının e-postasıyla zaten bir hesabın var. E-posta ve şifrenle giriş yap; Apple ile girişin bu hesaba bağlanır.": "У тебя уже есть аккаунт с почтой этого Apple ID. Войди по почте и паролю — вход через Apple будет привязан к нему.",
  "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.": "Слишком много писем запрошено за короткое время. Попробуй чуть позже.",
  "Etkileşimler için not konumunda olmalısın.": "Чтобы взаимодействовать с заметкой, нужно находиться рядом с ней.",
  "Haritada ve Keşfet’te oku. Konum izni gerekmez.": "Читайте их на карте и во вкладке «Обзор». Разрешение на геолокацию не нужно.",
@@ -788,5 +786,13 @@
  "Yakınındaki notu kaçırma.": "Не пропусти заметку поблизости.",
  "Örnek": "Пример",
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Пример заметки: «Пароль Wi-Fi указан у кассы». Читайте заметки на карте и в разделе «Открытия» откуда угодно.",
- "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Не удалось начать вход с Apple. Убедитесь, что вы вошли в свой аккаунт Apple вверху Настроек iPhone, и попробуйте снова. (apple_1000)"
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Не удалось начать вход с Apple. Убедитесь, что вы вошли в свой аккаунт Apple вверху Настроек iPhone, и попробуйте снова. (apple_1000)",
+ "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "У вас уже есть аккаунт с адресом %@. Войдите так же, как раньше; вход через %@ будет привязан к нему.",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "У вас уже есть аккаунт с этим адресом. Войдите так же, как раньше; вход через %@ будет привязан к нему.",
+ "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "Чтобы удалить аккаунт, подтвердите вход через Google ещё раз.",
+ "Google ile kaydol": "Зарегистрироваться через Google",
+ "Google ile devam et": "Продолжить с Google",
+ "Google ile doğrula ve sil": "Подтвердить через Google и удалить",
+ "Google ile giriş şu anda kapalı. E-posta ile giriş yapabilirsin.": "Вход через Google сейчас отключён. Вы можете войти по эл. почте.",
+ "Google ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)": "Не удалось завершить вход через Google. Попробуйте снова. (%@)"
 }
