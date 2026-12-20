@@ -149,7 +149,8 @@ final class AppStoreScreenshotUITests: XCTestCase {
         entry.tap()
         let field = app.descendants(matching: .any)["place-note-text"]
         guard field.waitForExistence(timeout: 10) else { return XCTFail("place note field missing") }
-        settle(2)
+        // Let the position estimate settle so the map centres on the note.
+        settle(8)
         field.tap()
         field.typeText(language == "tr"
             ? "Köşedeki çeşmenin suyu hâlâ buz gibi. Mutlaka bir yudum al."
@@ -165,6 +166,15 @@ final class AppStoreScreenshotUITests: XCTestCase {
     func testShot05Editor() {
         let app = showcaseApp(["UITEST_EDITOR_PREVIEW", "UITEST_OPEN_EDITOR_DIRECTLY"])
         settle(6)
+        let caption = app.textFields["create-caption"].exists ? app.textFields["create-caption"] : app.textViews["create-caption"]
+        if caption.waitForExistence(timeout: 5) {
+            caption.tap()
+            caption.typeText(language == "tr"
+                ? "Bu duvarın arkasındaki avluyu kimse bilmiyor. Kapıyı it!"
+                : "Nobody knows about the courtyard behind this wall. Push the door!")
+            dismissKeyboard(app)
+        }
+        settle(1)
         shot(app, "05-editor")
         let gif = app.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "GIF ekle", "Add GIF")).firstMatch
         for _ in 0..<4 where !(gif.exists && gif.isHittable) { app.swipeUp() }
@@ -184,6 +194,13 @@ final class AppStoreScreenshotUITests: XCTestCase {
         let app = launch(["UITEST_SIGNED_OUT"])
         XCTAssertTrue(app.textFields["auth-email-field"].waitForExistence(timeout: 15))
         settle(2)
+        shot(app, "06a-sign-in-unchecked")
+        // The sign-in buttons are dimmed until the terms box is ticked.
+        let consent = app.descendants(matching: .any)["auth-terms-consent"]
+        if consent.exists {
+            consent.tap()
+            settle(1)
+        }
         shot(app, "06-sign-in")
     }
 

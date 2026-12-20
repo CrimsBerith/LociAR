@@ -318,6 +318,16 @@ struct MapFeatureView: View {
 
     private var selectedPost: LociPost? { posts.first { $0.id == selection } }
 
+    private func previewSymbol(_ post: LociPost) -> String {
+        if post.isLocationNote { return "mappin.circle.fill" }
+        return post.anchorBundle.anchor.pinQuality.isPhysicalSurface ? "viewfinder.circle.fill" : "exclamationmark.triangle.fill"
+    }
+
+    private func previewTint(_ post: LociPost) -> Color {
+        if post.isLocationNote { return MapNoteKindStyle.location }
+        return post.anchorBundle.anchor.pinQuality.isPhysicalSurface ? MapNoteKindStyle.ar : LociTheme.warning
+    }
+
     private func updatePreviewRegion(_ region: MKCoordinateRegion) {
         guard let current = visibleRegion else {
             visibleRegion = region
@@ -496,16 +506,10 @@ struct MapFeatureView: View {
                                             ForEach(readablePreviewPosts) { post in
                                                 NavigationLink(value: post) {
                                                     HStack(spacing: LociTheme.Spacing.m) {
-                                                        Image(
-                                                            systemName: post.anchorBundle.anchor
-                                                                .pinQuality.isPhysicalSurface
-                                                                ? "viewfinder.circle.fill"
-                                                                : "exclamationmark.triangle.fill"
-                                                        )
-                                                        .foregroundStyle(
-                                                            post.anchorBundle.anchor.pinQuality
-                                                                .isPhysicalSurface
-                                                                ? LociTheme.accent : LociTheme.warning)
+                                                        // Same symbols as the map markers: a location note is
+                                                        // never placed on a surface, so it gets no warning.
+                                                        Image(systemName: previewSymbol(post))
+                                                            .foregroundStyle(previewTint(post))
                                                         Text(postTitle(post))
                                                             .font(.subheadline.weight(.semibold))
                                                             .foregroundStyle(LociTheme.textPrimary)

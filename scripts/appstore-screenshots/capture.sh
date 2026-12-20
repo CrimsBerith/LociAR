@@ -51,6 +51,12 @@ fi
 echo "Simulator: $sim"
 xcrun simctl bootstatus "$sim" -b > "$out/boot.log" 2>&1
 xcrun simctl ui "$sim" appearance dark || true
+# No spell-check underlines or suggestions in typed sample text.
+for domain in -g com.apple.Preferences; do
+  for key in KeyboardAutocorrection KeyboardCheckSpelling KeyboardPrediction KeyboardShowPredictionBar; do
+    xcrun simctl spawn "$sim" defaults write "$domain" "$key" -bool NO || true
+  done
+done
 xcrun simctl status_bar "$sim" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
   --cellularMode active --cellularBars 4 --operatorName '' --batteryState charged --batteryLevel 100
 # Galata, Istanbul: the showcase notes sit around here.
