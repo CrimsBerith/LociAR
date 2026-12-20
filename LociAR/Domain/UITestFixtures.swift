@@ -266,7 +266,7 @@ extension UITestFixtures {
         ShowcaseNote(id: "5a000000-0000-4000-8000-000000000011",
                      tr: "Bu basamakta oturup simit yemeyen İstanbul’u tam görmemiştir.",
                      en: "You haven't seen Istanbul until you've had a simit on this step.",
-                     latitude: 41.02549, longitude: 28.97409, location: true, handle: "ece",
+                     latitude: 41.02598, longitude: 28.97351, location: true, handle: "ece",
                      likes: 39, comments: 2, minutesAgo: 60 * 90),
         ShowcaseNote(id: "5a000000-0000-4000-8000-000000000012",
                      tr: "Duvardaki mavi kapıyı bul, arkasındaki avlu bir sürpriz.",

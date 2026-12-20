@@ -134,7 +134,24 @@ def fit_title(draw, text, path, max_width, size, min_size, max_lines):
     return font, wrap(draw, text, font, max_width)
 
 
-def compose(slide, copy, shot_path, out_path, bold, regular, layout):
+def callout(raw_dir, lang, spec):
+    """A card cropped from a real screenshot, enlarged and floated over the device."""
+    stem = raw_dir / lang / f"shot-{lang}-{spec['shot']}"
+    source = next((p for p in (stem.with_suffix('.png'), stem.with_suffix('.jpg')) if p.exists()), None)
+    if source is None:
+        return None
+    card = Image.open(source).convert('RGB').crop(tuple(spec['box']))
+    scale = spec['width'] / card.width
+    card = card.resize((spec['width'], round(card.height * scale)), Image.LANCZOS)
+    radius = round(spec.get('radius', 60) * scale)
+    layer = Image.new('RGBA', card.size, (0, 0, 0, 0))
+    layer.paste(card, (0, 0), rounded_mask(card.size, radius))
+    ImageDraw.Draw(layer).rounded_rectangle((1, 1, card.width - 2, card.height - 2), radius=radius,
+                                            outline=MINT + (150,), width=3)
+    return layer
+
+
+def compose(slide, copy, shot_path, out_path, bold, regular, layout, raw_dir=None, lang=None):
     canvas = Image.open(ROOT / 'docs/release/screenshots/backgrounds' / slide['background']).convert('RGBA')
     canvas = canvas.resize((W, H), Image.LANCZOS)
     # Darken the headline zone a touch so text keeps contrast on every panel.
@@ -190,6 +207,14 @@ def compose(slide, copy, shot_path, out_path, bold, regular, layout):
     shadow, pad = shadowed(device, 40, 200)
     canvas.alpha_composite(shadow, (x - pad, top - pad + 30))
     canvas.alpha_composite(device, (x, top))
+    spec = slide.get('callout')
+    card = callout(raw_dir, lang, spec) if spec and raw_dir else None
+    if card is not None:
+        cx = (W - card.width) // 2 + spec.get('dx', 0)
+        cy = spec['y']
+        shadow, pad = shadowed(card, 50, 230)
+        canvas.alpha_composite(shadow, (cx - pad, cy - pad + 36))
+        canvas.alpha_composite(card, (cx, cy))
     out_path.parent.mkdir(parents=True, exist_ok=True)
     canvas.convert('RGB').save(out_path, 'PNG', optimize=True)
 
@@ -208,14 +233,15 @@ def main():
     for lang in langs:
         for index, slide in enumerate(config['slides'], 1):
             copy = slide['text'].get(lang)
-            shot = args.raw / lang / f"shot-{lang}-{slide['shot']}.png"
+            stem = args.raw / lang / f"shot-{lang}-{slide['shot']}"
+            shot = next((p for p in (stem.with_suffix('.png'), stem.with_suffix('.jpg')) if p.exists()), stem.with_suffix('.png'))
             if not copy:
                 continue
             if not shot.exists():
                 print(f'skip {lang} {slide["id"]}: {shot} missing')
                 continue
             out = args.out / lang / f"{index:02d}-{slide['id']}.png"
-            compose(slide, copy, shot, out, bold, regular, config['layout'])
+            compose(slide, copy, shot, out, bold, regular, config['layout'], args.raw, lang)
             print(out)
 
 

@@ -1,30 +1,123 @@
 {
-  "layout": {"text_top": 190, "title_size": 128, "phone_width": 1010, "phone_top": 860},
+  "layout": {
+    "text_top": 190,
+    "title_size": 128,
+    "phone_width": 1010,
+    "phone_top": 860
+  },
   "slides": [
-    {"id": "map", "shot": "01-map", "background": "bg-01.png", "wordmark": true,
-     "text": {
-       "tr": {"title": "Şehrin gizli notları haritada", "subtitle": "İnsanların bulundukları yere bıraktığı notları keşfet."},
-       "en": {"title": "Your city's hidden notes, on a map", "subtitle": "Discover notes people left right where they stood."}
-     }},
-    {"id": "note", "shot": "03-note", "background": "bg-02.png",
-     "text": {
-       "tr": {"eyebrow": "Oku ve yanıtla", "title": "Her köşenin bir hikâyesi var", "subtitle": "Notları oku, beğen, yorum yaz."},
-       "en": {"eyebrow": "Read and reply", "title": "Every corner has a story", "subtitle": "Read, like and reply to notes."}
-     }},
-    {"id": "leave-note", "shot": "04-location-note", "background": "bg-03.png",
-     "text": {
-       "tr": {"eyebrow": "Konum notu", "title": "Bulunduğun yere not bırak", "subtitle": "Notun tam o noktaya bağlı kalır."},
-       "en": {"eyebrow": "Location notes", "title": "Leave a note where you stand", "subtitle": "It stays tied to that exact spot."}
-     }},
-    {"id": "discover", "shot": "02-discover", "background": "bg-04.png",
-     "text": {
-       "tr": {"eyebrow": "Keşfet", "title": "Uzaktan da okuyabilirsin", "subtitle": "En sevilen notlar bir dokunuş uzağında."},
-       "en": {"eyebrow": "Discover", "title": "Read from anywhere", "subtitle": "The most-loved notes, one tap away."}
-     }},
-    {"id": "join", "shot": "06-sign-in", "background": "bg-05.png",
-     "text": {
-       "tr": {"eyebrow": "Saniyeler içinde katıl", "title": "İstersen anonim, istersen adınla", "subtitle": "Apple veya Google ile giriş yap."},
-       "en": {"eyebrow": "Join in seconds", "title": "Anonymous or under your name", "subtitle": "Sign in with Apple or Google."}
-     }}
+    {
+      "id": "map",
+      "shot": "01-map",
+      "background": "bg-01.png",
+      "wordmark": true,
+      "text": {
+        "tr": {
+          "title": "Şehrin gizli notları haritada",
+          "subtitle": "İnsanların tam bulundukları yere bıraktığı notları keşfet."
+        },
+        "en": {
+          "title": "Your city's hidden notes, on a map",
+          "subtitle": "Discover notes people left right where they stood."
+        }
+      },
+      "callout": {
+        "shot": "03-note",
+        "box": [
+          46,
+          453,
+          1274,
+          962
+        ],
+        "radius": 62,
+        "width": 1160,
+        "y": 2020
+      }
+    },
+    {
+      "id": "note",
+      "shot": "03-note",
+      "background": "bg-02.png",
+      "text": {
+        "tr": {
+          "eyebrow": "Oku ve yanıtla",
+          "title": "Her köşenin bir hikâyesi var",
+          "subtitle": "Notları oku, beğen, yorum yaz."
+        },
+        "en": {
+          "eyebrow": "Read and reply",
+          "title": "Every corner has a story",
+          "subtitle": "Read, like and reply to notes."
+        }
+      }
+    },
+    {
+      "id": "leave-note",
+      "shot": "04-location-note",
+      "background": "bg-03.png",
+      "text": {
+        "tr": {
+          "eyebrow": "Konum notu",
+          "title": "Bulunduğun yere not bırak",
+          "subtitle": "İstersen anonim, istersen kullanıcı adınla."
+        },
+        "en": {
+          "eyebrow": "Location notes",
+          "title": "Leave a note where you stand",
+          "subtitle": "Anonymously or under your username."
+        }
+      }
+    },
+    {
+      "id": "ar",
+      "shot": "05-editor",
+      "background": "bg-04.png",
+      "text": {
+        "tr": {
+          "eyebrow": "AR notu",
+          "title": "Notunu duvara sabitle",
+          "subtitle": "Kameranla bir yüzey seç, mesajın orada asılı kalsın."
+        },
+        "en": {
+          "eyebrow": "AR notes",
+          "title": "Pin your note to a wall",
+          "subtitle": "Pick a surface with your camera and your message stays there."
+        }
+      }
+    },
+    {
+      "id": "discover",
+      "shot": "02-discover",
+      "background": "bg-02.png",
+      "text": {
+        "tr": {
+          "eyebrow": "Keşfet",
+          "title": "Uzaktan da okuyabilirsin",
+          "subtitle": "En sevilen notlar bir dokunuş uzağında."
+        },
+        "en": {
+          "eyebrow": "Discover",
+          "title": "Read from anywhere",
+          "subtitle": "The most-loved notes, one tap away."
+        }
+      }
+    },
+    {
+      "id": "join",
+      "shot": "06-sign-in",
+      "background": "bg-01.png",
+      "text": {
+        "tr": {
+          "eyebrow": "Saniyeler içinde katıl",
+          "title": "Apple veya Google ile giriş",
+          "subtitle": "E-postayla da üye olabilirsin."
+        },
+        "en": {
+          "eyebrow": "Join in seconds",
+          "title": "Sign in with Apple or Google",
+          "subtitle": "Or sign up with your email."
+        }
+      }
+    }
   ]
 }
