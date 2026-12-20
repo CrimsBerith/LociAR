@@ -16,6 +16,8 @@ import { validCoordinates, UNLOCK_TTL_MS, SPOT_JOIN_RADIUS_M, SPOT_MEMBERSHIP_VE
 import { postHiddenByBlocks, type BlockSets } from './visibility';
 import { MEMORY_LIMITS_ENABLED, WindowLimiter } from './memoryLimits';
 import { reasonError } from './errors';
+import { nextMapGroupQuota, type MapGroupQuota } from './limits';
+import { warn } from 'firebase-functions/logger';
 import { geohashIndexReady, mapCellCandidates, mapCellsAuthorFenced, mapCellsEnabled, MAP_CELL_MAX_RADIUS_M } from './mapCells';
 
 /**
@@ -497,10 +499,32 @@ async function mapGroupSession(luid: string, requestedId: string, token: string 
   return session;
 }
 
+/**
+ * Counts one map-group page in the user's server-only ledger (`map_read_quota/{luid}`, TTL) and returns false once
+ * the hour or day budget is used. A ledger error fails open: the per-instance limiter still applies.
+ */
+export async function chargeMapGroupPage(luid: string, nowMs = Date.now()): Promise<boolean> {
+  const ref = db.collection('map_read_quota').doc(luid);
+  try {
+    return await db.runTransaction(async tx => {
+      const quota = await tx.get(ref);
+      const step = nextMapGroupQuota(quota.data() as MapGroupQuota | undefined, nowMs);
+      if (step.allowed) {
+        tx.set(ref, { owner_luid: luid, ...step.next, expires_at: Timestamp.fromMillis(nowMs + 2 * 86_400_000) });
+      }
+      return step.allowed;
+    });
+  } catch (error) {
+    warn('map_read_quota_failed', { code: (error as { code?: unknown })?.code ?? null });
+    return true;
+  }
+}
+
 async function readMapGroup(body: Record<string, unknown>, luid: string, blocked: BlockSets) {
   const started = Date.now();
   const { requestedId, offset, token, hints, pageSize } = mapGroupPageInput(body);
   if (MEMORY_LIMITS_ENABLED && !nearbyLimiter.allow(luid)) throw reasonError('resource-exhausted', 'Too many map requests; try again shortly', 'rate_limited');
+  if (!await chargeMapGroupPage(luid)) throw reasonError('resource-exhausted', 'Too many map group reads; try again later', 'rate_limited');
   const session = await mapGroupSession(luid, requestedId, token);
   const { canonicalId, allowed, candidateCount, summary: group } = await mapGroupDocuments(session?.get('group_id') ?? requestedId,
     session?.get('post_ids') ?? [...new Set(hints)], luid, blocked);

@@ -143,6 +143,8 @@ Open `LociAR.xcodeproj` at the repo root. After `project.yml` edits: `xcodegen g
   ledger `comment_quota/{luid}` (owner `get` only, TTL), never decremented, so deleting and rewriting still counts.
   The app checks the same numbers first and says why (`SocialLimitError`; keep `social-limits.test.mjs` passing).
   Deleting a collection (owner, rules) removes its items through `onCollectionDeleted`.
+  Map-group note pages: 120 an hour and 600 a day per user in the server-only ledger `map_read_quota/{luid}` (TTL),
+  on top of the per-instance limiter, because note text is readable from any distance since 16 Dec 2026.
 - **Minimum app version** (16 Dec 2026): `app_config/ios.min_version`, set on the admin System page (audited,
   `system.kill_switch`), readable before sign-in. Builds from 1.0.2 on show only an update screen when older
   (`AppVersionGate` in `RootView.swift`); a failed read never blocks. Raise it before server changes old builds would

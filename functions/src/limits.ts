@@ -53,3 +53,25 @@ export function nextCommentQuota(state: CommentQuota | undefined, nowMs: number)
     step.allowed ? { window: step.next.window, count: step.next.count - 1 } : step.next;
   return { allowed: false, next: { minute: unchanged(minute), day: unchanged(day) } };
 }
+
+/**
+ * Map-group note pages per user across every instance (fixed windows, UTC). Since 16 Dec public note text is
+ * readable from any distance, so the in-memory per-instance limiter alone let one account page through many
+ * thousands of bodies; ordinary use opens far fewer groups than this.
+ */
+export const MAP_GROUP_PAGE_LIMITS = {
+  hour: { windowMs: 3_600_000, max: 120 },
+  day: { windowMs: 86_400_000, max: 600 },
+} as const;
+
+export type MapGroupQuota = { hour?: Partial<WindowState>; day?: Partial<WindowState> };
+
+/** Both windows must allow the page; a refused page changes neither count. */
+export function nextMapGroupQuota(state: MapGroupQuota | undefined, nowMs: number): { allowed: boolean; next: { hour: WindowState; day: WindowState } } {
+  const hour = bumpWindow(state?.hour, nowMs, MAP_GROUP_PAGE_LIMITS.hour.windowMs, MAP_GROUP_PAGE_LIMITS.hour.max);
+  const day = bumpWindow(state?.day, nowMs, MAP_GROUP_PAGE_LIMITS.day.windowMs, MAP_GROUP_PAGE_LIMITS.day.max);
+  if (hour.allowed && day.allowed) return { allowed: true, next: { hour: hour.next, day: day.next } };
+  const unchanged = (step: { allowed: boolean; next: WindowState }) =>
+    step.allowed ? { window: step.next.window, count: step.next.count - 1 } : step.next;
+  return { allowed: false, next: { hour: unchanged(hour), day: unchanged(day) } };
+}

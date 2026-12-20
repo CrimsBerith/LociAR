@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { Timestamp } from 'firebase-admin/firestore';
 import { adminDb, closeClients } from './_harness.mjs';
-import { CONTENT_READ_LIMIT, checkContentReadRate } from '../../lib/publicContent.js';
+import { CONTENT_READ_LIMIT, checkContentReadRate, chargeMapGroupPage } from '../../lib/publicContent.js';
+import { MAP_GROUP_PAGE_LIMITS } from '../../lib/limits.js';
 import { WindowLimiter } from '../../lib/memoryLimits.js';
 import { AVATAR_FANOUT_COOLDOWN_MS, claimAvatarFanout, drainAvatarFanouts } from '../../lib/profileFanout.js';
 
@@ -51,4 +52,22 @@ test('avatar fan-out: one rewrite per cooldown, later changes wait and the drain
   assert.equal(after.get('pending'), false);
   assert.equal(after.get('last_at').toMillis(), Timestamp.fromMillis(later).toMillis());
   assert.equal(await claimAvatarFanout(luid, later + 1_000), false, 'the drain starts a new cooldown');
+});
+
+test('map-group pages: the durable ledger stops a user at the hourly budget, across instances, and expires', async () => {
+  const user = randomUUID(), other = randomUUID();
+  // Start at the beginning of an hour so the run cannot cross a window boundary.
+  const now = Math.floor(Date.now() / 3_600_000) * 3_600_000 + 1_000;
+  const ledger = adminDb.collection('map_read_quota').doc(user);
+  await ledger.set({ owner_luid: user, hour: { window: Math.floor(now / 3_600_000), count: MAP_GROUP_PAGE_LIMITS.hour.max - 2 },
+    day: { window: Math.floor(now / 86_400_000), count: MAP_GROUP_PAGE_LIMITS.hour.max - 2 } });
+  assert.equal(await chargeMapGroupPage(user, now), true);
+  assert.equal(await chargeMapGroupPage(user, now), true);
+  assert.equal(await chargeMapGroupPage(user, now), false, 'the hour budget is used');
+  const stored = await ledger.get();
+  assert.equal(stored.get('hour.count'), MAP_GROUP_PAGE_LIMITS.hour.max, 'a refused page is not counted');
+  assert.equal(stored.get('owner_luid'), user);
+  assert.ok(stored.get('expires_at').toMillis() > now, 'the ledger carries a TTL');
+  assert.equal(await chargeMapGroupPage(other, now), true, 'another user keeps a full budget');
+  assert.equal(await chargeMapGroupPage(user, now + 3_600_000), true, 'the next hour opens again');
 });
