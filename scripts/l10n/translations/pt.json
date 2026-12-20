@@ -41,7 +41,6 @@
  "Anonim paylaş": "Compartilhar anonimamente",
  "App Store": "App Store",
  "Apple ile doğrula ve sil": "Verificar com Apple e excluir",
- "Apple ile giriş tamamlanamadı.": "Falha ao concluir o login com a Apple.",
  "Apple oturum izni geri alınamadı, hesabın silinmedi. Biraz sonra tekrar dene.": "Não foi possível revogar o acesso da Apple. Sua conta não foi excluída. Tente novamente em breve.",
  "Arka planda paylaşılmaz. Kapatınca paylaşılan son konum silinir; notlarının konumu ve iOS konum izni değişmez.": "A localização não é compartilhada em segundo plano. Desativar esta opção exclui a última localização compartilhada; os locais das notas e a permissão de localização do iOS não mudam.",
  "Arka planda varış bildirimi için konum iznini Her zaman olarak ayarla.": "Defina a permissão de localização como Sempre para avisos de chegada em segundo plano.",
@@ -788,5 +787,6 @@
  "Yakınında bir not var": "Há uma nota por perto",
  "Yakınındaki notu kaçırma.": "Não perca uma nota por perto.",
  "Örnek": "Exemplo",
- "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Nota de exemplo: “A senha do Wi-Fi fica no caixa.” Leia notas no Mapa e em Descobrir de qualquer lugar."
+ "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Nota de exemplo: “A senha do Wi-Fi fica no caixa.” Leia notas no Mapa e em Descobrir de qualquer lugar.",
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Não foi possível iniciar o Iniciar sessão com a Apple. Confirme que iniciou sessão na sua Conta Apple no topo dos Ajustes do iPhone e tente de novo. (apple_1000)"
 }

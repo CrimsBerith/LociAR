@@ -324,7 +324,9 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
     private func linkPendingApple(to user: User) async {
         guard let pending = userCacheLock.withLock({ pendingAppleLink }) else { return }
         userCacheLock.withLock { pendingAppleLink = nil }
-        guard let pendingEmail = pending.email?.lowercased(), pendingEmail == user.email?.lowercased(),
+        // An unknown email (Firebase and the token both left it out) still links: the person tried Apple and
+        // then signed in to this account themselves in the same launch.
+        guard AppleSignInFailure.pendingLinkMatches(pendingEmail: pending.email, accountEmail: user.email),
               !user.providerData.contains(where: { $0.providerID == "apple.com" }) else { return }
         do { _ = try await user.link(with: pending.credential) }
         catch { Self.logger.error("apple_link_failed:\((error as NSError).code, privacy: .public)") }
@@ -482,19 +484,21 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
                 // the device): sign in to that account instead of failing. Firebase hands back a fresh
                 // credential, because the Apple token was consumed by the link attempt.
                 let existing = error.userInfo[AuthErrors.userInfoUpdatedCredentialKey] as? AuthCredential ?? credential
-                result = try await signInKeepingApple(existing)
+                result = try await signInKeepingApple(existing, tokenEmail: AppleSignInFailure.email(inIdentityToken: identityToken))
             }
-        } else { result = try await signInKeepingApple(credential) }
+        } else { result = try await signInKeepingApple(credential, tokenEmail: AppleSignInFailure.email(inIdentityToken: identityToken)) }
         let name = fullName?.trimmingCharacters(in: .whitespacesAndNewlines)
         return try await establish(result.user, displayName: (name?.isEmpty ?? true) ? nil : name)
     }
 
     /// Firebase refuses an Apple sign-in whose email already belongs to a password account (17012). Keep the
     /// credential it hands back and ask for that account's password; `signIn(email:password:)` links it.
-    private func signInKeepingApple(_ credential: AuthCredential) async throws -> AuthDataResult {
+    /// With email enumeration protection Firebase may leave the email out of the error, so the email Apple
+    /// put in the identity token is the fallback.
+    private func signInKeepingApple(_ credential: AuthCredential, tokenEmail: String?) async throws -> AuthDataResult {
         do { return try await Auth.auth().signIn(with: credential) }
         catch let error as NSError where AppleSignInFailure.isAccountExists(error) {
-            let email = error.userInfo[AuthErrors.userInfoEmailKey] as? String
+            let email = error.userInfo[AuthErrors.userInfoEmailKey] as? String ?? tokenEmail
             if let updated = error.userInfo[AuthErrors.userInfoUpdatedCredentialKey] as? AuthCredential {
                 userCacheLock.withLock { pendingAppleLink = (updated, email) }
             }
@@ -742,6 +746,7 @@ enum AppleSignInFailure: Equatable, Sendable {
     case invalidToken
     case network
     case accountDisabled
+    case appleUnavailable
     case other(code: String)
 
     nonisolated static var authErrorDomain: String { AuthErrors.domain }
@@ -753,6 +758,36 @@ enum AppleSignInFailure: Equatable, Sendable {
     /// accountExistsWithDifferentCredential: the Apple email already has a password account.
     nonisolated static func isAccountExists(_ error: NSError) -> Bool {
         error.domain == authErrorDomain && error.code == 17012
+    }
+
+    nonisolated static func pendingLinkMatches(pendingEmail: String?, accountEmail: String?) -> Bool {
+        guard let pendingEmail else { return true }
+        return pendingEmail.lowercased() == accountEmail?.lowercased()
+    }
+
+    /// The `email` claim of an Apple identity token (a JWT). Read only to match the account to link; Firebase
+    /// verifies the token itself. Nil when the token has no email or cannot be read.
+    nonisolated static func email(inIdentityToken token: String) -> String? {
+        let parts = token.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 3 else { return nil }
+        var payload = parts[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        payload += String(repeating: "=", count: (4 - payload.count % 4) % 4)
+        guard let data = Data(base64Encoded: payload),
+              let claims = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let email = claims["email"] as? String, email.contains("@") else { return nil }
+        return email
+    }
+
+    /// Failures of Apple's own sign-in sheet, before Firebase is reached. Nil when the person cancelled.
+    nonisolated static func authorization(_ error: Error) -> AppleSignInFailure? {
+        let ns = error as NSError
+        guard ns.domain == ASAuthorizationError.errorDomain else { return .other(code: "apple_\(ns.domain)_\(ns.code)") }
+        switch ns.code {
+        case ASAuthorizationError.canceled.rawValue: return nil
+        // 1000: no Apple Account on the device, or the build's signing lacks the Sign in with Apple capability.
+        case ASAuthorizationError.unknown.rawValue: return .appleUnavailable
+        default: return .other(code: "apple_\(ns.code)")
+        }
     }
 
     nonisolated static func classify(_ error: Error) -> AppleSignInFailure {
@@ -779,6 +814,7 @@ enum AppleSignInFailure: Equatable, Sendable {
         case .invalidToken: "auth_invalid_token"
         case .network: "network"
         case .accountDisabled: "account_disabled"
+        case .appleUnavailable: "apple_1000"
         case .other(let code): code
         }
     }
@@ -788,6 +824,8 @@ enum AppleSignInFailure: Equatable, Sendable {
         case .providerDisabled: String(localized: "Apple ile giriş şu anda kapalı. E-posta ile giriş yapabilirsin.")
         case .network: String(localized: "Bağlantı yok. İnternetini kontrol edip tekrar dene.")
         case .accountDisabled: String(localized: "Bu hesap kullanılamıyor. Destek ile iletişime geç.")
+        case .appleUnavailable:
+            String(localized: "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)")
         case .invalidToken, .other:
             String(format: String(localized: "Apple ile giriş şu anda tamamlanamadı. Tekrar dene. (%@)"), code)
         }

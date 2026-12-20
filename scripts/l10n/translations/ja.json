@@ -41,7 +41,6 @@
  "Anonim paylaş": "匿名で共有",
  "App Store": "App Store",
  "Apple ile doğrula ve sil": "Appleで確認して削除",
- "Apple ile giriş tamamlanamadı.": "Apple でのサインインを完了できませんでした。",
  "Apple oturum izni geri alınamadı, hesabın silinmedi. Biraz sonra tekrar dene.": "Appleのアクセス権を取り消せませんでした。アカウントは削除されていません。しばらくしてから再試行してください。",
  "Arka planda paylaşılmaz. Kapatınca paylaşılan son konum silinir; notlarının konumu ve iOS konum izni değişmez.": "バックグラウンドでは位置情報を共有しません。オフにすると最後に共有した位置情報が削除されます。ノートの場所とiOSの位置情報権限は変わりません。",
  "Arka planda varış bildirimi için konum iznini Her zaman olarak ayarla.": "バックグラウンドの到着通知には位置情報を常に許可に設定してください。",
@@ -788,5 +787,6 @@
  "Yakınında bir not var": "近くにノートがあります",
  "Yakınındaki notu kaçırma.": "近くのノートを見逃さないで。",
  "Örnek": "例",
- "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "ノートの例：「Wi-Fiのパスワードはレジにあります。」マップや見つけるから、どこからでもノートを読めます。"
+ "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "ノートの例：「Wi-Fiのパスワードはレジにあります。」マップや見つけるから、どこからでもノートを読めます。",
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Appleでサインインを開始できませんでした。iPhoneの「設定」の一番上でApple Accountにサインインしているか確認して、もう一度お試しください。(apple_1000)"
 }

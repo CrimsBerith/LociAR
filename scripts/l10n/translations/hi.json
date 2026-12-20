@@ -41,7 +41,6 @@
  "Anonim paylaş": "गुमनाम रूप से साझा करें",
  "App Store": "App Store",
  "Apple ile doğrula ve sil": "Apple से सत्यापित करें और मिटाएँ",
- "Apple ile giriş tamamlanamadı.": "Apple के साथ लॉगिन पूरा करने में विफल.",
  "Apple oturum izni geri alınamadı, hesabın silinmedi. Biraz sonra tekrar dene.": "Apple की अनुमति वापस नहीं ली जा सकी। आपका खाता नहीं मिटाया गया। कुछ देर बाद फिर प्रयास करें।",
  "Arka planda paylaşılmaz. Kapatınca paylaşılan son konum silinir; notlarının konumu ve iOS konum izni değişmez.": "बैकग्राउंड में लोकेशन साझा नहीं होती। इसे बंद करने पर आखिरी साझा लोकेशन मिटती है; आपके नोटों की जगह और iOS की लोकेशन अनुमति नहीं बदलती।",
  "Arka planda varış bildirimi için konum iznini Her zaman olarak ayarla.": "पृष्ठभूमि में आगमन सूचनाओं के लिए स्थान की अनुमति हमेशा पर सेट करें।",
@@ -788,5 +787,6 @@
  "Yakınında bir not var": "पास में एक नोट है",
  "Yakınındaki notu kaçırma.": "पास की कोई नोट छूटने न दें।",
  "Örnek": "उदाहरण",
- "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "उदाहरण नोट: “Wi-Fi पासवर्ड काउंटर पर है।” कहीं से भी मैप और डिस्कवर में नोट पढ़ें।"
+ "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "उदाहरण नोट: “Wi-Fi पासवर्ड काउंटर पर है।” कहीं से भी मैप और डिस्कवर में नोट पढ़ें।",
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Apple से साइन इन शुरू नहीं हो सका। iPhone की सेटिंग्स में सबसे ऊपर अपने Apple खाते से साइन इन होना पक्का करें, फिर दोबारा कोशिश करें। (apple_1000)"
 }

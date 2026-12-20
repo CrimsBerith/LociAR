@@ -281,12 +281,19 @@ struct AuthView: View {
             request.requestedScopes = [.email, .fullName]
             request.nonce = Nonce.sha256(nonce)
         } onCompletion: { result in
-            if case .failure(let error) = result, (error as? ASAuthorizationError)?.code == .canceled { return }
+            if case .failure(let error) = result {
+                // Apple's own sheet failed: show why, with a code, instead of a bare "could not complete".
+                guard let failure = AppleSignInFailure.authorization(error) else { return }
+                Self.logger.error("apple_sign_in_failed:\(failure.code, privacy: .public)")
+                message = failure.message
+                return
+            }
             guard case .success(let authorization) = result,
                   let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
                   let tokenData = credential.identityToken,
                   let token = String(data: tokenData, encoding: .utf8) else {
-                message = String(localized: "Apple ile giriş tamamlanamadı.")
+                Self.logger.error("apple_sign_in_failed:apple_no_token")
+                message = AppleSignInFailure.other(code: "apple_no_token").message
                 return
             }
             let fullName = credential.fullName.map { PersonNameComponentsFormatter().string(from: $0) }

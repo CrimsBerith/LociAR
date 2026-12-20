@@ -41,7 +41,6 @@
  "Anonim paylaş": "Поделиться анонимно",
  "App Store": "App Store",
  "Apple ile doğrula ve sil": "Подтвердить через Apple и удалить",
- "Apple ile giriş tamamlanamadı.": "Не удалось завершить вход в Apple.",
  "Apple oturum izni geri alınamadı, hesabın silinmedi. Biraz sonra tekrar dene.": "Не удалось отозвать доступ Apple. Аккаунт не удалён. Повторите попытку позже.",
  "Arka planda paylaşılmaz. Kapatınca paylaşılan son konum silinir; notlarının konumu ve iOS konum izni değişmez.": "В фоне местоположение не передаётся. Отключение удаляет последнее переданное местоположение; координаты заметок и разрешение геолокации iOS не меняются.",
  "Arka planda varış bildirimi için konum iznini Her zaman olarak ayarla.": "Выберите доступ к геопозиции Всегда для уведомлений о прибытии в фоновом режиме.",
@@ -788,5 +787,6 @@
  "Yakınında bir not var": "Поблизости есть заметка",
  "Yakınındaki notu kaçırma.": "Не пропусти заметку поблизости.",
  "Örnek": "Пример",
- "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Пример заметки: «Пароль Wi-Fi указан у кассы». Читайте заметки на карте и в разделе «Открытия» откуда угодно."
+ "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Пример заметки: «Пароль Wi-Fi указан у кассы». Читайте заметки на карте и в разделе «Открытия» откуда угодно.",
+ "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Не удалось начать вход с Apple. Убедитесь, что вы вошли в свой аккаунт Apple вверху Настроек iPhone, и попробуйте снова. (apple_1000)"
 }
