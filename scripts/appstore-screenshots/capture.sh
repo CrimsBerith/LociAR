@@ -59,8 +59,20 @@ for domain in -g com.apple.Preferences; do
 done
 xcrun simctl status_bar "$sim" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
   --cellularMode active --cellularBars 4 --operatorName '' --batteryState charged --batteryLevel 100
-# Galata, Istanbul: the showcase notes sit around here.
-xcrun simctl location "$sim" set 41.02520,28.97420 || true
+# Galata, Istanbul: the showcase notes sit around here. A slow route a metre wide keeps fresh fixes coming,
+# so the location-note composer gets a live position (a single `location set` fix goes stale there).
+galata_route() {
+  python3 -c '
+for i in range(120):
+    d = 0.00001 if i % 2 else 0
+    print(f"{41.02520 + d:.6f},{28.97420 + d:.6f}", end=" ")'
+}
+start_location() {
+  xcrun simctl location "$sim" clear >/dev/null 2>&1 || true
+  # shellcheck disable=SC2046
+  xcrun simctl location "$sim" start --speed=0.1 --interval=1 $(galata_route) || \
+    xcrun simctl location "$sim" set 41.02520,28.97420 || true
+}
 
 derived="$out/DerivedData"
 xcodebuild -project LociAR.xcodeproj -scheme LociAR -configuration Debug \
@@ -73,6 +85,7 @@ status=0
 for lang in $langs; do
   xcrun simctl terminate "$sim" com.khankartal.lociar >/dev/null 2>&1 || true
   xcrun simctl privacy "$sim" grant location com.khankartal.lociar || true
+  start_location
   result="$out/shots-$lang.xcresult"
   rm -rf "$result"
   TEST_RUNNER_LOCIAR_SHOT_LANG="$lang" xcodebuild -project LociAR.xcodeproj -scheme LociAR -configuration Debug \
@@ -81,6 +94,8 @@ for lang in $langs; do
     -resultBundlePath "$result" -parallel-testing-enabled NO \
     -only-testing:LociARUITests/AppStoreScreenshotUITests \
     CODE_SIGNING_ALLOWED=NO test-without-building > "$out/test-$lang.log" 2>&1 || status=1
+  # Failing screens and why, in the job log.
+  grep -E "error: -\[|Test Case .* failed|XCTAssert|XCTFail" "$out/test-$lang.log" | head -20 || true
   rm -rf "$out/export-$lang"
   xcrun xcresulttool export attachments --path "$result" --output-path "$out/export-$lang"
   python3 scripts/appstore-screenshots/collect.py "$out/export-$lang" "$out/raw/$lang"

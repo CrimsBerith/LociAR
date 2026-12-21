@@ -200,6 +200,11 @@ final class AppStoreScreenshotUITests: XCTestCase {
         if consent.exists {
             consent.tap()
             settle(1)
+            // The box sits at the leading edge of a two-line label; tap it directly if the first tap missed.
+            if !consent.isSelected {
+                consent.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5)).tap()
+                settle(1)
+            }
         }
         shot(app, "06-sign-in")
     }
