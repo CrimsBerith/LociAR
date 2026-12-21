@@ -22,6 +22,7 @@
 		223F8D8EBAF58FE925638A36 /* LociTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D39885DA91A93735B60CAD0 /* LociTheme.swift */; };
 		28D9105BC1409812AF4259A2 /* KlipyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34705E6683E8035B4492E5D3 /* KlipyTests.swift */; };
 		2C502B87EF1C9F5985ECFE17 /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 6E3D29D96E27984134D0C362 /* libsqlite3.tbd */; };
+		71C88E8B8BEF3407D20679A3 /* AppStoreScreenshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40665E708A810EE65FEED035 /* AppStoreScreenshotUITests.swift */; };
 		2C81AAF48405225F48411DA1 /* EnglishSmokeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4771EBA3971F58BE96D754D8 /* EnglishSmokeUITests.swift */; };
 		2CDCD676F2852A6E77BCE560 /* FirebaseBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3067562C1889E41845A4B37D /* FirebaseBackend.swift */; };
 		32DD8FD9B1345367756AAAB5 /* ProfileListsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CF5712041AC459E1BDFB4AA /* ProfileListsViews.swift */; };
@@ -204,6 +205,7 @@
 		41DE7123190D418D03738028 /* firebase_readiness_test.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = firebase_readiness_test.py; sourceTree = "<group>"; };
 		434D26C7AA79D9C6478327D4 /* tr.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = tr.json; sourceTree = "<group>"; };
 		461FB3FEC1E8CB28DCC797C9 /* ARCoreService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARCoreService.swift; sourceTree = "<group>"; };
+		40665E708A810EE65FEED035 /* AppStoreScreenshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreScreenshotUITests.swift; sourceTree = "<group>"; };
 		4771EBA3971F58BE96D754D8 /* EnglishSmokeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnglishSmokeUITests.swift; sourceTree = "<group>"; };
 		47FB0D46D978C9FC1FA2F9C4 /* KlipyMediaResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KlipyMediaResolver.swift; sourceTree = "<group>"; };
 		48C24F3E30CCF7B08EE3B48B /* run_and_export_all_device_screens.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = run_and_export_all_device_screens.py; sourceTree = "<group>"; };
@@ -634,6 +636,7 @@
 		6E035B012469C9041DE7CD9B /* LociARUITests */ = {
 			isa = PBXGroup;
 			children = (
+				40665E708A810EE65FEED035 /* AppStoreScreenshotUITests.swift */,
 				E69C25E3C3DBB31A88596A54 /* AuthGateEmulatorUITests.swift */,
 				8E36D763CAB51222DF4086CC /* AuthGatePhysicalDeviceUITests.swift */,
 				BA24E9E41EA62BF05C10DAA6 /* AuthGateUITests.swift */,
@@ -1061,6 +1064,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				71C88E8B8BEF3407D20679A3 /* AppStoreScreenshotUITests.swift in Sources */,
 				FE02823E4E44B6F9210B5785 /* AuthGateEmulatorUITests.swift in Sources */,
 				2211AFFA5DA1708CAD7D0079 /* AuthGatePhysicalDeviceUITests.swift in Sources */,
 				B6F3EBAAC27911AD21899F0F /* AuthGateUITests.swift in Sources */,

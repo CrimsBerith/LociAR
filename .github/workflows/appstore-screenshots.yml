@@ -1,0 +1,46 @@
+name: App Store screenshots
+
+# Captures the App Store screenshot source images (scripts/appstore-screenshots/capture.sh) on a 6.9" iPhone
+# simulator in Turkish and English, and keeps them as a workflow artifact. Compose the store images with
+# scripts/appstore-screenshots/compose.py. Nothing is uploaded to App Store Connect.
+on:
+  # Other languages: run capture.sh on a Mac with LOCIAR_SHOT_LANGS (see its header).
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/appstore-screenshots.yml'
+      - 'scripts/appstore-screenshots/**'
+      - 'LociARUITests/AppStoreScreenshotUITests.swift'
+      - 'LociAR/Domain/UITestFixtures.swift'
+
+permissions: {}
+
+concurrency:
+  group: appstore-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    name: Capture (iPhone 6.9")
+    runs-on: macos-26
+    permissions:
+      contents: read
+    timeout-minutes: 80
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      LOCIAR_SHOT_LANGS: tr en
+      LOCIAR_SHOT_LOG_IMAGES: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash scripts/appstore-screenshots/capture.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: appstore-screenshots-raw
+          path: |
+            build/appstore-shots/raw/
+            build/appstore-shots/*.log
+            build/appstore-shots/*.txt
+          retention-days: 14

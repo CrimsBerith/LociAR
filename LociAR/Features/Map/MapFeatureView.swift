@@ -45,6 +45,8 @@ struct MapFeatureView: View {
         case arOnly = "AR Notları"
         case locationOnly = "Konum Notları"
         var id: String { rawValue }
+        /// Raw values are catalog keys; `Text(rawValue)` alone would show them untranslated.
+        var title: LocalizedStringKey { LocalizedStringKey(rawValue) }
     }
     @State private var filter: MapFilter = .all
 
@@ -195,7 +197,7 @@ struct MapFeatureView: View {
                 VStack(spacing: LociTheme.Spacing.s) {
                     Picker("Filtre", selection: $filter) {
                         ForEach(MapFilter.allCases) { item in
-                            Text(item.rawValue).tag(item)
+                            Text(item.title).tag(item)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -317,6 +319,16 @@ struct MapFeatureView: View {
     }
 
     private var selectedPost: LociPost? { posts.first { $0.id == selection } }
+
+    private func previewSymbol(_ post: LociPost) -> String {
+        if post.isLocationNote { return "mappin.circle.fill" }
+        return post.anchorBundle.anchor.pinQuality.isPhysicalSurface ? "viewfinder.circle.fill" : "exclamationmark.triangle.fill"
+    }
+
+    private func previewTint(_ post: LociPost) -> Color {
+        if post.isLocationNote { return MapNoteKindStyle.location }
+        return post.anchorBundle.anchor.pinQuality.isPhysicalSurface ? MapNoteKindStyle.ar : LociTheme.warning
+    }
 
     private func updatePreviewRegion(_ region: MKCoordinateRegion) {
         guard let current = visibleRegion else {
@@ -496,16 +508,10 @@ struct MapFeatureView: View {
                                             ForEach(readablePreviewPosts) { post in
                                                 NavigationLink(value: post) {
                                                     HStack(spacing: LociTheme.Spacing.m) {
-                                                        Image(
-                                                            systemName: post.anchorBundle.anchor
-                                                                .pinQuality.isPhysicalSurface
-                                                                ? "viewfinder.circle.fill"
-                                                                : "exclamationmark.triangle.fill"
-                                                        )
-                                                        .foregroundStyle(
-                                                            post.anchorBundle.anchor.pinQuality
-                                                                .isPhysicalSurface
-                                                                ? LociTheme.accent : LociTheme.warning)
+                                                        // Same symbols as the map markers: a location note is
+                                                        // never placed on a surface, so it gets no warning.
+                                                        Image(systemName: previewSymbol(post))
+                                                            .foregroundStyle(previewTint(post))
                                                         Text(postTitle(post))
                                                             .font(.subheadline.weight(.semibold))
                                                             .foregroundStyle(LociTheme.textPrimary)
@@ -720,7 +726,7 @@ struct MapFeatureView: View {
     private func startAndLoad(force: Bool = false) async {
 #if DEBUG
         if UITestFixtures.sampleContentEnabled && !UITestFixtures.locationPermissionDenied {
-            posts = mergedPosts([UITestFixtures.post])
+            posts = mergedPosts(UITestFixtures.samplePosts)
             message = nil
             return
         }
@@ -752,7 +758,7 @@ struct MapFeatureView: View {
         }
 #endif
         if session.isLocalPreview {
-            posts = mergedPosts([UITestFixtures.post])
+            posts = mergedPosts(UITestFixtures.samplePosts)
             message = nil
             return
         }
@@ -771,7 +777,7 @@ struct MapFeatureView: View {
 
     private func loadNearby(_ current: CLLocation) async {
         if session.isLocalPreview {
-            posts = mergedPosts([UITestFixtures.post])
+            posts = mergedPosts(UITestFixtures.samplePosts)
             message = nil
             return
         }

@@ -78,6 +78,8 @@ struct LocationNoteEntryConfirmation {
 enum LocationProvenancePolicy {
     nonisolated static let permitsDemoSimulation: Bool = {
 #if DEBUG && targetEnvironment(simulator)
+        // App Store screenshots (UITEST_SHOWCASE) run on inert fixtures at a simulated position (Galata).
+        if ProcessInfo.processInfo.arguments.contains("UITEST_SHOWCASE") { return true }
         let configuration = AppConfiguration.load()
         return AppConfiguration.permitsDemoEmulatorHTTP(
             settings: configuration.firebase, host: configuration.emulatorHost,

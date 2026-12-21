@@ -116,7 +116,7 @@ struct DiscoverView: View {
                 succeeded = true; loadedRevision = revision
                 return
             }
-            posts = mergedDiscoverPosts(local + [UITestFixtures.post]); succeeded = true; loadedRevision = revision
+            posts = mergedDiscoverPosts(local + UITestFixtures.samplePosts); succeeded = true; loadedRevision = revision
             nextCursor = UITestFixtures.discoverPaginationEnabled ? "ui-pagination" : nil
             return
         }
