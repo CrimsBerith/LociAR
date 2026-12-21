@@ -71,6 +71,11 @@ final class AppStoreScreenshotUITests: XCTestCase {
         return true
     }
 
+    /// `XCUIElement` exposes keyboard focus only through key-value coding.
+    private func hasFocus(_ element: XCUIElement) -> Bool {
+        element.exists && ((element.value(forKey: "hasKeyboardFocus") as? Bool) ?? false)
+    }
+
     private func dismissKeyboard(_ app: XCUIApplication) {
         guard app.keyboards.element.exists else { return }
         for candidate in [app.buttons["keyboard-done-button"], app.buttons["Done"], app.buttons["Bitti"]]
@@ -151,7 +156,12 @@ final class AppStoreScreenshotUITests: XCTestCase {
         guard field.waitForExistence(timeout: 10) else { return XCTFail("place note field missing") }
         // Let the position estimate settle so the map centres on the note.
         settle(8)
-        field.tap()
+        // The live position can re-layout the form while it settles; tap until the field takes focus.
+        for _ in 0..<4 where !hasFocus(field) {
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            settle(1)
+        }
+        guard hasFocus(field) else { return XCTFail("place note field did not take focus") }
         field.typeText(language == "tr"
             ? "Köşedeki çeşmenin suyu hâlâ buz gibi. Mutlaka bir yudum al."
             : "The fountain on this corner still runs ice cold. Take a sip.")

@@ -123,10 +123,22 @@ def wrap(draw, text, font, max_width):
     return lines
 
 
+def balanced(draw, text, font, max_width):
+    """Wrap, then narrow the measure while the line count holds, so no line is left with one word."""
+    lines = wrap(draw, text, font, max_width)
+    width = max_width
+    while width > max_width * 0.55:
+        trial = wrap(draw, text, font, width - 20)
+        if len(trial) != len(lines):
+            break
+        lines, width = trial, width - 20
+    return lines
+
+
 def fit_title(draw, text, path, max_width, size, min_size, max_lines):
     while size >= min_size:
         font = load_font(path, size, 700)
-        lines = wrap(draw, text, font, max_width)
+        lines = balanced(draw, text, font, max_width)
         if len(lines) <= max_lines and all(draw.textlength(l, font=font) <= max_width for l in lines):
             return font, lines
         size -= 4
@@ -195,7 +207,7 @@ def compose(slide, copy, shot_path, out_path, bold, regular, layout, raw_dir=Non
     if copy.get('subtitle'):
         y += 30
         sf = load_font(regular, 50, 500)
-        for line in wrap(draw, copy['subtitle'], sf, W - 2 * margin - 40):
+        for line in balanced(draw, copy['subtitle'], sf, W - 2 * margin - 40):
             draw.text((W / 2, y), line, font=sf, fill=SECONDARY, anchor='ma')
             y += 66
     shot = Image.open(shot_path)
