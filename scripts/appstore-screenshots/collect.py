@@ -1,12 +1,24 @@
 #!/usr/bin/env python3
 """Copies the `shot-…` attachments that `xcresulttool export attachments` wrote into <dest>/<name>.png."""
 import json
+import os
 import re
 import shutil
 import sys
 from pathlib import Path
 
-source, dest = Path(sys.argv[1]), Path(sys.argv[2])
+ROOT = os.path.realpath(Path(__file__).resolve().parents[2])
+
+
+def inside_repo(arg):
+    """Only folders inside the repository (build/…) are read or written."""
+    path = os.path.realpath(arg)
+    if not path.startswith(ROOT + os.sep):
+        raise SystemExit(f'{arg}: use a folder inside the repository')
+    return Path(path)
+
+
+source, dest = inside_repo(sys.argv[1]), inside_repo(sys.argv[2])
 dest.mkdir(parents=True, exist_ok=True)
 manifest = json.loads((source / 'manifest.json').read_text())
 count = 0

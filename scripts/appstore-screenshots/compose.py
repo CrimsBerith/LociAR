@@ -44,6 +44,8 @@ REGULAR_CANDIDATES = [
 def font_path(env, candidates):
     chosen = os.environ.get(env)
     if chosen:
+        if not chosen.lower().endswith(('.ttf', '.otf', '.ttc')) or not Path(chosen).is_file():
+            raise SystemExit(f'{env} must name a .ttf, .otf or .ttc font file.')
         return chosen
     for candidate in candidates:
         if Path(candidate).exists():
@@ -231,6 +233,15 @@ def compose(slide, copy, shot_path, out_path, bold, regular, layout, raw_dir=Non
     canvas.convert('RGB').save(out_path, 'PNG', optimize=True)
 
 
+def inside(arg, base):
+    """Only paths under `base` are read or written."""
+    path = os.path.realpath(arg)
+    root = os.path.realpath(base)
+    if not path.startswith(root + os.sep):
+        raise SystemExit(f'{arg}: use a path inside {root}')
+    return Path(path)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--raw', default='build/appstore-shots/raw', type=Path)
@@ -238,7 +249,8 @@ def main():
     parser.add_argument('--slides', default=HERE / 'slides.json', type=Path)
     parser.add_argument('--langs', nargs='*')
     args = parser.parse_args()
-    config = json.loads(args.slides.read_text())
+    args.raw, args.out = inside(args.raw, ROOT), inside(args.out, ROOT)
+    config = json.loads(inside(args.slides, HERE).read_text())
     bold = font_path('LOCIAR_SHOT_FONT_BOLD', BOLD_CANDIDATES)
     regular = font_path('LOCIAR_SHOT_FONT_REGULAR', REGULAR_CANDIDATES)
     langs = args.langs or sorted({lang for slide in config['slides'] for lang in slide['text']})
