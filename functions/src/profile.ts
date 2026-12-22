@@ -91,6 +91,11 @@ export const ensureProfile = onCall({ enforceAppCheck: ENFORCE_APP_CHECK, maxIns
   if (caller.provider === 'anonymous' && !anonymousTermsAccepted(data.termsVersion)) {
     throw new HttpsError('failed-precondition', 'Accept the current terms before anonymous use');
   }
+  // Guest (anonymous) entry was removed on 28 Oct 2026. `system/flags.guest_sessions_closed` stops the server
+  // from opening or refreshing guest profiles too; firestore.rules reads the same flag for guest writes.
+  if (caller.isAnonymous && (await db.collection('system').doc('flags').get()).get('guest_sessions_closed') === true) {
+    throw reasonError('permission-denied', 'Sign in with Apple, Google or email to continue', 'identity_unverified');
+  }
 
   // Reject an already accepted deletion before touching custom Auth claims too.
   await db.runTransaction(tx => assertAccountNotDeleting(tx, caller.luid));

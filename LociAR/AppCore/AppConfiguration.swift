@@ -67,7 +67,7 @@ struct AppConfiguration: Sendable {
         return AppConfiguration(
             firebase: firebase,
             appleAuthEnabled: appleAuthEnabled,
-            googleClient: GoogleOAuthClient(clientID: value("LOCIAR_GOOGLE_CLIENT_ID")),
+            googleClient: GoogleOAuthClient(clientID: value("LOCIAR_GOOGLE_CLIENT_ID") ?? UITestFixtures.googleButtonClientID),
             emulatorHost: emulatorHost,
             privacyPolicyURL: publicHTTPSURL(bundle.object(forInfoDictionaryKey: "LOCIAR_PRIVACY_URL") as? String),
             termsURL: publicHTTPSURL(bundle.object(forInfoDictionaryKey: "LOCIAR_TERMS_URL") as? String),

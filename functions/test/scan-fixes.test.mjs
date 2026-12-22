@@ -18,3 +18,11 @@ test('world map drafts are counted per account and hour', () => {
   assert.notEqual(mapDraftQuotaRef('u1', hour).path, mapDraftQuotaRef('u1', hour + 3_600_000).path);
   assert.match(mapDraftQuotaRef('u1', hour).path, /^post_quota\/u1_m\d+$/);
 });
+
+test('single reads of other people\'s location notes cost the map-group ledger', async () => {
+  const { singleReadUsesMapQuota } = await import('../lib/publicContent.js');
+  assert.equal(singleReadUsesMapQuota({ note_kind: 'location', creator_id: 'a' }, 'b'), true);
+  assert.equal(singleReadUsesMapQuota({ note_kind: 'location', creator_id: 'a' }, 'a'), false, 'own notes are free');
+  assert.equal(singleReadUsesMapQuota({ note_kind: null, creator_id: 'a' }, 'b'), false, 'AR posts are not charged');
+  assert.equal(singleReadUsesMapQuota(undefined, 'b'), false);
+});

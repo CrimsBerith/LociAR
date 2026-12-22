@@ -18,6 +18,7 @@ SMOKE_TESTS = {
     'AuthGateUITests/testStoreRequiredSafetyControlsAreReachable',
     'AuthGateUITests/testAuthGateArabicLocalizationAndRTL',
     'AuthGateUITests/testAuthGatePassesAutomatedAccessibilityAudit',
+    'AuthGateUITests/testGoogleSignInButtonFollowsAppleAndNeedsConsent',
 }
 smoke = '--smoke' in sys.argv[1:]
 selected = []

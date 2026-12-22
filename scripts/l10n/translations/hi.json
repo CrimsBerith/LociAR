@@ -788,7 +788,7 @@
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "उदाहरण नोट: “Wi-Fi पासवर्ड काउंटर पर है।” कहीं से भी मैप और डिस्कवर में नोट पढ़ें।",
  "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Apple से साइन इन शुरू नहीं हो सका। iPhone की सेटिंग्स में सबसे ऊपर अपने Apple खाते से साइन इन होना पक्का करें, फिर दोबारा कोशिश करें। (apple_1000)",
  "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "%@ से आपका खाता पहले से है। पहले की तरह उसमें साइन इन करें; आपका %@ साइन-इन उससे जुड़ जाएगा।",
- "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "इस ईमेल से आपका खाता पहले से है। पहले की तरह उसमें साइन इन करें; आपका %@ साइन-इन उससे जुड़ जाएगा।",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap.": "इस ईमेल से आपका खाता पहले से है। पहले की तरह उसमें साइन इन करें।",
  "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "खाता हटाने के लिए Google से फिर से पुष्टि करें।",
  "Google ile kaydol": "Google से साइन अप करें",
  "Google ile devam et": "Google के साथ जारी रखें",

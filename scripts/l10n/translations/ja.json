@@ -788,7 +788,7 @@
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "ノートの例：「Wi-Fiのパスワードはレジにあります。」マップや見つけるから、どこからでもノートを読めます。",
  "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "Appleでサインインを開始できませんでした。iPhoneの「設定」の一番上でApple Accountにサインインしているか確認して、もう一度お試しください。(apple_1000)",
  "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "%@ のアカウントがすでにあります。前回と同じ方法でサインインしてください。%@ でのサインインがそのアカウントにリンクされます。",
- "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "このメールアドレスのアカウントがすでにあります。前回と同じ方法でサインインしてください。%@ でのサインインがそのアカウントにリンクされます。",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap.": "このメールアドレスのアカウントがすでにあります。前回と同じ方法でサインインしてください。",
  "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "アカウントを削除するには、Googleでもう一度確認してください。",
  "Google ile kaydol": "Googleで登録",
  "Google ile devam et": "Googleで続ける",

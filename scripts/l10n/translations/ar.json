@@ -788,7 +788,7 @@
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "مثال على ملاحظة: «كلمة مرور Wi‑Fi عند الصندوق». اقرأ الملاحظات على الخريطة وفي الاستكشاف من أي مكان.",
  "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "تعذّر بدء تسجيل الدخول باستخدام Apple. تأكد من تسجيل الدخول إلى حساب Apple في أعلى الإعدادات على iPhone، ثم حاول مرة أخرى. (apple_1000)",
  "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "لديك حساب بالفعل باستخدام %@. سجّل الدخول إليه بالطريقة التي استخدمتها من قبل؛ وسيُربط تسجيل الدخول باستخدام %@ به.",
- "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "لديك حساب بالفعل بهذا البريد الإلكتروني. سجّل الدخول إليه بالطريقة التي استخدمتها من قبل؛ وسيُربط تسجيل الدخول باستخدام %@ به.",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap.": "لديك حساب بالفعل بهذا البريد الإلكتروني. سجّل الدخول إليه بالطريقة التي استخدمتها من قبل.",
  "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "لحذف حسابك، تحقّق مرة أخرى باستخدام Google.",
  "Google ile kaydol": "التسجيل باستخدام Google",
  "Google ile devam et": "المتابعة باستخدام Google",

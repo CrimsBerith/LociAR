@@ -7590,79 +7590,79 @@
         }
       }
     },
-    "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır." : {
+    "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap." : {
       "extractionState" : "manual",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır."
+            "value" : "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You already have an account with this email. Sign in to it the way you did before; your %@ sign-in will be linked to it."
+            "value" : "You already have an account with this email. Sign in to it the way you did before."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für diese E-Mail hast du bereits ein Konto. Melde dich so an wie zuvor; deine Anmeldung mit %@ wird damit verknüpft."
+            "value" : "Für diese E-Mail hast du bereits ein Konto. Melde dich so an wie zuvor."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya tienes una cuenta con este correo. Inicia sesión como lo hiciste antes; tu inicio de sesión con %@ se vinculará a ella."
+            "value" : "Ya tienes una cuenta con este correo. Inicia sesión como lo hiciste antes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as déjà un compte avec cette adresse e-mail. Connecte-toi comme la dernière fois ; ta connexion avec %@ y sera associée."
+            "value" : "Tu as déjà un compte avec cette adresse e-mail. Connecte-toi comme la dernière fois."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Já tem uma conta com este e-mail. Inicie sessão como da última vez; o seu início de sessão com %@ ficará associado a ela."
+            "value" : "Já tem uma conta com este e-mail. Inicie sessão como da última vez."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У вас уже есть аккаунт с этим адресом. Войдите так же, как раньше; вход через %@ будет привязан к нему."
+            "value" : "У вас уже есть аккаунт с этим адресом. Войдите так же, как раньше."
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لديك حساب بالفعل بهذا البريد الإلكتروني. سجّل الدخول إليه بالطريقة التي استخدمتها من قبل؛ وسيُربط تسجيل الدخول باستخدام %@ به."
+            "value" : "لديك حساب بالفعل بهذا البريد الإلكتروني. سجّل الدخول إليه بالطريقة التي استخدمتها من قبل."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस ईमेल से आपका खाता पहले से है। पहले की तरह उसमें साइन इन करें; आपका %@ साइन-इन उससे जुड़ जाएगा।"
+            "value" : "इस ईमेल से आपका खाता पहले से है। पहले की तरह उसमें साइन इन करें।"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "এই ইমেল দিয়ে আপনার একটি অ্যাকাউন্ট আগে থেকেই আছে। আগের মতো সেখানে সাইন ইন করুন; আপনার %@ সাইন-ইন তার সঙ্গে যুক্ত হবে।"
+            "value" : "এই ইমেল দিয়ে আপনার একটি অ্যাকাউন্ট আগে থেকেই আছে। আগের মতো সেখানে সাইন ইন করুন।"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このメールアドレスのアカウントがすでにあります。前回と同じ方法でサインインしてください。%@ でのサインインがそのアカウントにリンクされます。"
+            "value" : "このメールアドレスのアカウントがすでにあります。前回と同じ方法でサインインしてください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你已有使用此邮箱的账户。请用之前的方式登录；你的 %@ 登录将关联到该账户。"
+            "value" : "你已有使用此邮箱的账户。请用之前的方式登录。"
           }
         }
       }

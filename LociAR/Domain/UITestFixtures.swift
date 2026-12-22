@@ -26,7 +26,12 @@ enum UITestFixtures {
     static var attachSampleImageEnabled: Bool { ProcessInfo.processInfo.arguments.contains("UITEST_ATTACH_SAMPLE_IMAGE") }
     /// App Store screenshot fixture: a dozen notes around Galata in the app's language (Turkish or English).
     static var showcaseEnabled: Bool { ProcessInfo.processInfo.arguments.contains("UITEST_SHOWCASE") }
+    /// A syntactically valid, unusable Google client so UI tests can check the button (CI has no real one).
+    static var googleButtonClientID: String? {
+        ProcessInfo.processInfo.arguments.contains("UITEST_GOOGLE_BUTTON") ? "000000000000-uitest.apps.googleusercontent.com" : nil
+    }
 #else
+    static let googleButtonClientID: String? = nil
     static let signedOutSessionEnabled = false
     static let authenticatedSessionEnabled = false
     static let sampleContentEnabled = false

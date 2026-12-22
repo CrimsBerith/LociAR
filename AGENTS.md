@@ -64,7 +64,8 @@ Open `LociAR.xcodeproj` at the repo root. After `project.yml` edits: `xcodegen g
 - SMS auth is disabled unless the owner re-enables it.
 - **Membership and publishing identity** (owner decision, 28 Oct 2026): entering the iOS app requires
   a verified Apple, Google or email account. No guest entry or automatic anonymous sign-in. Legacy anonymous sessions
-  return to sign-in and may link their account. The Debug preview entry is hidden unless explicitly launched with `UITEST_DEVICE_PREVIEW`. New AR posts and location notes default to anonymous authorship;
+  return to sign-in and may link their account. `system/flags.guest_sessions_closed` (off by default, set in the console)
+  also stops `ensureProfile` and Firestore rules from accepting guest sessions; linked guests are members. The Debug preview entry is hidden unless explicitly launched with `UITEST_DEVICE_PREVIEW`. New AR posts and location notes default to anonymous authorship;
   a member may explicitly show their username. Both choices require verified identity. The server derives the
   author and handle and freezes the visibility choice for the same client mutation. Public anonymous projections
   and independent block semantics must stay intact. Do not describe the product as "anonymous chat" in store copy.
@@ -144,7 +145,8 @@ Open `LociAR.xcodeproj` at the repo root. After `project.yml` edits: `xcodegen g
   The app checks the same numbers first and says why (`SocialLimitError`; keep `social-limits.test.mjs` passing).
   Deleting a collection (owner, rules) removes its items through `onCollectionDeleted`.
   Map-group note pages: 120 an hour and 600 a day per user in the server-only ledger `map_read_quota/{luid}` (TTL),
-  on top of the per-instance limiter, because note text is readable from any distance since 16 Dec 2026.
+  on top of the per-instance limiter, because note text is readable from any distance since 16 Dec 2026. A `single` read of
+  someone else's location note costs one page from the same ledger (map groups hand out note IDs).
 - **Minimum app version** (16 Dec 2026): `app_config/ios.min_version`, set on the admin System page (audited,
   `system.kill_switch`), readable before sign-in. Builds from 1.0.2 on show only an update screen when older
   (`AppVersionGate` in `RootView.swift`); a failed read never blocks. Raise it before server changes old builds would

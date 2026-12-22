@@ -466,6 +466,30 @@ final class AuthGateUITests: XCTestCase {
         ])
     }
 
+    /// CI has no Google client ID, so the button is shown with a test client (`UITEST_GOOGLE_BUTTON`, Debug only).
+    /// It is never tapped: that would open Google's sign-in page.
+    func testGoogleSignInButtonFollowsAppleAndNeedsConsent() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["UITEST_SIGNED_OUT", "UITEST_GOOGLE_BUTTON"]
+        app.launch()
+        XCTAssertTrue(app.textFields["auth-email-field"].waitForExistence(timeout: 5))
+        let apple = app.buttons["auth-apple"], google = app.buttons["auth-google"]
+        XCTAssertTrue(google.waitForExistence(timeout: 3))
+        XCTAssertTrue(apple.exists)
+        XCTAssertLessThan(apple.frame.minY, google.frame.minY, "Sign in with Apple comes first (guideline 4.8)")
+        XCTAssertFalse(google.label.isEmpty)
+        let consent = identifiedControl(app, "auth-terms-consent")
+        if consent.isSelected { consent.tap() }
+        XCTAssertFalse(google.isEnabled, "Google sign-in requires consent")
+        consent.tap()
+        XCTAssertTrue(google.isEnabled)
+        try app.performAccessibilityAudit(for: [
+            .dynamicType, .elementDetection, .hitRegion,
+            .sufficientElementDescription, .textClipped, .trait
+        ])
+    }
+
     func testSignedOutCannotReachTabs() {
         continueAfterFailure = false
         let app = XCUIApplication()
