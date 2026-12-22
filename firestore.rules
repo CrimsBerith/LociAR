@@ -25,7 +25,17 @@ service cloud.firestore {
       return profile != null && profile.get('deleted_at', null) == null
         && !exists(/databases/$(database)/documents/account_deletion_jobs/$(luid));
     }
-    function mayWrite() { return signedIn() && activeAccount(me()); }
+    // A legacy guest session (Firebase anonymous auth, no linked identity). Guest entry ended on 28 Oct 2026;
+    // `system/flags.guest_sessions_closed` closes their writes too. Read only for guest tokens.
+    function guestSession() {
+      let firebase = request.auth.token.get('firebase', {});
+      return firebase.get('sign_in_provider', '') == 'anonymous' && firebase.get('identities', {}).size() == 0;
+    }
+    function guestWritesClosed() {
+      return exists(/databases/$(database)/documents/system/flags)
+        && get(/databases/$(database)/documents/system/flags).data.get('guest_sessions_closed', false) == true;
+    }
+    function mayWrite() { return signedIn() && activeAccount(me()) && !(guestSession() && guestWritesClosed()); }
     function onlyKeys(keys) { return request.resource.data.keys().hasOnly(keys) && request.resource.data.keys().hasAll(keys); }
     function createdNow() { return request.resource.data.created_at == request.time; }
     function postExists(postId) { return post(postId) != null; }

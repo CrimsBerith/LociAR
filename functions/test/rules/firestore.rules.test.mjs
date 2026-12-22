@@ -174,6 +174,22 @@ test('guests may like but only verified Apple or email identities may comment', 
   await assertSucceeds(setDoc(doc(as(ALICE), 'comments', 'c-email'), comment('c-email')));
 });
 
+test('system/flags.guest_sessions_closed stops guest writes and leaves linked and verified accounts alone', async () => {
+  const like = (db, luid) => setDoc(doc(db, 'likes', `${POST}_${luid}`), { post_id: POST, user_id: luid, created_at: serverTimestamp() });
+  await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'system', 'flags'), { guest_sessions_closed: false }));
+  await assertSucceeds(like(guest(ALICE), ALICE), 'the flag off keeps guests as before');
+  await env.withSecurityRulesDisabled(async ctx => {
+    await deleteDoc(doc(ctx.firestore(), 'likes', `${POST}_${ALICE}`));
+    await setDoc(doc(ctx.firestore(), 'system', 'flags'), { guest_sessions_closed: true });
+  });
+  await assertFails(like(guest(ALICE), ALICE));
+  await assertFails(setDoc(doc(guest(ALICE), 'user_blocks', `${ALICE}_${BOB}`), { blocker_id: ALICE, blocked_id: BOB, created_at: serverTimestamp() }));
+  await assertSucceeds(getDoc(doc(guest(ALICE), 'profiles', BOB)), 'reads are not affected');
+  const linked = env.authenticatedContext('uid-linked', { luid: ALICE, firebase: { sign_in_provider: 'anonymous', identities: { 'apple.com': ['apple-alice'] } } }).firestore();
+  await assertSucceeds(like(linked, ALICE), 'a guest that linked Apple is a member');
+  await assertSucceeds(like(as(BOB), BOB));
+});
+
 test('profiles need a session and follow edges are readable only by the people they involve', async () => {
   await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'profiles', BOB)));
   await assertFails(getDocs(collection(env.unauthenticatedContext().firestore(), 'profiles')));

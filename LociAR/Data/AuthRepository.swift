@@ -136,7 +136,8 @@ enum AuthFlowError: LocalizedError, Sendable {
             String(localized: "Kısa sürede çok fazla e-posta istendi. Biraz sonra tekrar dene.")
         case .accountExists(let provider, let email):
             email.map { String(localized: "\($0) adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; \(provider) ile girişin bu hesaba bağlanır.") }
-                ?? String(localized: "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; \(provider) ile girişin bu hesaba bağlanır.")
+                // With no email to match, the credential is not kept (pendingLinkMatches), so nothing is promised.
+                ?? String(localized: "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap.")
         case .googleReauthenticationRequired:
             String(localized: "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.")
         }
@@ -330,8 +331,8 @@ final class FirebaseAuthRepository: AuthRepository, @unchecked Sendable {
     /// has the same email. A failure only means the next attempt asks again.
     private func linkPending(to user: User) async {
         guard let pending = userCacheLock.withLock({ pendingLink }) else { return }
-        // An unknown email (Firebase and the token both left it out) still links: the person tried that method
-        // and then signed in to this account themselves in the same launch.
+        // Only an account with the same email gets the credential. An unknown email (Firebase and the token both
+        // left it out) never links, or it would join whichever account signs in next on this device.
         guard AppleSignInFailure.pendingLinkMatches(pendingEmail: pending.email, accountEmail: user.email) else { return }
         userCacheLock.withLock { pendingLink = nil }
         let provider = pending.credential.provider
@@ -797,7 +798,7 @@ enum AppleSignInFailure: Equatable, Sendable {
     }
 
     nonisolated static func pendingLinkMatches(pendingEmail: String?, accountEmail: String?) -> Bool {
-        guard let pendingEmail else { return true }
+        guard let pendingEmail else { return false }
         return pendingEmail.lowercased() == accountEmail?.lowercased()
     }
 

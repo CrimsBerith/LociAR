@@ -788,7 +788,7 @@
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "示例便签：“Wi-Fi 密码写在收银台。”无论身在何处，都能在地图和发现中阅读便签。",
  "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "无法启动“通过 Apple 登录”。请确认已在 iPhone“设置”顶部登录你的 Apple 账户，然后重试。(apple_1000)",
  "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "你已有使用 %@ 的账户。请用之前的方式登录；你的 %@ 登录将关联到该账户。",
- "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "你已有使用此邮箱的账户。请用之前的方式登录；你的 %@ 登录将关联到该账户。",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap.": "你已有使用此邮箱的账户。请用之前的方式登录。",
  "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "要删除账户，请再次通过 Google 验证。",
  "Google ile kaydol": "通过 Google 注册",
  "Google ile devam et": "通过 Google 继续",

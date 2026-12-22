@@ -155,7 +155,7 @@ final class AppleSignInFailureTests: XCTestCase {
     func testPendingAppleLinkMatchesTheAccountEmailOrAnUnknownOne() {
         XCTAssertTrue(AppleSignInFailure.pendingLinkMatches(pendingEmail: "A@Example.com", accountEmail: "a@example.com"))
         XCTAssertFalse(AppleSignInFailure.pendingLinkMatches(pendingEmail: "a@example.com", accountEmail: "b@example.com"))
-        XCTAssertTrue(AppleSignInFailure.pendingLinkMatches(pendingEmail: nil, accountEmail: "b@example.com"))
+        XCTAssertFalse(AppleSignInFailure.pendingLinkMatches(pendingEmail: nil, accountEmail: "b@example.com"), "an unknown email never links")
     }
 
     func testAppleSheetFailuresCarryACodeAndCancelIsSilent() {

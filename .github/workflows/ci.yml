@@ -159,6 +159,10 @@ jobs:
       - run: npm run test:cost
       - run: npm run test:support
       - run: npm ci --prefix ../admin --ignore-scripts --no-audit --no-fund
+      # The Ubuntu 26.04 runner image ships a packages.microsoft.com apt source that now answers 403
+      # ("no longer signed"), which fails --with-deps (main, 21 Dec 2026). Playwright needs none of it.
+      - name: Drop unusable Microsoft apt source
+        run: sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/azure-cli*
       - run: npx --no-install playwright install --with-deps chromium
         working-directory: admin
       - run: npm --prefix ../admin run build:ci
@@ -221,6 +225,10 @@ jobs:
           cache: npm
           cache-dependency-path: admin/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      # The Ubuntu 26.04 runner image ships a packages.microsoft.com apt source that now answers 403
+      # ("no longer signed"), which fails --with-deps (main, 21 Dec 2026). Playwright needs none of it.
+      - name: Drop unusable Microsoft apt source
+        run: sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/azure-cli*
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run build:ci
       - run: npm run test:e2e

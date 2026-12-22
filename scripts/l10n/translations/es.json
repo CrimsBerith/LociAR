@@ -788,7 +788,7 @@
  "Örnek not: “Wi-Fi şifresi kasada yazıyor.” Harita ve Keşfet’te notları her yerden oku.": "Nota de ejemplo: «La contraseña del Wi-Fi está en la caja». Lee notas en Mapa y Descubrir desde cualquier lugar.",
  "Apple ile giriş başlatılamadı. iPhone'da Ayarlar'ın en üstünde Apple hesabınla giriş yaptığından emin olup tekrar dene. (apple_1000)": "No se pudo iniciar «Iniciar sesión con Apple». Comprueba que has iniciado sesión con tu cuenta de Apple en la parte superior de Ajustes del iPhone e inténtalo de nuevo. (apple_1000)",
  "%@ adresiyle zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "Ya tienes una cuenta con %@. Inicia sesión como lo hiciste antes; tu inicio de sesión con %@ se vinculará a ella.",
- "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap; %@ ile girişin bu hesaba bağlanır.": "Ya tienes una cuenta con este correo. Inicia sesión como lo hiciste antes; tu inicio de sesión con %@ se vinculará a ella.",
+ "Bu e-postayla zaten bir hesabın var. O hesaba daha önce kullandığın yöntemle giriş yap.": "Ya tienes una cuenta con este correo. Inicia sesión como lo hiciste antes.",
  "Hesabı silmek için Google ile yeniden doğrulama gerekiyor.": "Para eliminar tu cuenta, vuelve a verificarte con Google.",
  "Google ile kaydol": "Registrarse con Google",
  "Google ile devam et": "Continuar con Google",

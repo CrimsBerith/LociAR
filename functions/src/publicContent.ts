@@ -220,6 +220,11 @@ async function readSinglePost(body: Record<string, unknown>, luid: string, block
 const id=scalarText(body.postId??'');if(!/^[0-9a-f-]{36}$/.test(id)){ throw new HttpsError('invalid-argument','Invalid post ID'); }const p=await db.collection('posts').doc(id).get();
   if(!p.exists){const offer=await db.runTransaction(tx=>campaignOffer(tx,luid,id));return{posts:offer?[campaignRow(offer)]:[],next:null};}
   if(!isPublicActive(p.data())||!(await visiblePosts([p],blocked,luid)).length){ return{posts:[],next:null}; }
+  // Map groups hand out note IDs; reading those notes one by one must cost the same per-user budget as a
+  // map-group page, or the hourly/daily ledger would not limit bulk reading of note text.
+  if(singleReadUsesMapQuota(p.data(),luid)&&!await chargeMapGroupPage(luid)){
+    throw reasonError('resource-exhausted','Too many map group reads; try again later','rate_limited');
+  }
   return{posts:await rows([p],luid),next:null};
 }
 
@@ -503,6 +508,11 @@ async function mapGroupSession(luid: string, requestedId: string, token: string 
  * Counts one map-group page in the user's server-only ledger (`map_read_quota/{luid}`, TTL) and returns false once
  * the hour or day budget is used. A ledger error fails open: the per-instance limiter still applies.
  */
+/** A location note someone else wrote: what the map-group ledger budgets. Own notes and AR posts are not charged. */
+export function singleReadUsesMapQuota(post: FirebaseFirestore.DocumentData | undefined, luid: string): boolean {
+  return post?.note_kind === 'location' && post.creator_id !== luid;
+}
+
 export async function chargeMapGroupPage(luid: string, nowMs = Date.now()): Promise<boolean> {
   const ref = db.collection('map_read_quota').doc(luid);
   try {
