@@ -17,8 +17,8 @@
   "dependencies": {
     "@google-cloud/vision": "^5.3.7",
     "firebase": "^12.3.0",
-    "firebase-admin": "^14.6.0",
-    "next": "16.5.1",
+    "firebase-admin": "^14.7.0",
+    "next": "16.5.3",
     "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -27,10 +27,10 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "@types/qrcode": "^1.5.5",
-    "@types/react": "~19.3.3",
+    "@types/react": "~19.3.4",
     "typescript": "~6.0.3"
   },
   "overrides": {
